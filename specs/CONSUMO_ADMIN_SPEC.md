@@ -2,6 +2,8 @@
 
 Status: desenho aprovado em 30/11/2026: somente proprietário administrador. Implementado, revisado e publicado em produção. Primeira consulta autenticada do proprietário permanece pendente de confirmação.
 
+Atualização 01/12/2026: identificado bloqueio da conta proprietária por e-mail não verificado. Correção operacional usa o UID confirmado em `CONSUMO_ADMIN_UIDS`, mecanismo já existente, sem alterar autenticação ou e-mail. Extensão solicitada de consumo por identidade está especificada em `CONSUMO_POR_USUARIO_SPEC.md`, ainda não implementada; somente essa extensão permite identidade técnica mínima nos novos eventos, mantendo segredo/conteúdo proibidos e acesso exclusivo ao proprietário.
+
 ## Finalidade e limites
 Separar limite diário do Firestore de consumo de IA/OCR. Diagnóstico anterior confirma quota esgotada e pressão de leituras dos jogos; não há atribuição retrospectiva exata por operação. PDF/TXT local não utiliza Firestore; geração de questões via IA não lê Firestore no serviço, mas salvar/consultar usa o banco. Não declarar o contador interno equivalente à fatura.
 
