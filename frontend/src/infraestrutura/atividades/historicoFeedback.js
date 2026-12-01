@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, query, where } from '@/infraestrutura/consumo/firestoreCliente';
 import { listAtividades } from '@/lib/firebase-atividades';
 import { montarHistoricoFeedback } from '@/dominio/atividades/correcaoManual';
 

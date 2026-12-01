@@ -12,7 +12,7 @@ export async function GET(request, { params }) {
     const professorUid = new URL(request.url).searchParams.get('professorUid');
     if (!validId(id) || !validId(session.loginKey) || (professorUid && !validId(professorUid))) return NextResponse.json({error:'Contexto inválido.'},{status:400});
     const candidates = professorUid ? [professorUid] : [...new Set((session.vinculos || []).map(v=>v.professorUid || v.id).filter(validId))];
-    const db = getAdminDb();
+    const db = getAdminDb({ modulo: 'portal' });
     let found = false;
     for (const uid of candidates) {
       const live = await db.doc(`alunoLogin/${session.loginKey}/vinculos/${uid}`).get();

@@ -85,7 +85,7 @@ export class ProvaAdaptadaRepository {
             .doc(data.id)
             .set(data, { merge: true });
         } else {
-          const { doc, setDoc } = await import('firebase/firestore');
+          const { doc, setDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(
             this.firestoreDb,
             'professores',
@@ -128,7 +128,7 @@ export class ProvaAdaptadaRepository {
             );
           }
         } else {
-          const { collection, getDocs } = await import('firebase/firestore');
+          const { collection, getDocs } = await import('@/infraestrutura/consumo/firestoreCliente');
           const colRef = collection(
             this.firestoreDb,
             'professores',
@@ -196,7 +196,7 @@ export class ProvaAdaptadaRepository {
             await docRef.delete();
           }
         } else {
-          const { doc, deleteDoc } = await import('firebase/firestore');
+          const { doc, deleteDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(
             this.firestoreDb,
             'professores',

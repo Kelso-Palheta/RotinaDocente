@@ -1,0 +1,11 @@
+import {it,expect,vi} from 'vitest';
+import {GoogleConsumoGateway} from '@/infraestrutura/consumo/GoogleConsumoGateway';
+const ok=x=>new Response(JSON.stringify(x),{status:200,headers:{'content-type':'application/json'}});
+it('consulta só banco/projeto configurados, pagina e soma deltas sem dados pessoais',async()=>{
+ const f=vi.fn(async url=>ok(String(url).includes('pageToken=next')?{timeSeries:[{points:[{value:{int64Value:'5'}}]}]}:{timeSeries:[{points:[{value:{int64Value:'8'}}]}],nextPageToken:'next'}));
+ const g=new GoogleConsumoGateway({projectId:'demo-projeto',getAccessToken:async()=>'SEGREDO',fetcher:f,agora:()=>new Date('2026-11-30T12:00:00Z')});
+ const r=await g.metrica('leituras');expect(r.valor).toBe(13);expect(f).toHaveBeenCalledTimes(2);expect(String(f.mock.calls[0][0])).toContain('database_id');expect(String(f.mock.calls[0][0])).not.toContain('SEGREDO');expect(JSON.stringify(r)).not.toContain('SEGREDO');
+});
+it('sem amostras é distinto de métrica indisponível',async()=>{const base={projectId:'demo-p',getAccessToken:async()=>'x'};const zero=await new GoogleConsumoGateway({...base,fetcher:async()=>ok({})}).metrica('leituras');expect(zero).toMatchObject({valor:0,semAmostras:true});await expect(new GoogleConsumoGateway({...base,fetcher:async()=>new Response('',{status:403})}).metrica('leituras')).rejects.toMatchObject({code:'GOOGLE_PERMISSION_DENIED'});});
+it('truncamento não retorna total completo fictício',async()=>{const g=new GoogleConsumoGateway({projectId:'demo-p',getAccessToken:async()=>'x',maxPaginas:1,fetcher:async()=>ok({timeSeries:[],nextPageToken:'mais'})});await expect(g.metrica('leituras')).rejects.toMatchObject({code:'GOOGLE_DATA_TRUNCATED'});});
+it('logs agregados descartam módulos e campos não permitidos',async()=>{const g=new GoogleConsumoGateway({projectId:'demo-p',getAccessToken:async()=>'x',fetcher:async()=>ok({entries:[{jsonPayload:{modulo:'jogos',leituras:30,gravacoes:2,aluno:'PRIVADO'}},{jsonPayload:{modulo:'caminho/privado',leituras:7}},{jsonPayload:{modulo:'jogos',leituras:-8}}]})});const r=await g.modulos();expect(r.itens.find(i=>i.modulo==='jogos')).toMatchObject({leituras:30,gravacoes:2});expect(JSON.stringify(r)).not.toContain('PRIVADO');expect(JSON.stringify(r)).not.toContain('caminho');});

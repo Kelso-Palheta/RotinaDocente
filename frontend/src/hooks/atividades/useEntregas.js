@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, doc, setDoc, serverTimestamp } from '@/infraestrutura/consumo/firestoreCliente';
 import { prepararCorrecaoManual, registrarCorrecaoAnterior } from '@/dominio/atividades/correcaoManual';
 import { entregaNoEscopo } from '@/dominio/diario/sincronizacaoAtividades';
 import { obterContaAtualIA } from '@/infraestrutura/ai/sessaoClienteIA';

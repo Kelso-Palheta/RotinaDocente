@@ -1,3 +1,4 @@
+import { registrarChamadaIA } from '@/infraestrutura/consumo/registroIA';
 import {falhaApresentacao,MODELO_TEXTO_GRATUITO,MODELOS_TEXTO_GRATUITOS,MODELO_VOZ_GRATUITO,SCHEMA_GEMINI} from '@/dominio/apresentacoes/modelo';
 const schemaREST=JSON.parse(JSON.stringify(SCHEMA_GEMINI),(chave,valor)=>['minItems','maxItems','minimum','maximum'].includes(chave)?undefined:chave==='type'&&typeof valor==='string'?valor.toLowerCase():valor);
 function falhaTransporte(erro,limite,signal,model){
@@ -29,7 +30,7 @@ export class GeminiGratisGateway {
   if(config.model&&!MODELOS_TEXTO_GRATUITOS.some(m=>m.id===config.model))throw falhaApresentacao(422,'Selecione um modelo Gemini gratuito homologado do estúdio.');
   const limite=AbortSignal.timeout(90_000),sinal=signal?AbortSignal.any([signal,limite]):limite;
   let response;
-  try{response=await this.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':config.apiKey},body:JSON.stringify(body),signal:sinal,redirect:'error'});}catch(e){throw falhaTransporte(e,limite,signal,model);}
+  try{registrarChamadaIA();response=await this.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':config.apiKey},body:JSON.stringify(body),signal:sinal,redirect:'error'});}catch(e){throw falhaTransporte(e,limite,signal,model);}
   if(!response.ok){
    const http=response.status;const diagnostico=http===400?await diagnosticar400(response):'';if(http!==400)try{await response.body?.cancel();}catch{}
    if(http===429)throw falhaApresentacao(429,'Cota do Gemini atingida (HTTP 429). Aguarde a liberação no AI Studio. Não houve troca de modelo nem tentativa automática.');

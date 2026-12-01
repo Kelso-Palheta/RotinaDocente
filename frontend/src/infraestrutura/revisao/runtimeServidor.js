@@ -8,7 +8,7 @@ const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /** Instâncias não guardam autoridade: documentos/transações são sempre persistentes. */
 export function getRevisaoService() {
   return new RevisaoService({
-    store: new FirestoreRevisaoStore(getAdminDb()),
+    store: new FirestoreRevisaoStore(getAdminDb({ modulo: 'revisao' })),
     acervo,
     acervoTematico,
     gerarCodigo: () =>

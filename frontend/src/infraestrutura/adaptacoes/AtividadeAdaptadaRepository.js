@@ -112,7 +112,7 @@ export class AtividadeAdaptadaRepository {
             .doc(atividadeData.id)
             .set(atividadeData, { merge: true });
         } else {
-          const { doc, setDoc } = await import('firebase/firestore');
+          const { doc, setDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(
             this.firestoreDb,
             'professores',
@@ -161,7 +161,7 @@ export class AtividadeAdaptadaRepository {
             );
           }
         } else {
-          const { collection, getDocs } = await import('firebase/firestore');
+          const { collection, getDocs } = await import('@/infraestrutura/consumo/firestoreCliente');
           const colRef = collection(this.firestoreDb, 'professores', userId, 'atividades_adaptadas');
           const snapshot = await getDocs(colRef);
           cloudList = snapshot.docs.map((d) => d.data());
@@ -283,7 +283,7 @@ export class AtividadeAdaptadaRepository {
             await docRef.delete();
           }
         } else {
-          const { doc, deleteDoc } = await import('firebase/firestore');
+          const { doc, deleteDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(
             this.firestoreDb,
             'professores',

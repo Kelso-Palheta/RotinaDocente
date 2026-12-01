@@ -686,3 +686,9 @@ Para a migração de `ImportarSimuladoModal`, o contrato `IA_IMPORTACAO_IDENTIFI
 - Arquivamento impede novas respostas, oculta sala ativa e preserva participação parcial/concluída no portal. Publicação e sincronização permanecem explícitas pelo fluxo avaliativo existente.
 
 Complemento da revisão independente (30/11/2026): gestão bloqueia respostas abertas pendentes antes de arquivar/reiniciar; Natação remota mostra percurso de participação por etapas, sem antecipar acertos a partir de pontos privados. Três novas reproduções Red/Green aprovadas; avaliação acadêmica por acertos permanece intacta.
+
+## Observabilidade administrativa de consumo — 30/11/2026
+- Somente administrador proprietário consulta consumo do projeto; token Firebase verificado no servidor com revogação. Professores, alunos, perfil mutável ou sessão Django não concedem acesso.
+- Monitoring Google é referência operacional compartilhada, com atraso; estimativas internas não equivalem à fatura, saldo exato ou atribuição retrospectiva. IA não compartilha a cota Firestore.
+- Falhas de coleta não interrompem notas, atividades ou jogos. Telemetria contém apenas módulo fixo, números, identificador aleatório de evento e horário; sem caminhos, IDs de usuários, textos, imagens, prompts ou chaves.
+- Quota diária usa America/Los_Angeles com DST. Consultas ao painel usam Monitoring/Logging, sem acrescentar leitura Firestore para contabilizar o banco. Erros não viram consumo zero.

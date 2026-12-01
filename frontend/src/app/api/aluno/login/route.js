@@ -6,7 +6,7 @@ import { signSessionToken, COOKIE_NAME, TOKEN_EXPIRY_SECONDS } from '@/lib/aluno
 export async function POST(request) {
   let loginKey;
   try {
-    const db = getAdminDb();
+    const db = getAdminDb({ modulo: 'portal' });
     const { login } = await request.json();
 
     if (!login || typeof login !== 'string' || login.trim().length < 3) {

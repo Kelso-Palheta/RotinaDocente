@@ -1,3 +1,4 @@
+import { fetchComConsumoIA, registrarChamadaIA } from '@/infraestrutura/consumo/registroIA';
 import OpenAI from "openai";
 import { MASTER_ENEM_PROMPT } from "./constants";
 import { callAI, executeGeminiNativeCall } from "../ai-provider-central";
@@ -73,7 +74,7 @@ async function transcribeWithGemini(imageBase64, mediaType, key, model, document
 
   // Caminho OpenAI-compat via fetch (sem SDK — testável com globalThis.fetch mock)
   try {
-    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+    const res = await fetchComConsumoIA("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -168,7 +169,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
 
   if (prov === "openai") {
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetchComConsumoIA("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -202,7 +203,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
 
   if (prov === "anthropic") {
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetchComConsumoIA("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -244,6 +245,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
         apiKey: key,
         baseURL: "https://chat.maritaca.ai/api"
       });
+      registrarChamadaIA();
       const response = await maritaca.chat.completions.create({
         model: model || "sabiazinho-4",
         messages: [{

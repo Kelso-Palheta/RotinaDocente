@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from '@/infraestrutura/consumo/firestoreCliente';
 import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
 import { projetarBimestresAluno } from '@/dominio/diario/notasIndividuais';
 

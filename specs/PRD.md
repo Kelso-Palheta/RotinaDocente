@@ -179,3 +179,6 @@ Plano regular de conteúdo de uma aula recebe painel para objetivo, orientação
 
 ## Jogos avaliativos acessíveis no Portal do Aluno — 30/11/2026
 Jogos avaliativos integram Atividades e Tarefas, com as mesmas abas Pendentes, Realizadas e Encerradas. Professor escolhe aplicação ao vivo ou remota individual com prazo. Remoto reutiliza sete modalidades individuais; Equipes, Tabuleiro e respostas abertas mantêm condução ao vivo. Reiniciar gera nova aplicação com questões congeladas e progresso zerado; excluir da lista arquiva sem apagar notas/histórico. Contrato: `JOGOS_ATIVIDADES_CICLO_SPEC.md`.
+
+## Painel Consumo — administração
+Em `/admin/consumo`, administrador proprietário acompanha leituras, gravações e exclusões monitoradas pelo Google, alertas de franquia, estimativas por módulo do backend e, separadamente, deste navegador/conta. Requisições IA ficam separadas de Firestore; tokens/custos não medidos. Contagem por módulo inicia na publicação e possui cobertura declarada. Interface nega apresentação de dados sem autorização do servidor; troca de conta invalida consultas em voo.

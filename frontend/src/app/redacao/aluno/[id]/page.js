@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from '@/infraestrutura/consumo/firestoreCliente';
 import { generatePDF } from '@/lib/redacao/pdf-generator';
 import { ArrowLeft, Download, Search, FileText, User, BookOpen, Calendar, Award, Sparkles, AlertCircle } from 'lucide-react';
 import { renderFeedbackText } from '@/lib/redacao/renderFeedback';

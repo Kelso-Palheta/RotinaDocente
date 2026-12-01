@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 async function atender(request) {
   try {
-    const service = new RevisaoAutonomaService({ store: new FirestoreStore(getAdminDb()), gerarId: randomUUID });
+    const service = new RevisaoAutonomaService({ store: new FirestoreStore(getAdminDb({ modulo: 'jogos' })), gerarId: randomUUID });
     return await criarHandlerRevisaoAutonoma({ service, autenticar: autenticarAulaGamificada })(request);
   } catch {
     return new Response(JSON.stringify({ error: 'Serviço indisponível.' }), { status: 503, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' } });

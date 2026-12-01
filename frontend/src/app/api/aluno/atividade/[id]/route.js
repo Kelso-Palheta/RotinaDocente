@@ -7,7 +7,7 @@ export async function GET(request, { params }) {
   try {
     const { id: activityId } = await params;
     const token = new URL(request.url).searchParams.get('token');
-    const db = getAdminDb();
+    const db = getAdminDb({ modulo: 'portal' });
     const { atividade, alunoInfo } = await autorizarAtividade({ db, request, activityId, token, somenteLeitura: true });
     const entrega = await buscarEntregaAutorizada(db, activityId, alunoInfo);
     if (atividade.status === 'arquivada' && !entrega) throw erroAcesso(403, 'Atividade arquivada.');

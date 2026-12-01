@@ -4,7 +4,7 @@ import { useState,useEffect,useRef,useCallback,useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { db } from '@/lib/firebase';
-import { collection,getDocs } from 'firebase/firestore';
+import { collection,getDocs } from '@/infraestrutura/consumo/firestoreCliente';
 import { DiarioRepository } from '@/infraestrutura/diario/DiarioRepository';
 import { anosRedacao,contextosHistorico,filtrarRedacoes,resumoRedacoes,normalizarNotasHistorico,dataRedacao } from '@/dominio/redacao/historico';
 import { anoLetivoTurma } from '@/dominio/diario/evolucao';

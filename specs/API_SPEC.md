@@ -248,3 +248,8 @@ Sob `/api/aula-gamificada`, preservando autenticação existente, origem obrigat
 - `POST /salas/:codigo/arquivar`: docente proprietário, `{confirmar:true,requestId}`; retorna `{arquivada:true,codigo}`. Não apaga respostas, versões ou notas.
 - `GET /salas/:codigo/estado` e `POST .../entrar`: projetam rodada pessoal no remoto. Docente mantém visão de aplicação e contador de conclusões.
 - `GET /api/aluno/boletim`: campo `jogos` reutiliza códigos de atividades da consulta autorizada por professor/turma, sem duplicar atividades comuns ou consultar tokens de jogo. Falha independente sinalizada em `falhas.jogos`.
+
+## Consumo administrativo — 30/11/2026
+`GET /api/admin/consumo`: token Firebase Bearer validado com revogação; somente UID presente em `CONSUMO_ADMIN_UIDS` ou e-mail proprietário verificado. Ausência/invalidade: 401; outro usuário: 403, sem consultar Monitoring/Logging. Nunca confiar em `perfil.isAdmin` ou sessão de aluno/Django. Resposta privada, no-store.
+
+Retorno: `janela` no fuso America/Los_Angeles, `consultadoEm`, `metricas.{leituras,gravacoes,exclusoes}` com valor/limite/alerta/origem/última amostra, `porModulo` estimado via Cloud Logging, saúde local da telemetria e avisos de cobertura. Erro de fonte mantém `valor:null`; consulta truncada explicitada; cache backend 60s somente após autenticação. Nenhum endpoint de escrita de contagem aceito de clientes.

@@ -21,7 +21,7 @@ export async function GET(request) {
     const alunoId = searchParams.get('alunoId');
 
     if (![professorUid, turmaId, alunoId, session.loginKey].every(id => typeof id === 'string' && id.length > 0 && id.length <= 512 && !id.includes('/'))) return NextResponse.json({ error: 'Contexto inválido.' }, { status: 400 });
-    const db = getAdminDb();
+    const db = getAdminDb({ modulo: 'portal' });
     const vinculoSnap = await db.doc(`alunoLogin/${session.loginKey}/vinculos/${professorUid}`).get();
     const vinculo = vinculoSnap.exists ? vinculoSnap.data() : {};
     if (vinculo.revogado === true || vinculo.professorUid !== professorUid || vinculo.turmaId !== turmaId || vinculo.alunoId !== alunoId) return NextResponse.json({ error: 'Acesso negado aos dados deste aluno.' }, { status: 403 });

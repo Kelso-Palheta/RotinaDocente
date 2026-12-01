@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import { doc, runTransaction } from 'firebase/firestore';
+import { doc, runTransaction } from '@/infraestrutura/consumo/firestoreCliente';
 import { dadosIguais } from '@/dominio/diario/comparacao';
 import { chaveVinculoAtividade } from '@/utils/diario/tokenUtils';
 import { eAtividadeRecuperacaoValida } from '@/dominio/atividades/recuperacaoSemestral';

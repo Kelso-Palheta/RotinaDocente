@@ -624,3 +624,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 
 ## Publicação consolidada — 30/11/2026
 [x] Todas as mudanças locais publicadas: commit funcional 3703a55 em origin/master; Vercel READY no alias rotinadocente.vercel.app; regras Firestore publicadas; smoke público 10/10 e emuladores 12/12. Manter gates, cota/Lote B, Storage e homologação autenticada real pendentes. Registro: `docs/analises/2026-11-30-publicacao-consolidada.md`.
+
+
+## Contador administrativo de consumo — 30/11/2026
+- [x] Painel de consumo exclusivo do administrador: Monitoring Google, estimativas servidor/navegador, alertas e IA separada. Implementação/revisão/testes/build aprovados. `CONSUMO_ADMIN_SPEC.md`; relatório `docs/analises/2026-11-30-consumo-admin.md`.
+- [ ] Confirmar primeira consulta autenticada do administrador em produção e chegada de eventos de uso real. Atribuição histórica indisponível; Lote B de redução de leituras segue separado.

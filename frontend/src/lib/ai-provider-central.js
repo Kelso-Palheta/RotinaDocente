@@ -1,3 +1,4 @@
+import { fetchComConsumoIA } from '@/infraestrutura/consumo/registroIA';
 /**
  * Provider de IA Centralizado com BYOK Obrigatório — Rotina Docente
  *
@@ -119,7 +120,7 @@ function resolveUserConfig(userConfig) {
  */
 export async function fetchAvailableGeminiModels(apiKey) {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+    const res = await fetchComConsumoIA(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
     if (!res.ok) return [];
     const data = await res.json();
     return (data.models || [])
@@ -215,7 +216,7 @@ export async function executeGeminiNativeCall({
     const cleanModelName = modelName.replace(/^models\//, '');
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModelName}:generateContent?key=${apiKey}`;
     try {
-      const r = await fetch(url, {
+      const r = await fetchComConsumoIA(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildPayload()),
@@ -331,7 +332,7 @@ export async function callAI({
       messages: anthropicMessages,
     };
 
-    const res = await fetch(spec.baseUrl, {
+    const res = await fetchComConsumoIA(spec.baseUrl, {
       method: 'POST',
       headers: spec.headers(apiKey),
       body: JSON.stringify(payload),
@@ -364,7 +365,7 @@ export async function callAI({
     max_tokens: maxTokens,
   };
 
-  const res = await fetch(spec.baseUrl, {
+  const res = await fetchComConsumoIA(spec.baseUrl, {
     method: 'POST',
     headers: spec.headers(apiKey),
     body: JSON.stringify(payload),
@@ -461,7 +462,7 @@ export async function callAIRaw(body, userConfig = null, _truncatedRetry = false
       messages: userMsgs.length > 0 ? userMsgs : [{ role: 'user', content: body.prompt || '' }],
     };
 
-    const res = await fetch(spec.baseUrl, {
+    const res = await fetchComConsumoIA(spec.baseUrl, {
       method: 'POST',
       headers: spec.headers(apiKey),
       body: JSON.stringify(payload),
@@ -490,7 +491,7 @@ export async function callAIRaw(body, userConfig = null, _truncatedRetry = false
     model,
   };
 
-  const res = await fetch(spec.baseUrl, {
+  const res = await fetchComConsumoIA(spec.baseUrl, {
     method: 'POST',
     headers: spec.headers(apiKey),
     body: JSON.stringify(payload),

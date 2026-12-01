@@ -139,6 +139,7 @@ export default function Dashboard() {
               </span>
             </button>
 
+            {!user?.isDjango && user?.emailVerified === true && user?.email?.toLowerCase() === "kelsopalhetadev@gmail.com" && <button onClick={() => router.push("/admin/consumo")} className="rounded-xl px-3 py-2 text-sm font-semibold bg-white/10 text-white border border-white/15">Consumo</button>}
             <button
               onClick={() => setShowProfile(true)}
               aria-label="Perfil"

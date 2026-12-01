@@ -1,5 +1,5 @@
 import {db} from '@/lib/firebase';
-import {doc,collection,getDoc,getDocs,runTransaction} from 'firebase/firestore';
+import {doc,collection,getDoc,getDocs,runTransaction} from '@/infraestrutura/consumo/firestoreCliente';
 const serializar = value => JSON.stringify(value ?? null);
 const dados = snap => snap.exists()?snap.data():null;
 const anoDaData = data => Number(String(data||'').slice(0,4));

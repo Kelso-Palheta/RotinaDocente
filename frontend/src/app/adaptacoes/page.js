@@ -48,7 +48,7 @@ import {
 import { enviarPaginasRevisadasParaOCR } from "@/aplicacao/ai/orquestradorOCRRevisado";
 import { executarEdicaoERegeneracaoBitmap } from "@/aplicacao/ai/revisaoArquivoEdicao";
 import { BadgeNecessidades } from "@/components/diario/SeletorNecessidadesDiario";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "@/infraestrutura/consumo/firestoreCliente";
 import { paraPerfilInclusivo, listarAlunosParaSeletor, filtrarAlunosComNecessidades } from "@/dominio/diario/AlunoDiario";
 import {
   Sparkles,

@@ -27,7 +27,7 @@ const ia = {
 /** Instâncias não guardam autoridade: estado real vive em documentos/transações. */
 export function getAulaGamificadaService() {
   return new AulaGamificadaService({
-    store: new FirestoreStore(getAdminDb()),
+    store: new FirestoreStore(getAdminDb({ modulo: 'jogos' })),
     ia,
     gerarCodigo: () =>
       [...randomBytes(8)].map((b) => ALFABETO[b % ALFABETO.length]).join(''),

@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import { doc, getDoc, runTransaction } from 'firebase/firestore';
+import { doc, getDoc, runTransaction } from '@/infraestrutura/consumo/firestoreCliente';
 import { validarNotasRegistro as validarNotas } from '@/dominio/redacao/validacaoRegistro';
 import { dadosIguais } from '@/dominio/diario/comparacao';
 import { registrarAcessoAluno } from '@/infraestrutura/alunos/registroCliente';

@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp, query, where } from 'firebase/firestore';
+import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp, query, where } from '@/infraestrutura/consumo/firestoreCliente';
 import { registrarAcessoAluno, limparAcessosAlunos } from '@/infraestrutura/alunos/registroCliente';
 import { chavesLegadasDoAluno } from '@/dominio/alunos/candidatosLegados';
 

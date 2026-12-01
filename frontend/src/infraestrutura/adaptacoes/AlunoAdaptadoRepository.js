@@ -97,7 +97,7 @@ export class AlunoAdaptadoRepository {
             .set(alunoData, { merge: true });
         } else {
           // Modular SDK (firebase/firestore)
-          const { doc, setDoc } = await import('firebase/firestore');
+          const { doc, setDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(this.firestoreDb, 'professores', userId, 'alunos_adaptados', alunoData.id);
           await setDoc(docRef, alunoData, { merge: true });
         }
@@ -153,7 +153,7 @@ export class AlunoAdaptadoRepository {
               .doc(alunoData.id)
               .set(alunoData, { merge: true });
           } else {
-            const { doc, setDoc } = await import('firebase/firestore');
+            const { doc, setDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
             const docRef = doc(this.firestoreDb, 'professores', userId, 'alunos_adaptados', alunoData.id);
             await setDoc(docRef, alunoData, { merge: true });
           }
@@ -193,7 +193,7 @@ export class AlunoAdaptadoRepository {
             );
           }
         } else {
-          const { collection, getDocs } = await import('firebase/firestore');
+          const { collection, getDocs } = await import('@/infraestrutura/consumo/firestoreCliente');
           const colRef = collection(this.firestoreDb, 'professores', userId, 'alunos_adaptados');
           const snapshot = await getDocs(colRef);
           cloudList = snapshot.docs.map((d) => d.data());
@@ -250,7 +250,7 @@ export class AlunoAdaptadoRepository {
             await docRef.delete();
           }
         } else {
-          const { doc, deleteDoc } = await import('firebase/firestore');
+          const { doc, deleteDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
           const docRef = doc(this.firestoreDb, 'professores', userId, 'alunos_adaptados', alunoId);
           await deleteDoc(docRef);
         }

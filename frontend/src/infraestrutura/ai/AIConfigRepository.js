@@ -68,7 +68,7 @@ export class AIConfigRepository {
     if (!userId) return;
     try {
       const { db } = await import('../../lib/firebase');
-      const { doc, updateDoc } = await import('firebase/firestore');
+      const { doc, updateDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
 
       const targetDb = this.db || db;
       if (!targetDb) return;
@@ -91,7 +91,7 @@ export class AIConfigRepository {
     if (!userId) return null;
     try {
       const { db } = await import('../../lib/firebase');
-      const { doc, getDoc } = await import('firebase/firestore');
+      const { doc, getDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
 
       const targetDb = this.db || db;
       if (!targetDb) return null;

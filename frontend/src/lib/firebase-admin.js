@@ -1,6 +1,10 @@
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
+import { instrumentarFirestoreAdmin } from "@/infraestrutura/consumo/firestoreAdmin";
+import { registrarEventoServidor } from "@/infraestrutura/consumo/telemetriaServidor";
+const medidos = new Map();
+
 let cachedApp = null;
 let cachedDb = null;
 
@@ -26,10 +30,11 @@ function getAdminApp() {
   return cachedApp;
 }
 
-function getAdminDb() {
-  if (cachedDb) return cachedDb;
-  cachedDb = getFirestore(getAdminApp());
-  return cachedDb;
+function getAdminDb({ modulo } = {}) {
+  cachedDb ||= getFirestore(getAdminApp());
+  const chave = modulo || "auto";
+  if (!medidos.has(chave)) medidos.set(chave, instrumentarFirestoreAdmin(cachedDb, { modulo, registrar: registrarEventoServidor }));
+  return medidos.get(chave);
 }
 
 export { getAdminApp, getAdminDb };

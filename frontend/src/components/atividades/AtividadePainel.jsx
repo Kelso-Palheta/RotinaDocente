@@ -13,7 +13,7 @@ import { rotuloPeriodo } from '@/dominio/atividades/correcaoManual';
 import { UrlCopyPanel } from './UrlCopyPanel';
 import { AtividadeForm } from './AtividadeForm';
 import { db } from '@/lib/firebase';
-import { getDocs, collection } from 'firebase/firestore';
+import { getDocs, collection } from '@/infraestrutura/consumo/firestoreCliente';
 
 const statusColors = {
   entregue: 'bg-[#F3EDFF] text-[#6315D9] border-[#E2D9F7]',

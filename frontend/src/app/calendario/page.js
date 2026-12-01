@@ -3,7 +3,7 @@ import {useState,useEffect} from 'react';
 import {useAuth} from '@/lib/auth-context';
 import {useRouter} from 'next/navigation';
 import {db} from '@/lib/firebase';
-import {doc,getDoc} from 'firebase/firestore';
+import {doc,getDoc} from '@/infraestrutura/consumo/firestoreCliente';
 import {format,eachDayOfInterval,parseISO} from 'date-fns';
 import {Sidebar} from '@/components/calendario/Sidebar';
 import {CalendarioView} from '@/components/calendario/CalendarioView';

@@ -28,4 +28,7 @@ if (typeof window !== "undefined") {
   }
 }
 
+// Getter de identidade somente local; telemetria não depende de conteúdo de documentos.
+if (typeof window !== 'undefined') globalThis[Symbol.for('rotinadocente.consumo.uid')] = () => auth?.currentUser?.uid;
+
 export { app, auth, db };

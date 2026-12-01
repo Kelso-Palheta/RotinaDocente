@@ -1,3 +1,4 @@
+import { registrarEventoServidor } from '@/infraestrutura/consumo/telemetriaServidor';
 import { NextResponse } from 'next/server';
 import { resolverLoginsAlunos } from '@/utils/diario/loginAluno';
 import { getAuth } from 'firebase-admin/auth';
@@ -23,6 +24,7 @@ async function firestorePatch(path, fields, token, mask = []) {
     const err = await res.text();
     throw new Error(`Firestore ${res.status}: ${err.slice(0, 200)}`);
   }
+  registrarEventoServidor({ modulo: 'diario', gravacoes: 1 });
   return res.json();
 }
 

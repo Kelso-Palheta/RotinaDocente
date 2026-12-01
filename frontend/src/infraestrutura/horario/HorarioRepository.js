@@ -87,7 +87,7 @@ export class HorarioRepository {
       return;
     }
     // Modular SDK (firebase/firestore)
-    const { doc, setDoc } = await import('firebase/firestore');
+    const { doc, setDoc } = await import('@/infraestrutura/consumo/firestoreCliente');
     await setDoc(doc(this.firestoreDb, 'horario_escolar', userId), payload, { merge: true });
   }
 
@@ -144,7 +144,7 @@ export class HorarioRepository {
       if (docSnap && docSnap.exists) return docSnap.data;
       return null;
     }
-    const { doc, getDoc, getDocFromServer } = await import('firebase/firestore');
+    const { doc, getDoc, getDocFromServer } = await import('@/infraestrutura/consumo/firestoreCliente');
     const docRef = doc(this.firestoreDb, 'horario_escolar', userId);
     const docSnap = await (somenteReal ? getDocFromServer(docRef) : getDoc(docRef));
     return docSnap.exists() ? docSnap.data() : null;

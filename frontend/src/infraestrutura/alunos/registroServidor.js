@@ -2,7 +2,7 @@ import { getAdminDb } from '@/lib/firebase-admin';
 import { RegistroAcessoAlunoService } from '@/aplicacao/alunos/RegistroAcessoAlunoService';
 import { FieldPath } from 'firebase-admin/firestore';
 
-export function criarRegistroAcessoServidor(db = getAdminDb()) {
+export function criarRegistroAcessoServidor(db = getAdminDb({ modulo: 'acessos' })) {
   return new RegistroAcessoAlunoService({
     listarVinculos: async (uid, { turmaId, cursor } = {}) => {
       const path = `professores/${uid}/acessosAluno`;

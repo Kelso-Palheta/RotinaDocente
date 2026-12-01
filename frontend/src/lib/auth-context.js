@@ -10,7 +10,7 @@ import {
   signOut,
   sendPasswordResetEmail,
 } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "@/infraestrutura/consumo/firestoreCliente";
 import { auth, db } from "@/lib/firebase";
 import { api } from "@/lib/api-client";
 

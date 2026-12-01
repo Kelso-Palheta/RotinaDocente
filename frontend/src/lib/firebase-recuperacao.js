@@ -1,7 +1,7 @@
 import { db } from './firebase';
 import {
   collection, doc, getDoc, getDocs, query, where, runTransaction, serverTimestamp,
-} from 'firebase/firestore';
+} from '@/infraestrutura/consumo/firestoreCliente';
 import { validarConjunto } from '@/dominio/atividades/recuperacaoSemestral';
 
 const COLECAO = (professorId) => collection(db, 'professores', professorId, 'conjuntos_recuperacao');

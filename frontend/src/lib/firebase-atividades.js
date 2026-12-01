@@ -9,7 +9,7 @@ import {
 import {
   doc, collection, setDoc, getDoc, getDocs, deleteDoc,
   query, where, serverTimestamp, writeBatch, runTransaction
-} from 'firebase/firestore';
+} from '@/infraestrutura/consumo/firestoreCliente';
 import { registrarAcessoAluno, limparAcessosAlunos } from '@/infraestrutura/alunos/registroCliente';
 import * as firebase from './firebase';
 import { criarTokenAtividade, chaveVinculoAtividade, decodeToken } from '@/utils/diario/tokenUtils';

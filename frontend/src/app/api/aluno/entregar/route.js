@@ -8,7 +8,7 @@ import { chaveVinculoAtividade } from '@/utils/diario/tokenUtils';
 export async function POST(request) {
   try {
     const body = await request.json();
-    const db = getAdminDb();
+    const db = getAdminDb({ modulo: 'portal' });
     const entregaId = await db.runTransaction(async tx => {
       const ler = ref => tx.get(ref);
       const { atividade, alunoInfo } = await autorizarAtividade({ db, request, activityId: body.activityId, token: body.token, ler });

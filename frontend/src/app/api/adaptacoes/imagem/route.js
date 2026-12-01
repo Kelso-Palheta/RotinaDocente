@@ -1,3 +1,4 @@
+import { fetchComConsumoIA } from '@/infraestrutura/consumo/registroIA';
 import { extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import { ImagemPedagogicaBuilder } from '@/dominio/adaptacoes/ImagemPedagogicaBuilder';
 import { gerarImagemV2 } from '@/infraestrutura/adaptacoes/validarImagemServidor';
@@ -84,7 +85,7 @@ export async function POST(request) {
           if (modelo.startsWith('imagen-')) {
             // Chamada estilo Predict para Imagen 3
             const urlPredict = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:predict?key=${userConfig.apiKey}`;
-            const res = await fetch(urlPredict, {
+            const res = await fetchComConsumoIA(urlPredict, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -117,7 +118,7 @@ export async function POST(request) {
           } else {
             // Chamada estilo generateContent com responseModalities IMAGE
             const urlGen = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${userConfig.apiKey}`;
-            const res = await fetch(urlGen, {
+            const res = await fetchComConsumoIA(urlGen, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -167,7 +168,7 @@ export async function POST(request) {
 
     // 2. Provedor OpenAI (DALL-E 3)
     if (provider === 'openai') {
-      const res = await fetch('https://api.openai.com/v1/images/generations', {
+      const res = await fetchComConsumoIA('https://api.openai.com/v1/images/generations', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
