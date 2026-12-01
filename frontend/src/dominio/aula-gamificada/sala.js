@@ -258,7 +258,7 @@ export function montarConteudo(questao, modalidade, { codigo, indice, segredoSem
   };
 }
 
-function reciboPublico(recibo, { revelado, questao, modalidade }) {
+export function reciboPublico(recibo, { revelado, questao, modalidade }) {
   if (!recibo) return null;
   const base = {
     status: 'confirmado',

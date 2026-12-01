@@ -1,0 +1,5 @@
+{"caso":"responsavel_aluno_shape_real","identidade":{"atorUid":"alu_aadf5d4d319d21342979","tipoAtor":"aluno","responsavelUid":null,"origem":"sessao_aluno"}}
+{"caso":"periodo_aceito","entrada":{"dataInicio":"2020-01-01"},"filtroLogging":"logName=\"projects/rotinadocente-test/logs/rotinadocente-consumo\" AND timestamp >= \"2020-01-01T00:00:00.000Z\" AND timestamp <= \"2026-12-01T15:00:00.000Z\""}
+{"caso":"periodo_aceito","entrada":{"dataInicio":"2026-12-01","dataFim":"2026-12-01"},"filtroLogging":"logName=\"projects/rotinadocente-test/logs/rotinadocente-consumo\" AND timestamp >= \"2026-12-01T00:00:00.000Z\" AND timestamp <= \"2026-12-01T23:59:59.999Z\""}
+{"caso":"periodo_aceito","entrada":{"dataInicio":"2026-99-99","dataFim":"2026-99-99"},"filtroLogging":"logName=\"projects/rotinadocente-test/logs/rotinadocente-consumo\" AND timestamp >= \"2026-99-99T00:00:00.000Z\" AND timestamp <= \"2026-99-99T23:59:59.999Z\""}
+{"caso":"descarte_sem_aviso","entradas":501,"enviados":500,"saude":{"falhasEnvio":0,"eventosDescartados":1,"ultimoErro":null,"ultimoEnvioEm":"2026-12-01T15:00:00.000Z"},"uiExibeAviso":false}

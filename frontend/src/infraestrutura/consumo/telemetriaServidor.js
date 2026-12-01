@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { after } from 'next/server';
 import { moduloSeguro, janelaCota } from '@/dominio/consumo/metricas';
-/** Agregação limitada por módulo/dia; só os campos numéricos permitidos saem do processo. */
+import { normalizarIdentidadeConsumo, obterContextoConsumo } from './contextoServidor';
+
+const MAX_CHAVES_BUFFER = 500;
+const TAMANHO_LOTE = 100;
+
+/** Agregação limitada por dia/módulo/identidade; só os campos técnicos permitidos saem do processo. */
 export function criarTelemetriaServidor({
   agendar,
   enviarEventos,
@@ -13,6 +18,7 @@ export function criarTelemetriaServidor({
     enviando = null;
   const saude = {
     falhasEnvio: 0,
+    eventosDescartados: 0,
     ultimoErro: null,
     ultimoEnvioEm: null
   };
@@ -24,7 +30,11 @@ export function criarTelemetriaServidor({
     if (!buffer.size) return;
     const entries = [...buffer.values()];
     buffer.clear();
-    const envio = Promise.resolve().then(() => enviarEventos(entries)).then(() => {
+    const envio = Promise.resolve().then(async () => {
+      for (let i = 0; i < entries.length; i += TAMANHO_LOTE) {
+        await enviarEventos(entries.slice(i, i + TAMANHO_LOTE));
+      }
+    }).then(() => {
       saude.ultimoErro = null;
       saude.ultimoEnvioEm = agora().toISOString();
     }, () => {
@@ -39,20 +49,25 @@ export function criarTelemetriaServidor({
     try {
       const modulo = moduloSeguro(evento.modulo),
         data = agora(),
-        chave = `${janelaCota(data).dia}:${modulo}`;
+        ctx = evento.atorUid ? normalizarIdentidadeConsumo(evento) : obterContextoConsumo(),
+        chave = `${janelaCota(data).dia}:${modulo}:${ctx.atorUid}:${ctx.tipoAtor}:${ctx.responsavelUid || ''}:${ctx.origem}`;
       const r = buffer.get(chave) || {
         id: id(),
         timestamp: data.toISOString(),
-        modulo
+        modulo,
+        atorUid: ctx.atorUid,
+        tipoAtor: ctx.tipoAtor,
+        ...(ctx.responsavelUid ? { responsavelUid: ctx.responsavelUid } : {}),
+        origem: ctx.origem,
       };
       for (const k of ['leituras', 'gravacoes', 'exclusoes', 'falhas', 'chamadasIA']) {
         const n = evento[k];
         if (Number.isSafeInteger(n) && n >= 0 && n <= 1e9 && Number.isSafeInteger((r[k] || 0) + n)) r[k] = (r[k] || 0) + n;
       }
-      // Uma entrada por módulo; mantém no máximo dois dias em caso de callback perdido.
-      if (buffer.size >= 30 && !buffer.has(chave)) {
-        buffer.clear();
-        saude.falhasEnvio++;
+      if (buffer.size >= MAX_CHAVES_BUFFER && !buffer.has(chave)) {
+        const maisAntiga = buffer.keys().next().value;
+        if (maisAntiga !== undefined) buffer.delete(maisAntiga);
+        saude.eventosDescartados++;
       }
       buffer.set(chave, r);
       if (agendado) return;
@@ -64,6 +79,7 @@ export function criarTelemetriaServidor({
         });
       } catch {
         agendado = false;
+        saude.eventosDescartados += buffer.size;
         buffer.clear();
         saude.falhasEnvio++;
         saude.ultimoErro = 'Coleta fora do contexto de uma requisição.';

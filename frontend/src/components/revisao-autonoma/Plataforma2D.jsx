@@ -8,9 +8,11 @@ export function Plataforma2D({ fase = 1, pausado = false, onDesafio }) {
   const canvas = useRef(null);
   const teclas = useRef({});
   const pausaExterna = useRef(pausado);
+  const onDesafioRef = useRef(onDesafio);
   const [pausa, setPausa] = useState(false);
   const [estrelas, setEstrelas] = useState(0);
   useEffect(() => { pausaExterna.current = pausado || pausa; }, [pausado, pausa]);
+  useEffect(() => { onDesafioRef.current = onDesafio; }, [onDesafio]);
   useEffect(() => {
     const tela = canvas.current;
     const ctx = tela?.getContext('2d');
@@ -75,14 +77,14 @@ export function Plataforma2D({ fase = 1, pausado = false, onDesafio }) {
         for (const [i, e] of mundo.estrelas.entries()) {
           if (!coletadas.has(i) && Math.abs(p.x + 14 - e.x) < 38 && Math.abs(p.y + 20 - e.y) < 50) { coletadas.add(i); setEstrelas(coletadas.size); }
         }
-        if (p.x + p.w > mundo.portal.x) { chegou = true; teclas.current = {}; onDesafio?.(); }
+        if (p.x + p.w > mundo.portal.x) { chegou = true; teclas.current = {}; onDesafioRef.current?.(); }
       }
       desenhar(tempo);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', limpar); window.removeEventListener('blur', limpar); teclas.current = {}; };
-  }, [fase, onDesafio]);
+  }, [fase]);
   const tecla = (e, ligar) => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const mapa = { ArrowLeft: 'esquerda', a: 'esquerda', ArrowRight: 'direita', d: 'direita', ArrowUp: 'pular', ' ': 'pular', w: 'pular' };
@@ -92,9 +94,9 @@ export function Plataforma2D({ fase = 1, pausado = false, onDesafio }) {
   return <section aria-label="Aventura de plataforma 2D" className="rounded-3xl border-4 border-[#00DDEB] overflow-hidden bg-[#25104A] text-white shadow-xl">
     <header className="flex flex-wrap justify-between items-center p-3 gap-3"><strong>Fase {fase} · ★ {estrelas}/5 estrelas</strong><button type="button" aria-pressed={pausa} onClick={() => { setPausa(p => !p); teclas.current = {}; }} className="rounded-lg border px-3 py-2">{pausa ? 'Continuar jogo' : 'Pausar'}</button></header>
     <canvas ref={canvas} width={900} height={480} tabIndex={0} aria-label="Mova com as setas ou A e D; pule com espaço. Evite obstáculos e encontre o portal." onKeyDown={e => tecla(e, true)} onKeyUp={e => tecla(e, false)} onBlur={() => { teclas.current = {}; }} className="w-full aspect-[900/480] block focus-visible:outline-4 focus-visible:outline-[#FFE500]" />
-    <div className="flex justify-between gap-3 p-3 bg-[#160B2E]">
+    <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-[#160B2E]">
       <div className="flex gap-3">{[['esquerda','←','Mover para a esquerda'],['direita','→','Mover para a direita'],['pular','↑','Pular']].map(([campo,simbolo,label]) => <button key={campo} type="button" aria-label={label} disabled={pausado} onPointerDown={e => toque(campo,true,e)} onPointerUp={e => toque(campo,false,e)} onPointerCancel={e => toque(campo,false,e)} onLostPointerCapture={() => { teclas.current[campo] = false; }} onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') teclas.current[campo] = true; }} onKeyUp={() => { teclas.current[campo] = false; }} style={{ touchAction:'none' }} className="h-14 w-14 rounded-xl bg-[#6315D9] text-3xl font-black disabled:opacity-40">{simbolo}</button>)}</div>
-      <button type="button" onClick={onDesafio} className="rounded-xl bg-[#FFE500] px-3 py-2 text-xs sm:text-sm text-[#25104A] font-black">Ir direto ao desafio<br /><span className="font-normal">Modo acessível</span></button>
+      <button type="button" onClick={() => onDesafioRef.current?.()} className="rounded-xl bg-[#FFE500] px-3 py-2 text-xs sm:text-sm text-[#25104A] font-black">Ir direto ao desafio<br /><span className="font-normal">Modo acessível</span></button>
     </div>
     <p className="p-3 pt-0 text-xs text-[#E7DBFD]">Clique no cenário para usar o teclado. Obstáculos retornam ao checkpoint, sem perder acertos. Estrelas são diversão; não valem nota.</p>
   </section>;

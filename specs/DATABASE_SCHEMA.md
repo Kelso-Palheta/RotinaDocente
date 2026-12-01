@@ -191,3 +191,12 @@ Alterações aditivas via Admin; sem migração de salas existentes, que continu
 - Requisições de ciclo em `aulaGamificadaDocentes/{uid}/requisicoes/{hash}`. Sala raiz e índice docente atualizados atomicamente. Arquivamento não remove documentos acadêmicos.
 
 Complemento da revisão independente (30/11/2026): gestão bloqueia respostas abertas pendentes antes de arquivar/reiniciar; Natação remota mostra percurso de participação por etapas, sem antecipar acertos a partir de pontos privados. Três novas reproduções Red/Green aprovadas; avaliação acadêmica por acertos permanece intacta.
+
+## Lote B — materialização de salas ao vivo (01/12/2026)
+- `aulaGamificadaSalas/{codigo}.versaoLeitura`: contador de leitura próprio; não substitui nem incrementa por si só a `revision` usada pelos comandos.
+- `.../projecoes/publica`: envelope `{schemaVersaoLeitura:1,codigo,controleRevision,rodada,fase,versaoLeitura,papel,checksum}`, DTO comum de aluno e contexto mínimo de pontos de equipes já visíveis/representação inequívoca. Sem `eu`, recibos ou dados docentes. Documento interno, não leitura direta de clientes.
+- `.../projecoes/docente`: envelope e DTO docente com participação/distribuição/plano quando permitido.
+- `.../projecoes/agregados`: envelope e dados mínimos: participantes resumidos, resumos apenas das respostas da rodada corrente, totais históricos por equipe. Não contém textos abertos, histórico de recibos ou conteúdo de todas as rodadas.
+- Participante de memória pode conter `estadoMemoriaLeitura`: cache derivado `{schemaVersaoLeitura,rodada,escopoId,pontos,ultimoRecibo}`. Só último recibo e faces já permitidas; serve exclusivamente ao participante/grupo autorizado. Resposta e mapa canônico de recibos permanecem intactos. Cache não entra nos agregados/projeções públicas.
+- Sala, documentos canônicos alterados e projeções são gravados na mesma transação. `checksum` é hash estável canônico para detectar corrupção acidental; não é assinatura criptográfica nem mecanismo de autorização. Regras Zero-Trust existentes mantidas. Documentos limitados conservadoramente a850KiB pela representação JSON UTF-8; limites efetivos do Firestore continuam aplicáveis.
+- Bootstrap autorizado de legado ocorre uma vez, preservando fase, tempo, pontos, recibos e revisão de controle. Projeção já marcada mas corrompida retorna503, sem reconstrução automática em polling. Nenhuma migração em massa ou banco de produção alterado nesta implementação local.

@@ -15,9 +15,25 @@ export function usePersistenciaDiario(userId, { criarRepository = criarPadrao } 
     filaRef.current = fila;
     fila.carregar().catch(() => {});
     const online = () => { if (fila.estado === 'falha' && fila.base) fila.tentarNovamente().catch(() => {}); };
+    const recarregarSeSalvo = () => {
+      if (ativo && fila.base && fila.estado === 'salvo' && fila.pendentes === 0) {
+        fila.recarregarSincronizado().catch(() => {});
+      }
+    };
+    const aoStorage = event => {
+      if (event?.key === `diario_sync_externa_${userId}` || event?.key === 'diario_sync_externa') {
+        recarregarSeSalvo();
+      }
+    };
+    const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('rotina_docente_diario') : null;
+    if (canal) {
+      canal.onmessage = msg => {
+        if (!msg?.data?.userId || msg.data.userId === userId) recarregarSeSalvo();
+      };
+    }
     const sair = event => { if (['salvando', 'pendente', 'falha', 'conflito'].includes(fila.estado)) { fila.guardar(); event.preventDefault(); event.returnValue = ''; } };
-    window.addEventListener('online', online); window.addEventListener('beforeunload', sair);
-    return () => { ativo = false; fila.cancelarCarregamento(); if (fila.base && fila.estado !== 'carregando') fila.guardar(fila.estado !== 'salvo'); window.removeEventListener('online', online); window.removeEventListener('beforeunload', sair); };
+    window.addEventListener('online', online); window.addEventListener('beforeunload', sair); window.addEventListener('storage', aoStorage);
+    return () => { ativo = false; fila.cancelarCarregamento(); if (fila.base && fila.estado !== 'carregando') fila.guardar(fila.estado !== 'salvo'); window.removeEventListener('online', online); window.removeEventListener('beforeunload', sair); window.removeEventListener('storage', aoStorage); canal?.close(); };
   }, [userId, criarRepository]);
   const persistir = useCallback((turmas, meta) => {
     if (!filaRef.current || filaRef.current.userId !== userId) return Promise.reject(new Error('Aguarde o carregamento da sua conta.'));

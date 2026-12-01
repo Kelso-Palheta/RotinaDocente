@@ -12,6 +12,7 @@ import { opcoesConfiguracao } from '@/dominio/revisao-autonoma/plataformaV2';
 import { novoPedidoLivre, requisitarLivre } from './api';
 import { RenderTextoSeguro } from '@/components/aula-gamificada/RenderTextoSeguro';
 import { rotuloDificuldade, validarUrlImagemSegura } from '@/components/aula-gamificada/constantes';
+import { SEM_SERIE_VALOR, normalizarTextoBusca } from '@/dominio/aula-gamificada/filtrosQuestoes';
 
 function compativel(c, modo) {
   return modo === 'plataforma' ? (!c.tipo || c.tipo === 'multipla_escolha') : c.modalidades ? c.modalidades.includes(modo) : obterModalidadeInfo(modo).tiposQuestoes.includes(c.tipo || 'multipla_escolha');
@@ -20,8 +21,8 @@ function compativel(c, modo) {
 export function RevisaoAutonoma() {
   const [conteudos, setConteudos] = useState([]);
   const [historico, setHistorico] = useState([]);
-  const [filtros, setFiltros] = useState({ modalidade: 'plataforma', disciplina: '', conteudo: '', dificuldade: '', origem: '' });
-  const { modalidade, disciplina, conteudo, dificuldade, origem } = filtros;
+  const [filtros, setFiltros] = useState({ modalidade: 'plataforma', anoEscolar: '', busca: '', disciplina: '', conteudo: '', dificuldade: '', origem: '' });
+  const { modalidade, anoEscolar, busca, disciplina, conteudo, dificuldade, origem } = filtros;
   const [experienciaQuiz, setExperienciaQuiz] = useState('padrao');
   const resgate = modalidade === 'quiz' && experienciaQuiz === 'resgate';
   const [tamanho, setTamanho] = useState(null);
@@ -52,7 +53,7 @@ export function RevisaoAutonoma() {
     setSessao(null);
     setDesafio(false);
     setAlternativa('');
-    setFiltros({ modalidade: 'plataforma', disciplina: '', conteudo: '', dificuldade: '', origem: '' });
+    setFiltros({ modalidade: 'plataforma', anoEscolar: '', busca: '', disciplina: '', conteudo: '', dificuldade: '', origem: '' });
     setTamanho(null);
     setVerResultado(false);
     setConteudos([]);
@@ -104,14 +105,34 @@ export function RevisaoAutonoma() {
         setConteudos(novosConteudos);
         setHistorico(novoHistorico);
         setFiltros(prev => {
-          const daDisciplina = novosConteudos.filter(c => compativel(c,prev.modalidade) && rotuloDisciplina(c.disciplina) === prev.disciplina);
+          const doJogoPrev = novosConteudos.filter(c => compativel(c, prev.modalidade));
+          const seriesPrev = new Set(doJogoPrev.map(c => String(c.anoEscolar || '').trim()).filter(Boolean));
+          const temSemSeriePrev = doJogoPrev.some(c => !String(c.anoEscolar || '').trim());
+          const anoEscolarValido = !prev.anoEscolar
+            ? ''
+            : prev.anoEscolar === SEM_SERIE_VALOR
+              ? (temSemSeriePrev ? SEM_SERIE_VALOR : '')
+              : (seriesPrev.has(prev.anoEscolar) ? prev.anoEscolar : '');
+          const buscaValida = prev.busca || '';
+          const daSeriePrev = doJogoPrev.filter(c =>
+            !anoEscolarValido ? true : anoEscolarValido === SEM_SERIE_VALOR ? !String(c.anoEscolar || '').trim() : String(c.anoEscolar || '').trim() === anoEscolarValido
+          );
+          const termoPrev = normalizarTextoBusca(buscaValida);
+          const filtradosPrev = termoPrev
+            ? daSeriePrev.filter(c => normalizarTextoBusca(`${c.conteudo || ''} ${c.disciplina || ''} ${c.anoEscolar || ''}`).includes(termoPrev))
+            : daSeriePrev;
+          const daDisciplina = filtradosPrev.filter(c => rotuloDisciplina(c.disciplina) === prev.disciplina);
           const doAssunto = daDisciplina.filter(c => c.conteudo === prev.conteudo);
+          const doNivel = doAssunto.filter(c => c.dificuldade === prev.dificuldade);
+          const origemOk = doNivel.some(c => JSON.stringify([c.professorId, c.turma, c.disciplina, c.anoEscolar || '', c.conteudo, c.dificuldade]) === prev.origem);
           return {
             modalidade: prev.modalidade,
+            anoEscolar: anoEscolarValido,
+            busca: buscaValida,
             disciplina: daDisciplina.length ? prev.disciplina : '',
             conteudo: doAssunto.length ? prev.conteudo : '',
-            dificuldade: doAssunto.some(c => c.dificuldade === prev.dificuldade) ? prev.dificuldade : '',
-            origem: doAssunto.some(c => c.dificuldade === prev.dificuldade) ? prev.origem : '',
+            dificuldade: doNivel.length ? prev.dificuldade : '',
+            origem: origemOk ? prev.origem : '',
           };
         });
       } catch (e) {
@@ -187,12 +208,17 @@ export function RevisaoAutonoma() {
     finally { trava.current = false; if (montado.current) setOcupado(false); }
   };
   const doJogo = conteudos.filter(c => compativel(c,modalidade));
-  const disponiveis = doJogo.filter(c => rotuloDisciplina(c.disciplina) === disciplina);
+  const seriesDisponiveis = [...new Set(doJogo.map(c => String(c.anoEscolar || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+  const temSemSerie = doJogo.some(c => !String(c.anoEscolar || '').trim());
+  const daSerie = doJogo.filter(c => !anoEscolar ? true : anoEscolar === SEM_SERIE_VALOR ? !String(c.anoEscolar || '').trim() : String(c.anoEscolar || '').trim() === anoEscolar);
+  const termoBusca = normalizarTextoBusca(busca);
+  const filtrados = termoBusca ? daSerie.filter(c => normalizarTextoBusca(`${c.conteudo || ''} ${c.disciplina || ''} ${c.anoEscolar || ''}`).includes(termoBusca)) : daSerie;
+  const disponiveis = filtrados.filter(c => rotuloDisciplina(c.disciplina) === disciplina);
   const assuntos = [...new Set(disponiveis.map(c => c.conteudo))].sort();
   const doConteudo = disponiveis.filter(c => c.conteudo === conteudo);
   const niveis = ['facil', 'medio', 'dificil'].filter(n => doConteudo.some(c => c.dificuldade === n));
   const candidatos = doConteudo.filter(c => c.dificuldade === dificuldade);
-  const chaveOrigem = c => JSON.stringify([c.professorId, c.turma, c.disciplina, c.conteudo, c.dificuldade]);
+  const chaveOrigem = c => JSON.stringify([c.professorId, c.turma, c.disciplina, c.anoEscolar || '', c.conteudo, c.dificuldade]);
   const selecionado = candidatos.find(c => chaveOrigem(c) === origem);
   const quantidade = selecionado?.quantidade || 0;
   const chaveSelecionada = selecionado ? chaveOrigem(selecionado) : '';
@@ -205,7 +231,7 @@ export function RevisaoAutonoma() {
     const registros = disponiveis.filter(c => c.conteudo === valor);
     const niveisDisponiveis = [...new Set(registros.map(c => c.dificuldade))];
     const nivel = niveisDisponiveis.length === 1 ? niveisDisponiveis[0] : '';
-    setFiltros({ modalidade, disciplina, conteudo: valor, dificuldade: nivel, origem: nivel && registros.length === 1 ? chaveOrigem(registros[0]) : '' });
+    setFiltros({ ...filtros, conteudo: valor, dificuldade: nivel, origem: nivel && registros.length === 1 ? chaveOrigem(registros[0]) : '' });
     setTamanho(null);
   };
   const escolherFases = valor => {
@@ -239,14 +265,21 @@ export function RevisaoAutonoma() {
       {!carregando && !sessao && <form onSubmit={iniciar} className="rounded-3xl border-2 border-[#E2D9F7] bg-white p-5 sm:p-7 space-y-4">
         <h2 className="text-2xl font-black">Prepare sua aventura</h2>
         {!conteudos.length && <p>Não há conteúdos liberados para sua matrícula. Peça ao professor para liberar questões no Banco de Questões → Revisar sozinho.</p>}
-        <label className="block font-bold">Jogo<select value={modalidade} disabled={ocupado || pendente} onChange={e => { setFiltros({ modalidade:e.target.value, disciplina:'', conteudo:'', dificuldade:'', origem:'' }); setQuantidadeDesafios(1); setTamanho(null); }} className="mt-1 block w-full rounded-xl border p-3"><option value="plataforma">Plataforma · Aventura do Conhecimento</option>{MODALIDADES_PADRAO.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
+        <label className="block font-bold">Jogo<select value={modalidade} disabled={ocupado || pendente} onChange={e => { setFiltros({ modalidade:e.target.value, anoEscolar:'', busca:'', disciplina:'', conteudo:'', dificuldade:'', origem:'' }); setQuantidadeDesafios(1); setTamanho(null); }} className="mt-1 block w-full rounded-xl border p-3"><option value="plataforma">Plataforma · Aventura do Conhecimento</option>{MODALIDADES_PADRAO.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>
         {modalidade === 'quiz' && <label className="block rounded-xl border-2 border-[#309D82] bg-[#EBF5EA] p-4 font-bold"><input type="checkbox" checked={resgate} disabled={ocupado || pendente} onChange={e => setExperienciaQuiz(e.target.checked?'resgate':'padrao')} className="mr-3"/>Resgate do Rio · investigação 2D</label>}
         {!doJogo.length && conteudos.length > 0 && <p role="status">Ainda não há questões compatíveis liberadas para este jogo. Escolha outro jogo ou peça ao professor para liberar o tipo de questão correspondente.</p>}
+        {(seriesDisponiveis.length > 0 || temSemSerie) && (
+          <div className="grid sm:grid-cols-2 gap-4">
+            <label className="font-bold">Série / Ano escolar<select aria-label="Série / Ano escolar" disabled={ocupado || pendente} value={anoEscolar} onChange={e => { setFiltros({ ...filtros, anoEscolar: e.target.value, disciplina: '', conteudo: '', dificuldade: '', origem: '' }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Todas as séries</option>{seriesDisponiveis.map(s => <option key={s} value={s}>{s}</option>)}{temSemSerie && <option value={SEM_SERIE_VALOR}>Sem série informada</option>}</select></label>
+            <label className="font-bold">Buscar conteúdo<input type="search" aria-label="Buscar conteúdo" disabled={ocupado || pendente} value={busca} onChange={e => { setFiltros({ ...filtros, busca: e.target.value, conteudo: '', dificuldade: '', origem: '' }); setTamanho(null); }} placeholder="Ex.: frações, ecologia..." className="block mt-1 w-full rounded-xl border p-3" /></label>
+          </div>
+        )}
+        {doJogo.length > 0 && !filtrados.length && <p role="status" className="text-sm font-bold text-[#4A3B7C]">Nenhum conteúdo encontrado para os filtros aplicados. <button type="button" onClick={() => setFiltros({ ...filtros, anoEscolar: '', busca: '', disciplina: '', conteudo: '', dificuldade: '', origem: '' })} className="underline text-[#6315D9]">Limpar filtros</button></p>}
         <div className="grid sm:grid-cols-3 gap-4">
-          <label className="font-bold">Disciplina<select required disabled={ocupado || pendente} value={disciplina} onChange={e => { setFiltros({ modalidade, disciplina: e.target.value, conteudo: '', dificuldade: '', origem: '' }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha</option>{[...new Set(doJogo.map(c => rotuloDisciplina(c.disciplina)))].sort().map(d => <option key={d}>{d}</option>)}</select></label>
+          <label className="font-bold">Disciplina<select required disabled={ocupado || pendente} value={disciplina} onChange={e => { setFiltros({ ...filtros, disciplina: e.target.value, conteudo: '', dificuldade: '', origem: '' }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha</option>{[...new Set(filtrados.map(c => rotuloDisciplina(c.disciplina)))].sort().map(d => <option key={d}>{d}</option>)}</select></label>
           <label className="font-bold">Conteúdo<select required disabled={!disciplina || ocupado || pendente} value={conteudo} onChange={e => escolherConteudo(e.target.value)} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha</option>{assuntos.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
           <label className="font-bold">Dificuldade<select required disabled={!conteudo || ocupado || pendente} value={dificuldade} onChange={e => { const nivel = e.target.value; const registros = doConteudo.filter(c => c.dificuldade === nivel); setFiltros({ ...filtros, dificuldade: nivel, origem: registros.length === 1 ? chaveOrigem(registros[0]) : '' }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha</option>{niveis.map(n => <option key={n} value={n}>{rotuloDificuldade(n)}</option>)}</select></label>
-          {(candidatos.length > 1 || (candidatos.length > 0 && origem && !selecionado)) && <label className="font-bold sm:col-span-3">Turma e professor<select required disabled={ocupado || pendente} value={origem} onChange={e => { setFiltros({ ...filtros, origem: e.target.value }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha a origem das questões</option>{candidatos.map((c, i) => <option key={chaveOrigem(c)} value={chaveOrigem(c)}>{c.turma} · Professor {i + 1} · {c.quantidade} questões</option>)}</select></label>}
+          {(candidatos.length > 1 || (candidatos.length > 0 && origem && !selecionado)) && <label className="font-bold sm:col-span-3">Turma e professor<select required disabled={ocupado || pendente} value={origem} onChange={e => { setFiltros({ ...filtros, origem: e.target.value }); setTamanho(null); }} className="block mt-1 w-full rounded-xl border p-3"><option value="">Escolha a origem das questões</option>{candidatos.map((c, i) => <option key={chaveOrigem(c)} value={chaveOrigem(c)}>{c.turma}{c.anoEscolar ? ` · ${c.anoEscolar}` : ''} · Professor {i + 1} · {c.quantidade} questões</option>)}</select></label>}
 
         </div>
         {modalidade === 'plataforma' && selecionado && config.opcoes.length > 0 && <div className="space-y-3 rounded-2xl bg-[#F3EDFF] p-4">

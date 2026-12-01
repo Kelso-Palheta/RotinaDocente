@@ -1,5 +1,7 @@
 # Aula Gamificada Lote B — Implementation Plan
 
+> Estado em 01/12/2026: executado diretamente neste chat após autorização do usuário, testes/build/revisão aprovados. Publicação e homologação real pendentes; relatório `docs/analises/2026-12-01-aula-gamificada-lote-b-conclusao.md`.
+
 **Goal:** Eliminar listagens integrais no polling com projeções duráveis, coerentes e autorizadas.
 
 **Architecture:** Redutores puros atualizam agregados e projeções pública/docente atomicamente com mutações canônicas. GET usa leitura consistente e documentos direcionados; autorização permanece atual. Preparação transacional única suporta salas legadas sem reset.

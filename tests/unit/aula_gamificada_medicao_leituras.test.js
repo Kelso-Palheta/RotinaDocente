@@ -5,6 +5,8 @@ function classificarCaminho(path) {
   if (path.startsWith('alunoLogin/') || path.includes('/turmas/data') || path.startsWith('users/') || /^professores\/[^/]+$/.test(path)) {
     return 'autorizacao';
   }
+  if (/^aulaGamificadaSalas\/[^/]+\/projecoes\//.test(path)) return 'projecoes';
+  if (/^aulaGamificadaSalas\/[^/]+\/respostas\/[^/]+$/.test(path)) return 'recibos';
   if (/^aulaGamificadaSalas\/[^/]+\/participantes\/[^/]+$/.test(path)) {
     return 'autorizacao';
   }
@@ -42,6 +44,9 @@ class StoreContadorFirestore {
       participantes: 0,
       respostas: 0,
       outros: 0,
+      projecoes: 0,
+      recibos: 0,
+      escritas: 0,
     };
   }
 
@@ -77,6 +82,7 @@ class StoreContadorFirestore {
   }
 
   async set(path, data) {
+    this.leituras.escritas += 1;
     this.docs.set(path, structuredClone(data));
   }
 
@@ -95,9 +101,10 @@ class StoreContadorFirestore {
           this.registrarLeitura(classificarCaminho(p), Math.max(1, itens.length));
           return itens;
         },
-        set: (p, d) => docs.set(p, structuredClone(d)),
+        set: (p, d) => { this.leituras.escritas += 1; docs.set(p, structuredClone(d)); },
         create: (p, d) => {
           if (docs.has(p)) throw Object.assign(new Error('Existe'), { status: 409 });
+          this.leituras.escritas += 1;
           docs.set(p, structuredClone(d));
         },
         delete: (p) => docs.delete(p),
@@ -199,6 +206,7 @@ describe('Diagnóstico estrutural Lote B — medição de leituras por documento
 
     for (const totalAlunos of tamanhos) {
       const { store, service, docente, alunos, codigo } = await montarCenario(totalAlunos, 5);
+      const preparacao = { ...store.leituras };
 
       // 1. Sala ociosa (0 respostas): POST /entrar do 1º aluno, GET /estado aluno e GET /estado docente
       store.zerarContagem();
@@ -295,6 +303,7 @@ describe('Diagnóstico estrutural Lote B — medição de leituras por documento
 
       relatorio.push({
         totalAlunos,
+        preparacao,
         entrarOciosa,
         estadoAlunoOciosa,
         estadoDocenteOciosa,
@@ -306,15 +315,23 @@ describe('Diagnóstico estrutural Lote B — medição de leituras por documento
       expect(estadoAlunoOciosa.autenticacaoFirestore).toBe(0);
       expect(estadoAlunoOciosa.autorizacao).toBe(3);
       expect(estadoAlunoOciosa.sala).toBe(1);
-      expect(estadoAlunoOciosa.conteudo).toBe(1);
-      expect(estadoAlunoOciosa.participantes).toBe(totalAlunos);
-      expect(estadoAlunoOciosa.respostas).toBe(1); // query vazia cobra min. 1
+      expect(estadoAlunoOciosa.conteudo).toBe(0);
+      expect(estadoAlunoOciosa.participantes).toBe(0);
+      expect(estadoAlunoOciosa.respostas).toBe(0);
+      expect(estadoAlunoOciosa.recibos).toBe(1); // Documento direcionado ausente conta uma leitura.
+      expect(estadoAlunoOciosa.projecoes).toBe(1);
 
-      // 2) na rodada 5, cada consulta de estado lê TODOS os participantes (N) + TODAS as respostas acumuladas (5*N)
-      expect(porRodada.rodada_5.estadoAluno.participantes).toBe(totalAlunos);
-      expect(porRodada.rodada_5.estadoAluno.respostas).toBe(totalAlunos * 5);
-      expect(porRodada.rodada_5.estadoDocente.participantes).toBe(totalAlunos);
-      expect(porRodada.rodada_5.estadoDocente.respostas).toBe(totalAlunos * 5);
+      // 2) sala preparada: custo constante, sem listagens integrais, incluindo autorização e documento ausente.
+      expect(porRodada.rodada_5.estadoAluno.participantes).toBe(0);
+      expect(porRodada.rodada_5.estadoAluno.respostas).toBe(0);
+      expect(porRodada.rodada_5.estadoDocente.participantes).toBe(0);
+      expect(porRodada.rodada_5.estadoDocente.respostas).toBe(0);
+      expect(porRodada.rodada_5.estadoAluno.totalDocumentos).toBeLessThanOrEqual(8);
+      expect(porRodada.rodada_5.estadoDocente.totalDocumentos).toBeLessThanOrEqual(3);
+      expect(porRodada.rodada_5.estadoAluno.chamadasList).toBe(0);
+      expect(porRodada.rodada_5.estadoDocente.chamadasList).toBe(0);
+      expect(porRodada.rodada_5.estadoAluno.escritas).toBe(0);
+      expect(preparacao.escritas).toBeGreaterThan(0);
     }
 
     console.info('MEDICAO_LEITURAS_LOTE_B=' + JSON.stringify(relatorio, null, 2));

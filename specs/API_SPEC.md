@@ -253,3 +253,16 @@ Sob `/api/aula-gamificada`, preservando autenticação existente, origem obrigat
 `GET /api/admin/consumo`: token Firebase Bearer validado com revogação; somente UID presente em `CONSUMO_ADMIN_UIDS` ou e-mail proprietário verificado. Ausência/invalidade: 401; outro usuário: 403, sem consultar Monitoring/Logging. Nunca confiar em `perfil.isAdmin` ou sessão de aluno/Django. Resposta privada, no-store.
 
 Retorno: `janela` no fuso America/Los_Angeles, `consultadoEm`, `metricas.{leituras,gravacoes,exclusoes}` com valor/limite/alerta/origem/última amostra, `porModulo` estimado via Cloud Logging, saúde local da telemetria e avisos de cobertura. Erro de fonte mantém `valor:null`; consulta truncada explicitada; cache backend 60s somente após autenticação. Nenhum endpoint de escrita de contagem aceito de clientes.
+
+### Consumo por usuário e filtros (01/12/2026)
+- `GET /api/admin/consumo?verificar=1`: retorna apenas confirmação de permissão administrativa sem consultar Monitoring/Logging nem expor totais.
+- Parâmetros opcionais de filtro em `GET /api/admin/consumo`: `uid` (UID Firebase do professor ou `atorUid` opaco `alu_<hash>`), `modulo` (um valor de `MODULOS_CONSUMO`), `dataInicio` e `dataFim` (`YYYY-MM-DD` real no fuso `America/Los_Angeles`). Regra inclusiva: no máximo 7 dias corridos entre início e fim efetivos (`01/11–07/11` aceito; `01/11–08/11` ou extremo isolado acima de 7 dias rejeitados com HTTP 422 antes de consultar Google).
+- Campos adicionais na resposta: `consultaFiltrada` (`porModulo`, `porUsuario`, `filtros`), `porUsuario` global agregado por `{atorUid, tipoAtor, responsavelUid, modulo, origem}`, `legadoNaoAtribuido`, `cobertura` (`inicioIdentidade`, `fontes`). Nunca aceita `responsavelUid` ou identidade do body; atribuição de aluno segue apenas autorização verificada no servidor em subescopos imutáveis.
+
+## Lote B — GET de estado ao vivo (01/12/2026)
+Contrato externo preservado. Polling preparado usa projeção do papel e documentos próprios em snapshot readOnly. Autorização atual a cada consulta; nenhum retorno de envelope/checksum/agregado ou contexto interno pela API. Memória expõe apenas faces do próprio recibo ou revelação pública legítima. `servidorAgora`, `prazo` e `aberta` usam relógio da requisição.
+
+Sala legada autorizada é preparada transacionalmente, com versão própria de leitura; consulta quente faz zero listagens. Corrupção/coerência inválida/tamanho excedido:503 público controlado, sem servir DTO misturado ou reconstruir repetidamente. Não há abertura de acesso direto Firestore. Meta medida:6documentos aluno/2docente em quiz preparado; memória com terceiro fallback de matrícula fica dentro de8. Respostas comuns:7leituras/6escritas por commit antes de retries; grupos/memória podem envolver fanout adicional.
+
+### Reparo deliberado das projeções
+`POST /api/aula-gamificada/salas/:codigo/reparar-leitura`: somente professor proprietário autenticado, origem POST validada e body `{confirmar:true, expectedVersaoLeitura:inteiro, requestId:string}`. Dono e versão revalidados dentro da transação; replay idempotente. Reconstrói pelas fontes canônicas e incrementa versão de leitura, preservando controle/pontos/recibos. Não há reconstrução automática de projeções corrompidas em GET. Diagnóstico contém somente código fixo `LEITURA_INCOERENTE`, sem usuário, sala, caminho ou conteúdo.

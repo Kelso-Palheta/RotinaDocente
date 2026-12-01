@@ -990,3 +990,25 @@ Publicação consolidada de 30/11/2026 concluída: código 3703a55 em produção
 
 ## Contador administrativo de consumo — 30/11/2026
 Novos testes consumo_admin de domínio/SDK/serviço/HTTP/UI; preservar todos os testes antigos. Cobrir janela Pacífico/DST, autorização owner-only, precisão declarada, falhas sem zero fictício, transações/retries/lotes e ausência de PII.
+
+Quarta revisão01/12: `consumo_r3_c1_gravacoes_diferidas.test.js` cobre identidade por entrada no buffer, overwrite/create/delete, múltiplas salas/contas, callbacks, retries, aborto e replay. Reproduções independentes dos handlers confirmam todas as gravações ao vivo/remotas atribuídas ao responsável validado. `aula_gamificada_j3_emulador.test.js` e `aula_gamificada_lote_b_emulador.test.js` reexecutados no emulador local: quatro testes aprovados, incluindo ordem de transação, isolamento por regras e30 respostas concorrentes. Homologação autenticada real não é substituída por esses testes.
+
+## Lote B — implementação local em 01/12/2026
+Novos testes `aula_gamificada_estado_leitura` (domínio e integração), contrato `aula_gamificada_leitura_consistente` e suporte MVCC sintético. Cobrem projeções por papel, recibos individuais, atraso do relógio, revogação, bootstrap único, versões/corrupção, retries/replay, concorrência, nomes de chaves especiais e tamanho. Complementar equivalência multimodal e custo frio/quente/mutações. Teste existente de medição tem somente adaptação previamente autorizada; nenhum outro teste existente pode ser alterado. Matriz de mutações em `docs/evidencias/2026-12-01-aula-gamificada-lote-b/matriz-mutacoes.md`.
+
+Reparo Lote B: novos 5 testes de owner/aluno/outro docente, confirmação, versão, replay, diagnóstico sanitizado e rota POST privada; sem alterações extras em testes existentes.
+
+## Ajustes P2 Jogos/Filtros (J1–J5) e Consumo por Usuário (C1–C3) — 01/12/2026
+Novos testes de regressão sem alteração de testes antigos:
+- `tests/integration/aula_gamificada_ajustes_j1_j5.test.js`: J1 (`nova_versao` sem herança de `colunaPorTurma`, prévia em `ag_<novoCodigo>_<turmaId>`) e J3 (transição `ao_vivo → remota → ao_vivo` antes do início sem corromper projeções).
+- `tests/unit/components/aula-gamificada/EditarSalaEConsumoAjustes.test.jsx`: J2 (campos de `avaliacao` obrigatórios ao converter para avaliativa), J5 (desmarcar questão incompatível já selecionada) e C3 UI (alerta com `eventosDescartados > 0`, filtros de período e módulos).
+- `tests/unit/consumo_usuario_c1_c3.test.js`: C1 (`responsavelUid` propagado após `autorizarAluno` e em `minhasAvaliacoes` / `catalogo`) e C2 (rejeição de data inválida, invertida e período `> 7 dias` incluindo limite único).
+
+## Ajustes da segunda revisão (R2-J3, R2-C1, R2-C2) — 01/12/2026
+Novos testes sem alteração de testes antigos:
+- `tests/integration/aula_gamificada_j3_transacao_ordem.test.js`: R2-J3 ordem estrita leitura-antes-de-escrita com `StoreComOrdemFirestore` e `FirestoreRevisaoStore` sintético em `ao_vivo → remota → encerrar sem entrada → nova_versao ao_vivo`, troca simples, idempotência e rollback.
+- `tests/integration/aula_gamificada_j3_emulador.test.js`: R2-J3 no emulador real (`describe.skipIf(!local)` quando `FIRESTORE_EMULATOR_HOST` estiver disponível).
+- `tests/integration/consumo_r2_c1_c2.test.js`: R2-C1 em handlers reais (`RevisaoAutonoma` e `AulaGamificada` com `instrumentarFirestoreAdmin` e `criarTelemetriaServidor`) para aluno com `prof_A` e `prof_B`, `POST /sessoes` spoof 403/autorizado, callback tardio e requisições concorrentes sem caminhos/PII; R2-C2 janela inclusiva de 7 vs 8 dias antes do `fetcher`, extremos isolados, DST 23h/25h e totais Monitoring preservados.
+
+## Ajuste da terceira revisão (R3-C1 — gravações diferidas) — 01/12/2026
+- `tests/integration/consumo_r3_c1_gravacoes_diferidas.test.js`: handler real → `AulaGamificadaService` → `EstadoLeituraService` (buffer intermediário) → `FirestoreRevisaoStore` → `instrumentarFirestoreAdmin` → `criarTelemetriaServidor` para `entrar`, `responder` e `avancar` em modo ao vivo e remoto; valida todas as gravações confirmadas com ator opaco e responsável corretos, pré-autorização neutra (`responsavelUid: null`), aluno com dois professores (`prof_A` e `prof_B`), requisições concorrentes, callback tardio, idempotência sem gravações extras, overwrite/`create`/`delete`/multi-sala no buffer, retry emitindo apenas no commit vencedor, falha de commit sem emitir sucesso, ausência de metadados nos documentos acadêmicos e ausência de `loginKey`/caminhos/textos na telemetria.

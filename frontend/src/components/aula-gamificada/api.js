@@ -324,3 +324,12 @@ export function avancarAtividadeRemota({codigo,rodada,requestId,signal,fetcher} 
 export function gerirSala({codigo,acao,requestId,prazoEmMs,obterToken,signal,fetcher} = {}) {
   return requisitar(`/salas/${encodeURIComponent(codigo)}/${acao}`,{method:'POST',body:{confirmar:true,requestId,...(prazoEmMs?{prazoEmMs}:{})},obterToken,signal,fetcher});
 }
+export function editarSala({codigo,expectedRevision,configuracao,confirmarNovaVersao=false,requestId,obterToken,signal,fetcher} = {}) {
+  return requisitar(`/salas/${encodeURIComponent(codigo)}/editar`,{
+    method:'POST',
+    body:{...configuracao,expectedRevision,confirmarNovaVersao,requestId:requestId||gerarRequestId('editar_sala')},
+    obterToken,
+    signal,
+    fetcher,
+  });
+}

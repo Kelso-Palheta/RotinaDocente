@@ -12,20 +12,68 @@ export class ConsumoService {
     });
     this.cache = null;
     this.emVoo = null;
+    this.cacheFiltros = new Map();
+    this.emVooFiltros = new Map();
   }
-  async carregar() {
+  normalizarFiltros(filtros = {}) {
+    return {
+      uid: String(filtros?.uid ?? '').trim(),
+      modulo: String(filtros?.modulo ?? '').trim(),
+      dataInicio: String(filtros?.dataInicio ?? '').trim(),
+      dataFim: String(filtros?.dataFim ?? '').trim(),
+    };
+  }
+  async carregar(filtros = {}) {
     const now = this.agora();
     const janela = janelaCota(now);
-    if (this.cache && this.cache.janela.dia === janela.dia && now.getTime() - Date.parse(this.cache.consultadoEm) < 60000) return this.cache;
-    if (this.emVoo?.dia === janela.dia) return this.emVoo.promise;
-    const voo = {
-      dia: janela.dia
-    };
-    voo.promise = this.consultar(janela, now).finally(() => {
-      if (this.emVoo === voo) this.emVoo = null;
+    const f = this.normalizarFiltros(filtros);
+    const temFiltro = Boolean(f.uid || f.modulo || f.dataInicio || f.dataFim);
+    if (!temFiltro) {
+      if (this.cache && this.cache.janela.dia === janela.dia && now.getTime() - Date.parse(this.cache.consultadoEm) < 60000) return this.cache;
+      if (this.emVoo?.dia === janela.dia) return this.emVoo.promise;
+      const voo = { dia: janela.dia };
+      voo.promise = this.consultar(janela, now).finally(() => {
+        if (this.emVoo === voo) this.emVoo = null;
+      });
+      this.emVoo = voo;
+      return voo.promise;
+    }
+    const chave = JSON.stringify([janela.dia, f]);
+    const emCache = this.cacheFiltros.get(chave);
+    if (emCache && now.getTime() - Date.parse(emCache.consultadoEm) < 60000) return emCache;
+    if (this.emVooFiltros.has(chave)) return this.emVooFiltros.get(chave);
+    const prom = this.consultarFiltrado(janela, now, f, chave).finally(() => {
+      this.emVooFiltros.delete(chave);
     });
-    this.emVoo = voo;
-    return voo.promise;
+    this.emVooFiltros.set(chave, prom);
+    return prom;
+  }
+  async consultarFiltrado(janela, now, filtros, chave) {
+    const baseGlobal = (this.cache && this.cache.janela.dia === janela.dia && now.getTime() - Date.parse(this.cache.consultadoEm) < 60000)
+      ? this.cache
+      : await this.carregar({});
+    let porModulo;
+    try {
+      porModulo = await this.gateway.modulos(janela, filtros);
+    } catch (err) {
+      if (err?.status === 422) throw err;
+      porModulo = {
+        itens: [],
+        porUsuario: [],
+        indisponivel: true,
+        erro: err?.code === 'GOOGLE_PERMISSION_DENIED' ? 'permissao_ausente' : 'indisponivel'
+      };
+    }
+    const result = {
+      ...baseGlobal,
+      consultadoEm: now.toISOString(),
+      filtrosAplicados: filtros,
+      consultaFiltrada: porModulo,
+      saudeTelemetria: this.saude(),
+    };
+    if (this.cacheFiltros.size >= 20) this.cacheFiltros.clear();
+    this.cacheFiltros.set(chave, result);
+    return result;
   }
   async consultar(janela, now) {
     const campos = ['leituras', 'gravacoes', 'exclusoes'];

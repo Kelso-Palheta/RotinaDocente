@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { auth } from '@/lib/firebase';
@@ -25,6 +25,7 @@ import JogoHerois from './jogos/JogoHerois';
 import JogoTabuleiro from './jogos/JogoTabuleiro';
 import RelatorioAvaliacao from './RelatorioAvaliacao';
 import { GerirSalaBotoes } from './GerirSalaBotoes';
+import { EditarSalaModal } from './EditarSalaModal';
 import ControlesGrupoDocente from './ControlesGrupoDocente';
 import {
   BarraControleAudiovisual,
@@ -139,12 +140,15 @@ function ControlesTransicao({ estado, ocupado, bloqueado, onComando, segundos })
 }
 
 function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
+  const [mostrarRelatorioParcial, setMostrarRelatorioParcial] = useState(false);
+  const [mostrarEditorSala, setMostrarEditorSala] = useState(false);
   const { estado, conexao, erro, ocupado, reconectar, enviarComando } = useSalaGamificada({
     codigo,
     papel: projecao ? 'projecao' : 'docente',
     contextoUid: uid,
     obterToken,
     ativo: true,
+    intervaloMs: 10000,
   });
 
   const segundos = useCronometroServidor(estado);
@@ -599,7 +603,37 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
               </div>
             )}
 
-            {fase === 'encerrada' && !projecao && (
+            {!projecao && (
+              <div className="flex flex-wrap items-center gap-2">
+                {fase !== 'encerrada' && (
+                  <button
+                    type="button"
+                    onClick={() => setMostrarRelatorioParcial((v) => !v)}
+                    className="min-h-10 rounded-xl border border-[#00DDEB] bg-[#160932] px-4 py-2 text-xs font-extrabold text-[#00DDEB] hover:bg-[#00DDEB]/15"
+                  >
+                    {mostrarRelatorioParcial ? 'Ocultar resultados e relatório' : 'Resultados e relatório (sob demanda)'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMostrarEditorSala((v) => !v)}
+                  className="min-h-10 rounded-xl border border-[#FFE500] bg-[#160932] px-4 py-2 text-xs font-extrabold text-[#FFE500] hover:bg-[#FFE500]/15"
+                >
+                  {mostrarEditorSala ? 'Fechar edição da sala' : 'Editar sala'}
+                </button>
+              </div>
+            )}
+
+            {!projecao && mostrarEditorSala && (
+              <EditarSalaModal
+                estado={estado}
+                obterToken={obterToken}
+                onFechar={() => setMostrarEditorSala(false)}
+                onAtualizada={() => reconectar()}
+              />
+            )}
+
+            {!projecao && (fase === 'encerrada' || mostrarRelatorioParcial) && (
               <RelatorioAvaliacao codigo={codigo} obterToken={obterToken} />
             )}
 

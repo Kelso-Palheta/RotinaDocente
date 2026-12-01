@@ -1,4 +1,5 @@
 import { moduloDoCaminho, moduloSeguro } from '@/dominio/consumo/metricas';
+import { obterContextoConsumo } from './contextoServidor';
 const nativos = new WeakMap();
 const nativo = v => nativos.get(v) || v;
 /** Proxy externo: métodos SDK recebem referências nativas, sem capturar conteúdo. */
@@ -6,10 +7,19 @@ export function instrumentarFirestoreAdmin(db, {
   registrar = () => {},
   modulo
 } = {}) {
-  const emitir = (ref, contagens) => {
+  const emitir = (ref, contagens, ctx = null) => {
     try {
+      const identidade = ctx && ctx.atorUid && ctx.atorUid !== 'sistema_nao_atribuido'
+        ? {
+            atorUid: ctx.atorUid,
+            tipoAtor: ctx.tipoAtor,
+            ...(ctx.responsavelUid ? { responsavelUid: ctx.responsavelUid } : {}),
+            origem: ctx.origem,
+          }
+        : {};
       registrar({
         modulo: modulo ? moduloSeguro(modulo) : moduloDoCaminho(ref?.path),
+        ...identidade,
         ...contagens
       });
     } catch {}
@@ -28,18 +38,18 @@ export function instrumentarFirestoreAdmin(db, {
             finais = escritas;
             return fn(envolver(tx, escritas));
           }, ...opts);
-          finais.forEach(([ref, op]) => emitir(ref, {
+          finais.forEach(([ref, op, ctx]) => emitir(ref, {
             [op]: 1
-          }));
+          }, ctx));
           return result;
         };
         if (chave === 'batch') return (...args) => envolver(valor.apply(obj, args), []);
         if (chave === 'commit' && pendentes) return async (...args) => {
           try {
             const result = await valor.apply(obj, args);
-            pendentes.splice(0).forEach(([ref, op]) => emitir(ref, {
+            pendentes.splice(0).forEach(([ref, op, ctx]) => emitir(ref, {
               [op]: 1
-            }));
+            }, ctx));
             return result;
           } catch (e) {
             emitir(null, {
@@ -67,7 +77,7 @@ export function instrumentarFirestoreAdmin(db, {
           const ref = pendentes ? args[0] : obj;
           if (pendentes) {
             valor.apply(obj, args.map(nativo));
-            pendentes.push([ref, op]);
+            pendentes.push([ref, op, obterContextoConsumo()]);
             return proxy;
           }
           try {

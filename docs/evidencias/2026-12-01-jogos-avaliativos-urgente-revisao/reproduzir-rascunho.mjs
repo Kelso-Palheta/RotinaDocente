@@ -1,0 +1,11 @@
+import {FilaPersistenciaDiario} from '/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/aplicacao/diario/FilaPersistenciaDiario.js';
+let resolveLoad,rejectSave,reads=0;
+const old=[{id:'t',nome:'Original',alunos:[]}],edit=[{id:'t',nome:'RASCUNHO_IMPORTANTE',alunos:[]}];
+const oldDoc={turmas:old,revision:1,_existe:true,_origem:null};
+const storage={v:null,getItem(){return this.v;},setItem(_k,v){this.v=v;}};
+const repo={carregar:async()=>++reads===1?structuredClone(oldDoc):new Promise(r=>{resolveLoad=r;}),salvar:async()=>new Promise((_r,j)=>{rejectSave=j;})};
+const fila=new FilaPersistenciaDiario({userId:'p',repository:repo,storage});await fila.carregar();
+const carregar=fila.carregar({descartarRascunho:true});await new Promise(r=>setImmediate(r));
+const salvar=fila.salvar(edit);salvar.catch(()=>{});await new Promise(r=>setImmediate(r));
+resolveLoad(structuredClone(oldDoc));await carregar;rejectSave(Error('offline'));await salvar.catch(()=>{});
+console.log(JSON.stringify({estado:fila.estado,rascunhoEmMemoria:fila.turmas[0].nome,cacheContemRascunho:storage.v.includes('RASCUNHO_IMPORTANTE'),cache:JSON.parse(storage.v).turmas[0].nome}));

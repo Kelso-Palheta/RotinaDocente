@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { auth } from "@/lib/firebase";
 import { AcessoAulaGamificada } from "@/components/aula-gamificada/AcessoAulaGamificada";
 import { HUB_MODULES, PLANEJAMENTO_MODULE } from "@/config/modules";
 import { temAcessoAoModulo } from "@/utils/hasModule";
@@ -57,6 +58,48 @@ function Toast({ message, onClose }) {
         </button>
       </div>
     </div>
+  );
+}
+
+function BotaoConsumoAdmin({ user, onAbrir }) {
+  const [estado, setEstado] = useState({ uid: null, ok: false });
+  const uid = user?.uid;
+  const autorizado = Boolean(uid && !user?.isDjango && estado.uid === uid && estado.ok);
+
+  useEffect(() => {
+    if (!uid || user?.isDjango) return;
+    let ativo = true;
+    const ctrl = new AbortController();
+    (async () => {
+      try {
+        const atual = auth?.currentUser;
+        if (!atual || atual.uid !== uid) return;
+        const token = await atual.getIdToken();
+        if (!ativo) return;
+        const res = await fetch("/api/admin/consumo?verificar=1", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+          signal: ctrl.signal,
+        });
+        if (ativo) setEstado({ uid, ok: res.ok });
+      } catch {
+        if (ativo) setEstado({ uid, ok: false });
+      }
+    })();
+    return () => {
+      ativo = false;
+      ctrl.abort();
+    };
+  }, [uid, user?.isDjango]);
+
+  if (!autorizado) return null;
+  return (
+    <button
+      onClick={onAbrir}
+      className="rounded-xl px-3 py-2 text-sm font-semibold bg-white/10 text-white border border-white/15"
+    >
+      Consumo
+    </button>
   );
 }
 
@@ -139,7 +182,7 @@ export default function Dashboard() {
               </span>
             </button>
 
-            {!user?.isDjango && user?.emailVerified === true && user?.email?.toLowerCase() === "kelsopalhetadev@gmail.com" && <button onClick={() => router.push("/admin/consumo")} className="rounded-xl px-3 py-2 text-sm font-semibold bg-white/10 text-white border border-white/15">Consumo</button>}
+            {!user?.isDjango && <BotaoConsumoAdmin user={user} onAbrir={() => router.push("/admin/consumo")} />}
             <button
               onClick={() => setShowProfile(true)}
               aria-label="Perfil"

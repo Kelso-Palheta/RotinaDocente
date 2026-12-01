@@ -1,0 +1,2 @@
+{"caso":"apos_transicao_remota","codigo":"PRV1AAA","versaoLeituraPersistida":1,"agregadosExistem":false}
+{"caso":"nova_versao_remota_para_ao_vivo","sucesso":false,"erro":"Todas as leituras devem preceder as escritas da transação.","rollbackIntegro":true}

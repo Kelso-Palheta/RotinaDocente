@@ -1,0 +1,5 @@
+{"caso":"nova_versao_herda_coluna","modo":"nova_versao","original":"REV1AAA","nova":"REV3AAA"}
+{"caso":"payload_real_ui_revisao_avaliativa","status":422,"message":"Informe um bimestre válido (1, 2, 3 ou 4)."}
+{"caso":"ao_vivo_remota_ao_vivo","modo":"in_place"}
+{"caso":"previa_nova_aplicacao_alvo_coluna_anterior","novaSala":"REV3AAA","previa":{"alteracoes":[{"turmaId":"t1","alunoId":"a1","bimestre":"1","atvId":"ag_REV3AAA_t1"}],"conflitos":[],"linhasDetalhadas":[{"turmaId":"t1","turmaNome":"t1","alunoId":"a1","alunoNome":"A","atvId":"ag_REV3AAA_t1","colunaNome":"Prova","valorMaximoColuna":10,"notaAtual":null,"notaNova":10,"conflito":false}],"pendencias":[],"bimestre":"1","valorMaximo":10,"diarioRevision":0}}
+{"caso":"sincronizacao_real_sintetica_nova_versao","sincronizacao":{"sincronizadas":1,"alteracoes":[{"turmaId":"t1","alunoId":"a1","bimestre":"1","atvId":"ag_REV3AAA_t1"}],"pendencias":[],"sincronizacao":{"status":"sincronizada","sincronizadaEmMs":1000,"sincronizadas":1,"pendencias":[]}},"notas":{"NOTA_ORIGINAL":7,"ag_REV3AAA_t1":10}}

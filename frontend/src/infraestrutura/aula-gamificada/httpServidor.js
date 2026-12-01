@@ -1,4 +1,5 @@
 import { extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
+import { derivarIdentidadeAtor, executarComContextoConsumo } from '@/infraestrutura/consumo/contextoServidor';
 
 const CABECALHOS = {
   'Cache-Control': 'private, no-store',
@@ -124,10 +125,12 @@ async function partesDoContexto(contexto) {
 }
 
 const DEFINICOES = [
+  { caminho: ['salas', ':codigo', 'reparar-leitura'], metodo: 'POST', docente: true, corpo: true, executar: ({ service, ator, params, body }) => service.repararLeitura(ator, params.codigo, body) },
   { caminho: ['atividades','minhas'], metodo: 'GET', executar: ({service,ator}) => service.atividadesAluno(ator) },
   { caminho: ['salas',':codigo','avancar'], metodo: 'POST', corpo: true, executar: ({service,ator,params,body}) => service.avancarRemoto(ator,params.codigo,body) },
   { caminho: ['salas',':codigo','reiniciar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.reiniciarSala(ator,params.codigo,body) },
   { caminho: ['salas',':codigo','arquivar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.arquivarSala(ator,params.codigo,body) },
+  { caminho: ['salas',':codigo','editar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.editarSala(ator,params.codigo,body) },
   { caminho: ['planos','gerar-anual'], metodo: 'POST', docente: true, corpo: true,
     executar: ({service,ator,body,request}) => service.gerarPlanoAnual(ator,body,extractUserAIConfigFromHeaders(request.headers)) },
   { caminho: ['planos'], metodo: 'GET', docente: true,
@@ -300,13 +303,15 @@ export function criarHandlerAulaGamificada({ service, autenticar }) {
           .map(([segmento, valor]) => [segmento.slice(1), valor]),
       );
       const body = definicao.corpo ? await lerBody(request) : null;
-      const dados = await definicao.executar({
-        service,
-        ator,
-        body,
-        params,
-        request,
-      });
+      const dados = await executarComContextoConsumo(derivarIdentidadeAtor(ator), () =>
+        definicao.executar({
+          service,
+          ator,
+          body,
+          params,
+          request,
+        }),
+      );
       return responder(dados, 200, segredo);
     } catch (erro) {
       const { status, headers: headersExtras, categoria, ...corpo } = erroPublico(erro);

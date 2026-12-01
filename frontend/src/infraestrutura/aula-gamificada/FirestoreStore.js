@@ -1,6 +1,14 @@
-/**
- * Persistência Admin do módulo Aula Gamificada.
- * Reutiliza a implementação já validada da Revisão sem alterar aquele módulo.
- * Nunca deve ser importado por componentes clientes.
- */
-export { FirestoreRevisaoStore as FirestoreStore } from '@/infraestrutura/revisao/FirestoreStore';
+import { FirestoreRevisaoStore } from '@/infraestrutura/revisao/FirestoreStore';
+/** Adaptador próprio: polling consistente sem locks de escrita. Store da Revisão preservado. */
+export class FirestoreStore extends FirestoreRevisaoStore {
+  readOnly(executar) {
+    return this.db.runTransaction(async tx => executar({
+      get: async path => {
+        const s = await tx.get(this.db.doc(path));
+        return s.exists ? s.data() : null;
+      }
+    }), {
+      readOnly: true
+    });
+  }
+}

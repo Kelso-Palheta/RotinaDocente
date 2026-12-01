@@ -29,6 +29,7 @@ export function getAulaGamificadaService() {
   return new AulaGamificadaService({
     store: new FirestoreStore(getAdminDb({ modulo: 'jogos' })),
     ia,
+    diagnostico: (codigo) => console.warn(`AULA_GAMIFICADA_${codigo}`),
     gerarCodigo: () =>
       [...randomBytes(8)].map((b) => ALFABETO[b % ALFABETO.length]).join(''),
     gerarId: () => randomUUID(),

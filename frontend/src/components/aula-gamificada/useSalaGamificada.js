@@ -132,8 +132,19 @@ export function useSalaGamificada({
       const proximoEstado = normalizarEstadoSala(proximoEstadoBruto);
       if (!proximoEstado) return;
       if (deveAceitarEstado(estadoRef.current, proximoEstado)) {
-        estadoRef.current = proximoEstado;
-        setEstadoComContexto({ chave: chaveEsperada, valor: proximoEstado });
+        const anterior = estadoRef.current;
+        const mesmaRodada = anterior && Number(anterior.rodada ?? 0) === Number(proximoEstado.rodada ?? 0);
+        const recAnt = anterior?.recibo;
+        const recProx = proximoEstado.recibo;
+        const manterReciboAnterior =
+          mesmaRodada &&
+          recAnt &&
+          (!recProx ||
+            (Number(recProx.tentativas ?? 0) < Number(recAnt.tentativas ?? 0)) ||
+            (Number(recProx.recebidoEmMs ?? 0) > 0 && Number(recAnt.recebidoEmMs ?? 0) > Number(recProx.recebidoEmMs ?? 0)));
+        const estadoFinal = manterReciboAnterior ? { ...proximoEstado, recibo: recAnt } : proximoEstado;
+        estadoRef.current = estadoFinal;
+        setEstadoComContexto({ chave: chaveEsperada, valor: estadoFinal });
       }
     },
     []
@@ -181,6 +192,7 @@ export function useSalaGamificada({
         !montado ||
         contextoRef.current !== chaveContexto ||
         estadoRef.current?.fase === 'encerrada' ||
+        (papel === 'aluno' && estadoRef.current?.modoAplicacao === 'remota') ||
         abaOculta()
       ) {
         return;
@@ -260,7 +272,9 @@ export function useSalaGamificada({
         setConexao('conectado');
         setErro(null);
 
-        if (papel !== 'aluno' || bruto?.sala?.modoAplicacao !== 'remota') agendarCiclo(intervaloMs);
+        const ehRemota =
+          (estadoRef.current?.modoAplicacao ?? bruto?.modoAplicacao ?? bruto?.sala?.modoAplicacao) === 'remota';
+        if (papel !== 'aluno' || !ehRemota) agendarCiclo(intervaloMs);
       } catch (e) {
         if (!montado || controller.signal.aborted || e?.name === 'AbortError' || contextoRef.current !== chaveContexto) {
           return;

@@ -20,14 +20,18 @@ export default function JogoHerois({
   prazoEncerrado = false,
   ocupado = false,
   bloqueado: bloqueadoExterno = false,
+  confirmarExplicito = false,
   onResponder,
 }) {
   const [selecionada, setSelecionada] = useState(null);
   const [erroEnvio, setErroEnvio] = useState(null);
+  const [enviando, setEnviando] = useState(false);
   const [reduzirLocal, setReduzirLocal] = usePreferenciaMovimentoReduzido();
   const audiovisual = useAudiovisualSala();
   const reduzirAnimacao = audiovisual ? audiovisual.reduzirAnimacao : reduzirLocal;
   const operacaoRef = useRef(null);
+  const enviandoRef = useRef(false);
+  const ultimaTentativaRef = useRef(Number(recibo?.tentativas) || 0);
 
   const estadoHeroi = recibo?.estadoHeroi || null;
   const tentativas = Number(recibo?.tentativas) || 0;
@@ -44,7 +48,16 @@ export default function JogoHerois({
     fase !== 'pergunta' ||
     prazoEncerrado ||
     ocupado ||
+    enviando ||
     concluiuRodada;
+
+  useEffect(() => {
+    if (confirmarExplicito && tentativas > ultimaTentativaRef.current && podeTentarNovamente) {
+      setSelecionada(null);
+      operacaoRef.current = null;
+    }
+    ultimaTentativaRef.current = tentativas;
+  }, [confirmarExplicito, tentativas, podeTentarNovamente]);
 
   const alternativas = Array.isArray(questao?.alternativas) ? questao.alternativas : [];
   const participantes = Array.isArray(estado?.participantes) ? estado.participantes : [];
@@ -89,26 +102,49 @@ export default function JogoHerois({
     }
   }, [audiovisual, eventoId, situacaoHeroi]);
 
+  const enviarAlternativa = (altId) => {
+    if (bloqueado || enviandoRef.current || !altId) return undefined;
+    const assinatura = `${questao?.id || ''}:${rodada}:${tentativas}:${altId}`;
+    const reqId = resolverRequestIdOperacao(operacaoRef, assinatura, () =>
+      gerarRequestId('herois'),
+    );
+    if (confirmarExplicito) {
+      enviandoRef.current = true;
+      setEnviando(true);
+    }
+    try {
+      const resultado = onResponder?.({ alternativaId: altId }, reqId);
+      if (resultado && typeof resultado.then === 'function') {
+        return resultado
+          .catch((err) => {
+            setErroEnvio(err?.message || 'Não foi possível enviar sua resposta. Tente novamente.');
+          })
+          .finally(() => {
+            if (confirmarExplicito) {
+              enviandoRef.current = false;
+              setEnviando(false);
+            }
+          });
+      }
+    } catch (err) {
+      setErroEnvio(err?.message || 'Não foi possível enviar sua resposta. Tente novamente.');
+    }
+    if (confirmarExplicito) {
+      enviandoRef.current = false;
+      setEnviando(false);
+    }
+    return undefined;
+  };
+
   const escolher = (altId) => {
     if (bloqueado) return;
     audiovisual?.desbloquearPorGesto?.();
     setSelecionada(altId);
     setErroEnvio(null);
-    const assinatura = `${questao?.id || ''}:${rodada}:${tentativas}:${altId}`;
-    const reqId = resolverRequestIdOperacao(operacaoRef, assinatura, () =>
-      gerarRequestId('herois'),
-    );
-    try {
-      const resultado = onResponder?.({ alternativaId: altId }, reqId);
-      if (resultado && typeof resultado.then === 'function') {
-        return resultado.catch((err) => {
-          setErroEnvio(err?.message || 'Não foi possível enviar sua resposta. Tente novamente.');
-        });
-      }
-    } catch (err) {
-      setErroEnvio(err?.message || 'Não foi possível enviar sua resposta. Tente novamente.');
+    if (confirmarExplicito) {
+      return undefined;
     }
-    return undefined;
+    return enviarAlternativa(altId);
   };
 
   return (
@@ -210,11 +246,15 @@ export default function JogoHerois({
           }`}
         >
           {estadoHeroi === 'vitoria_fase' &&
-            'Parabéns! Você conseguiu! Resposta registrada para a fase.'}
+            (estado?.modoAplicacao === 'remota'
+              ? 'Parabéns! Você conseguiu! Resposta concluída para avançar.'
+              : 'Parabéns! Você conseguiu! Aguarde o professor encerrar a rodada.')}
           {estadoHeroi === 'golpe_tente_novamente' &&
             'Que golpe! Você errou! Tente novamente antes que o tempo acabe.'}
           {estadoHeroi === 'golpe_encerrado' &&
-            'Que golpe! Suas 2 tentativas nesta fase terminaram. Aguarde a revelação docente.'}
+            (estado?.modoAplicacao === 'remota'
+              ? 'Que golpe! Suas 2 tentativas nesta fase terminaram. Avance para a próxima questão.'
+              : 'Que golpe! Suas 2 tentativas nesta fase terminaram. Aguarde a revelação docente.')}
         </div>
       )}
 
@@ -232,7 +272,9 @@ export default function JogoHerois({
         <div className="grid grid-cols-1 gap-3" role="group" aria-label="Alternativas da fase">
           {alternativas.map((alt, idx) => {
             const letra = LETRAS[idx] || String(idx + 1);
-            const marcada = (recibo?.resposta?.alternativaId || selecionada) === alt.id;
+            const marcada = confirmarExplicito
+              ? (concluiuRodada ? recibo?.resposta?.alternativaId : selecionada) === alt.id
+              : (recibo?.resposta?.alternativaId || selecionada) === alt.id;
             const correta = gabarito === alt.id;
             const totalAlt =
               revelado && Array.isArray(estado?.distribuicao)
@@ -276,6 +318,23 @@ export default function JogoHerois({
             );
           })}
         </div>
+      )}
+
+      {confirmarExplicito && modo === 'aluno' && fase === 'pergunta' && !concluiuRodada && alternativas.length > 0 && (
+        <button
+          type="button"
+          disabled={!selecionada || bloqueado}
+          onClick={() => enviarAlternativa(selecionada)}
+          className="w-full min-h-12 rounded-2xl bg-[#FFE500] px-5 py-3 text-base font-black text-[#25104A] shadow-md transition hover:bg-[#00DDEB] disabled:opacity-45"
+        >
+          {enviando || ocupado
+            ? 'Enviando resposta...'
+            : erroEnvio
+              ? 'Tentar enviar novamente'
+              : podeTentarNovamente
+                ? 'Confirmar 2ª tentativa'
+                : 'Confirmar resposta'}
+        </button>
       )}
 
       {fase === 'feedback' && estado?.feedback?.explicacao && (

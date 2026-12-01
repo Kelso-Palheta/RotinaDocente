@@ -32,8 +32,19 @@ export function criarHandlerConsumo({
       error: 'Painel exclusivo do administrador proprietário.'
     }, 403);
     try {
-      return resposta(await service.carregar(), 200);
-    } catch {
+      const sp = new URL(request.url, 'http://localhost').searchParams;
+      if (sp.get('verificar') === '1') {
+        return resposta({ autorizado: true }, 200);
+      }
+      const filtros = {
+        uid: sp.get('uid') || '',
+        modulo: sp.get('modulo') || '',
+        dataInicio: sp.get('dataInicio') || '',
+        dataFim: sp.get('dataFim') || '',
+      };
+      return resposta(await service.carregar(filtros), 200);
+    } catch (e) {
+      if (e?.status === 422) return resposta({ error: e.message }, 422);
       return resposta({
         error: 'Não foi possível consultar o consumo. Nenhum valor zero foi presumido.'
       }, 503);

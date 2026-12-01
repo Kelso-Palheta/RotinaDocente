@@ -692,3 +692,6 @@ Complemento da revisão independente (30/11/2026): gestão bloqueia respostas ab
 - Monitoring Google é referência operacional compartilhada, com atraso; estimativas internas não equivalem à fatura, saldo exato ou atribuição retrospectiva. IA não compartilha a cota Firestore.
 - Falhas de coleta não interrompem notas, atividades ou jogos. Telemetria contém apenas módulo fixo, números, identificador aleatório de evento e horário; sem caminhos, IDs de usuários, textos, imagens, prompts ou chaves.
 - Quota diária usa America/Los_Angeles com DST. Consultas ao painel usam Monitoring/Logging, sem acrescentar leitura Firestore para contabilizar o banco. Erros não viram consumo zero.
+
+## Invariantes do Lote B — 01/12/2026
+Projeções de leitura são derivadas, privadas por papel e atualizadas atomicamente com dados canônicos. Não substituir autorização atual por projeção ou cache; não antecipar pontos, gabarito, faces ocultas ou recibos de colegas. `revision` de controle não muda só por responder; `versaoLeitura` separada é monotônica. Repetição de requestId sem escrita não muda projeções/pontos. Falha de orçamento/coerência aborta toda a transação. Redução de leituras não garante franquia gratuita nem recupera quota consumida.

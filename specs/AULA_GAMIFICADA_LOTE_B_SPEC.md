@@ -1,6 +1,6 @@
 # Aula Gamificada — Lote B: estado de leitura materializado
 
-30/11/2026. **Especificado, não implementado.** Lote A aprovado localmente; produção/capacidade não confirmadas. Implementação prevista pelo Antigravity, seguida de revisão independente. Sem faturamento, deploy, migração em massa ou novas dependências.
+30/11/2026, atualizado em01/12/2026. **Implementado e validado localmente; publicação/homologação real pendentes.** A revisão inicial de01/12 constatou o esboço incompleto; este estado foi superado pela implementação direta autorizada pelo usuário. Projeções atômicas, GET readOnly, agregados e compatibilidade implementados; revisão independente pós-correção sem bloqueios P1/P2; reparo administrativo deliberado e diagnóstico sanitizado implementados. Sem faturamento, deploy, migração em massa ou novas dependências. Resultado final em `docs/analises/2026-12-01-aula-gamificada-lote-b-conclusao.md`.
 
 ## Problema e decisão
 
@@ -52,3 +52,9 @@ Criar testes novos de agregação, equivalência de projeção entre legado/novo
 **Autorização específica recebida em 30/11/2026 (“autorizo”):** adaptar somente contador/categorização, preparação dos cenários e expectativas de custo em `tests/unit/aula_gamificada_medicao_leituras.test.js`, preservando cenários 1/15/30/60 alunos/rodadas e verificações de autenticação/autorização. Separar custo frio de quente, reportando ambos, sem simplesmente ignorar preparação. Demais testes intocados; novos conflitos exigem escopo/autorização próprios. Não criar fallback produtivo para manter custo antigo no teste.
 
 Aceite: invariantes de privacidade/pontuação iguais, metas medidas, bootstrap preservando sala, teste de adaptador readOnly e todas as validações necessárias verdes; lint/build/suíte completa, hashes e diff check; relatório de capacidade e revisão independente. Sem publicação, billing ou garantia de restabelecimento de produção.
+
+
+## Decisões de implementação — 01/12/2026
+A atualização é centralizada no decorador transacional da aplicação, não espalhada por cada ramo de negócio: escritas canônicas ficam em buffer e são confirmadas com as projeções após todas as leituras. Matriz de mutações documentada nas evidências. O cache privado de memória no participante evita a nona leitura em matrículas legadas com três caminhos; contém apenas último recibo/faces permitidas e nunca altera recibos canônicos. Hash canônico não criptográfico detecta corrupção acidental antes da composição; autorização permanece Firebase/matrícula atual. Jogos remotos individuais sem polling preservam o caminho próprio.
+
+Custos e latências são medidos localmente e não equivalem à fatura/capacidade de produção. Documento tem orçamento conservador de850KiB em JSON UTF-8, além dos limites nativos. Ver orçamento de15/50min e contenção no relatório final; homologação em turma real permanece pendente.

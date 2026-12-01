@@ -1,5 +1,7 @@
+import { EstadoLeituraService } from './EstadoLeituraService';
+import { atualizarResponsavelConsumo, executarComResponsavelConsumo, executarSemResponsavelAluno } from '@/infraestrutura/consumo/contextoServidor';
 import { validarAplicacao, salaIndividual } from '@/dominio/aula-gamificada/aplicacaoAtividade';
-import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala } from './CicloAtividadesService';
+import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala, editarSalaCompleta } from './CicloAtividadesService';
 import { PlanejamentoService, planoPath } from './PlanejamentoService';
 import { validarVinculoPlano } from '@/dominio/aula-gamificada/planos';
 import { validarExperienciaSala } from '@/dominio/aula-gamificada/sala';
@@ -98,9 +100,12 @@ export class AulaGamificadaService {
     agora = Date.now,
     gerarId = () => crypto.randomUUID(),
     gerarCodigo,
+    diagnostico,
     idParticipante = (turmaId, alunoId) => `${turmaId}:${alunoId}`,
   }) {
     Object.assign(this, { store, ia, agora, gerarId, gerarCodigo, idParticipante });
+    this.leitura = new EstadoLeituraService({ store, agora, diagnostico });
+    this.store = this.leitura;
     this.planejamento = new PlanejamentoService({ store, agora, gerarId, ia, lerTurmas: (uid, reader) => this.turmas(uid, reader) });
   }
 
@@ -576,7 +581,7 @@ export class AulaGamificadaService {
     });
   }
 
-  async autorizarAluno(ator, sala, reader = this.store) {
+  async autorizarAluno(ator, sala, reader = this.store, { propagarConsumo = true } = {}) {
     if (ator?.tipo !== "aluno")
       throw falha(403, "Entre com a conta de estudante para participar.");
     const loginKey = segmento(String(ator.loginKey ?? ""), {
@@ -587,37 +592,41 @@ export class AulaGamificadaService {
       campo: "UID do professor",
       max: 128,
     });
-    const vinculo = await reader.get(
-      `alunoLogin/${loginKey}/vinculos/${professorId}`,
-    );
-    if (!vinculo || vinculo.revogado === true)
-      throw falha(403, "Sua matrícula não está vinculada a este professor.");
-    if (String(vinculo.professorUid) !== String(sala.professorId))
-      throw falha(403, "Sua matrícula não está vinculada a este professor.");
-    if (!sala.turmaIds.map(String).includes(String(vinculo.turmaId)))
-      throw falha(403, "Você não está nas turmas desta sala.");
-    const turmas = await this.turmas(professorId, reader);
-    const turma = turmas.find(
-      (candidata) =>
-        String(candidata.id) === String(vinculo.turmaId) && !candidata.arquivada,
-    );
-    const aluno = turma?.alunos?.find(
-      (candidato) => String(candidato.id) === String(vinculo.alunoId),
-    );
-    if (!aluno)
-      throw falha(403, "Sua matrícula não está ativa nesta turma.");
-    const participanteId = this.idParticipante(
-      String(vinculo.turmaId),
-      String(vinculo.alunoId),
-    );
-    if (Array.isArray(sala.roster) && !sala.roster.includes(participanteId))
-      throw falha(403, "Você não está nas turmas desta sala.");
-    const participante = await reader.get(
-      participantePath(sala.codigo, participanteId),
-    );
-    if (!participante)
-      throw falha(403, "Você não está nas turmas desta sala.");
-    return { vinculo, participanteId, participante };
+    const autorizado = await executarSemResponsavelAluno(async () => {
+      const vinculo = await reader.get(
+        `alunoLogin/${loginKey}/vinculos/${professorId}`,
+      );
+      if (!vinculo || vinculo.revogado === true)
+        throw falha(403, "Sua matrícula não está vinculada a este professor.");
+      if (String(vinculo.professorUid) !== String(sala.professorId))
+        throw falha(403, "Sua matrícula não está vinculada a este professor.");
+      if (!sala.turmaIds.map(String).includes(String(vinculo.turmaId)))
+        throw falha(403, "Você não está nas turmas desta sala.");
+      const turmas = await this.turmas(professorId, reader);
+      const turma = turmas.find(
+        (candidata) =>
+          String(candidata.id) === String(vinculo.turmaId) && !candidata.arquivada,
+      );
+      const aluno = turma?.alunos?.find(
+        (candidato) => String(candidato.id) === String(vinculo.alunoId),
+      );
+      if (!aluno)
+        throw falha(403, "Sua matrícula não está ativa nesta turma.");
+      const participanteId = this.idParticipante(
+        String(vinculo.turmaId),
+        String(vinculo.alunoId),
+      );
+      if (Array.isArray(sala.roster) && !sala.roster.includes(participanteId))
+        throw falha(403, "Você não está nas turmas desta sala.");
+      const participante = await reader.get(
+        participantePath(sala.codigo, participanteId),
+      );
+      if (!participante)
+        throw falha(403, "Você não está nas turmas desta sala.");
+      return { vinculo, participanteId, participante };
+    });
+    if (propagarConsumo) atualizarResponsavelConsumo(professorId);
+    return autorizado;
   }
 
   async entrar(ator, codigo, _body = {}) {
@@ -637,51 +646,55 @@ export class AulaGamificadaService {
         ator,
         sala,
         tx,
+        { propagarConsumo: false },
       );
-      const indice = Math.min(
-        Math.max(sala.rodada - 1, 0),
-        sala.totalRodadas - 1,
-      );
-      const conteudo = await tx.get(conteudoPath(codigo, indice));
-      if (!conteudo) throw falha(503, "Conteúdo da sala indisponível.");
-      const participantes = await tx.list(participantesPath(codigo));
-      const respostas = await tx.list(respostasPath(codigo));
+      return executarComResponsavelConsumo(sala.professorId, async () => {
+        if (sala.versaoLeitura !== undefined) {
+          const atual = participante.entrouEmMs ? participante : { ...participante, entrouEmMs: this.agora() };
+          const estado = await this.leitura.aluno(sala, atual, tx);
+          if (atual !== participante) tx.set(participantePath(codigo, participanteId), atual);
+          return { estado };
+        }
+        const indice = Math.min(
+          Math.max(sala.rodada - 1, 0),
+          sala.totalRodadas - 1,
+        );
+        const conteudo = await tx.get(conteudoPath(codigo, indice));
+        if (!conteudo) throw falha(503, "Conteúdo da sala indisponível.");
+        const participantes = await tx.list(participantesPath(codigo));
+        const respostas = await tx.list(respostasPath(codigo));
 
-      const agora = this.agora();
-      let atual = participante;
-      if (!participante.entrouEmMs) {
-        // Atualiza somente a presença, preservando pontos e progresso.
-        atual = { ...participante, entrouEmMs: agora };
-        tx.set(participantePath(codigo, participanteId), atual);
-      }
-      const lista = (participantes || []).map((p) =>
-        p.id === participanteId ? atual : p,
-      );
-      const estado = await this.projetar(sala, {
-        ator,
-        participanteId,
-        reader: tx,
-        conteudo,
-        participantes: lista,
-        respostas,
+        const agora = this.agora();
+        let atual = participante;
+        if (!participante.entrouEmMs) {
+          // Atualiza somente a presença, preservando pontos e progresso.
+          atual = { ...participante, entrouEmMs: agora };
+          tx.set(participantePath(codigo, participanteId), atual);
+        }
+        const lista = (participantes || []).map((p) =>
+          p.id === participanteId ? atual : p,
+        );
+        const estado = await this.projetar(sala, {
+          ator,
+          participanteId,
+          reader: tx,
+          conteudo,
+          participantes: lista,
+          respostas,
+        });
+        return { estado };
       });
-      return { estado };
     });
+  }
+
+  repararLeitura(ator, codigo, body = {}) {
+    codigoSala(codigo);
+    return this.leitura.reparar(this, ator, codigo, body);
   }
 
   async estado(ator, codigo) {
     codigoSala(codigo);
-    const sala = await this.store.get(salaPath(codigo));
-    if (!sala) throw falha(404, "Sala não encontrada. Confira o código.");
-    if (ator?.tipo === "professor") {
-      const uid = this.docente(ator);
-      if (sala.professorId !== uid)
-        throw falha(403, "Esta sala pertence a outro professor.");
-      return { estado: await this.projetar(sala, { ator }) };
-    }
-    const { participanteId, participante } = await this.autorizarAluno(ator, sala);
-    if (sala.modoAplicacao === "remota") return { estado: await this.projetarRemoto(sala, ator, participante) };
-    return { estado: await this.projetar(sala, { ator, participanteId }) };
+    return this.leitura.estado(this, ator, codigo);
   }
 
   async projetar(
@@ -729,6 +742,7 @@ export class AulaGamificadaService {
   avancarRemoto(ator, codigo, body = {}) { return avancarRemoto(this, ator, codigo, body); }
   reiniciarSala(ator, codigo, body = {}) { return gerirSala(this, ator, codigo, body, true); }
   arquivarSala(ator, codigo, body = {}) { return gerirSala(this, ator, codigo, body, false); }
+  editarSala(ator, codigo, body = {}) { return editarSalaCompleta(this, ator, codigo, body); }
 
   async projetarRemoto(sala, ator, participante, reader = this.store) {
     const individual = salaIndividual(sala, participante, this.agora());
@@ -1062,186 +1076,225 @@ export class AulaGamificadaService {
         ator,
         sala,
         tx,
+        { propagarConsumo: false },
       );
-      if (sala.arquivada) throw falha(409, "Esta sala foi arquivada.");
-      if (sala.modoAplicacao === "remota") sala = salaIndividual(sala, participante, this.agora());
-      if (!participante.entrouEmMs)
-        throw falha(409, "Entre na sala antes de responder.");
-      if (Number(rodada) !== Number(sala.rodada))
-        throw falha(409, "Esta rodada não está aberta.");
+      return executarComResponsavelConsumo(sala.professorId, async () => {
+        if (sala.arquivada) throw falha(409, "Esta sala foi arquivada.");
+        if (sala.modoAplicacao === "remota") sala = salaIndividual(sala, participante, this.agora());
+        if (!participante.entrouEmMs)
+          throw falha(409, "Entre na sala antes de responder.");
+        if (Number(rodada) !== Number(sala.rodada))
+          throw falha(409, "Esta rodada não está aberta.");
 
-      const conteudo = await tx.get(conteudoPath(codigo, rodada - 1));
-      if (!conteudo) throw falha(503, "Conteúdo da sala indisponível.");
+        const conteudo = await tx.get(conteudoPath(codigo, rodada - 1));
+        if (!conteudo) throw falha(503, "Conteúdo da sala indisponível.");
 
-      const ehCompartilhada = sala.modoRespostaGrupo === "compartilhada";
-      let equipeCompartilhada = null;
-      let membrosCompartilhados = [];
-      if (ehCompartilhada) {
-        equipeCompartilhada = (sala.equipes || []).find(
-          (e) => String(e.id) === String(participante.equipeId || ""),
-        );
-        if (!equipeCompartilhada) {
-          throw falha(403, "Você não pertence a um grupo desta sala.");
-        }
-        const todosPart = await tx.list(participantesPath(codigo));
-        if (!ehRepresentanteEquipe(equipeCompartilhada, participante, todosPart || [])) {
-          throw falha(
-            403,
-            "Somente o representante autorizado do grupo pode enviar respostas neste modo.",
-          );
-        }
-        membrosCompartilhados = (todosPart || []).filter(
-          (p) => String(p.equipeId) === String(equipeCompartilhada.id),
-        );
-      }
-
-      const escopoId = ehCompartilhada ? `eq_${equipeCompartilhada.id}` : participanteId;
-      const caminhoResposta = respostaPath(codigo, rodada, escopoId);
-      const registro = await tx.get(caminhoResposta);
-      const chaveRecibo = hashRequisicao(
-        "recibo",
-        codigo,
-        rodada,
-        escopoId,
-        requestId,
-      );
-      const reciboAnterior = registro?.recibos?.[chaveRecibo];
-      if (reciboAnterior) return { recibo: copia(reciboAnterior) };
-
-      const atualizarPontosParticipantes = (pontosRodadaNovo, extras = {}) => {
+        const ehCompartilhada = sala.modoRespostaGrupo === "compartilhada";
+        let equipeCompartilhada = null;
+        let membrosCompartilhados = [];
         if (ehCompartilhada) {
-          if (extras && Object.keys(extras).length > 0) {
-            for (const alvo of membrosCompartilhados) {
-              tx.set(participantePath(codigo, alvo.id), {
-                ...alvo,
-                ...extras,
-                atualizadoEmMs: agora,
-              });
-            }
-          }
-          return;
-        }
-        const delta = pontosRodadaNovo - (Number(registro?.pontos) || 0);
-        tx.set(participantePath(codigo, participante.id), {
-          ...participante,
-          pontos: (Number(participante.pontos) || 0) + delta,
-          ...extras,
-          atualizadoEmMs: agora,
-        });
-      };
-
-      const metaCompartilhada = ehCompartilhada
-        ? {
-            equipeId: equipeCompartilhada.id,
-            autoriaAlunoId: participante.alunoId,
-            autoriaNome: participante.nomeExibicao,
-          }
-        : {};
-
-      if (!aceitaRespostas(sala, this.agora()))
-        throw falha(409, "O prazo desta rodada terminou.");
-      if (sala.fase !== "pergunta")
-        throw falha(409, "A rodada não está aberta para respostas.");
-
-      const questao = conteudo.segredo.questao;
-      const agora = this.agora();
-
-      if (sala.modalidade === "memoria") {
-        if (registro?.completo)
-          throw falha(409, "Você já concluiu este tabuleiro.");
-        const virarId = normalizarId(body?.resposta?.virarId, "carta virada");
-        const cartasValidas = new Set(
-          questao.pares.flatMap((par) => [par.esquerda.id, par.direita.id]),
-        );
-        if (!cartasValidas.has(virarId))
-          throw falha(422, "A carta informada não existe neste tabuleiro.");
-
-        const viradas = registro?.viradas || [];
-        const encontrados = [...(registro?.encontrados || [])];
-        let novasViradas;
-        let cartasReveladas;
-        if (viradas.length === 0) {
-          novasViradas = [virarId];
-          cartasReveladas = [virarId];
-        } else if (viradas[0] === virarId) {
-          novasViradas = viradas;
-          cartasReveladas = [virarId];
-        } else {
-          const anterior = viradas[0];
-          const par = questao.pares.find(
-            (candidato) =>
-              (candidato.esquerda.id === anterior &&
-                candidato.direita.id === virarId) ||
-              (candidato.direita.id === anterior &&
-                candidato.esquerda.id === virarId),
+          equipeCompartilhada = (sala.equipes || []).find(
+            (e) => String(e.id) === String(participante.equipeId || ""),
           );
-          if (par) {
-            encontrados.push(par.id);
-            novasViradas = [];
+          if (!equipeCompartilhada) {
+            throw falha(403, "Você não pertence a um grupo desta sala.");
+          }
+          const agregado = sala.versaoLeitura !== undefined ? await tx.get(`${salaPath(codigo)}/projecoes/agregados`) : null;
+          if (sala.versaoLeitura !== undefined) this.leitura.validarAgregado(agregado, sala);
+          const todosPart = agregado ? Object.values(agregado.dados.participantes) : await tx.list(participantesPath(codigo));
+          if (!ehRepresentanteEquipe(equipeCompartilhada, participante, todosPart || [])) {
+            throw falha(
+              403,
+              "Somente o representante autorizado do grupo pode enviar respostas neste modo.",
+            );
+          }
+          membrosCompartilhados = await Promise.all((todosPart || []).filter(
+            (p) => String(p.equipeId) === String(equipeCompartilhada.id),
+          ).map(p => tx.get(participantePath(codigo, p.id))));
+        }
+
+        const escopoId = ehCompartilhada ? `eq_${equipeCompartilhada.id}` : participanteId;
+        const caminhoResposta = respostaPath(codigo, rodada, escopoId);
+        const registro = await tx.get(caminhoResposta);
+        const chaveRecibo = hashRequisicao(
+          "recibo",
+          codigo,
+          rodada,
+          escopoId,
+          requestId,
+        );
+        const reciboAnterior = registro?.recibos?.[chaveRecibo];
+        if (reciboAnterior) return { recibo: copia(reciboAnterior) };
+
+        const atualizarPontosParticipantes = (pontosRodadaNovo, extras = {}) => {
+          if (ehCompartilhada) {
+            if (extras && Object.keys(extras).length > 0) {
+              for (const alvo of membrosCompartilhados) {
+                tx.set(participantePath(codigo, alvo.id), {
+                  ...alvo,
+                  ...extras,
+                  atualizadoEmMs: agora,
+                });
+              }
+            }
+            return;
+          }
+          const delta = pontosRodadaNovo - (Number(registro?.pontos) || 0);
+          tx.set(participantePath(codigo, participante.id), {
+            ...participante,
+            pontos: (Number(participante.pontos) || 0) + delta,
+            ...extras,
+            atualizadoEmMs: agora,
+          });
+        };
+
+        const metaCompartilhada = ehCompartilhada
+          ? {
+              equipeId: equipeCompartilhada.id,
+              autoriaAlunoId: participante.alunoId,
+              autoriaNome: participante.nomeExibicao,
+            }
+          : {};
+
+        if (!aceitaRespostas(sala, this.agora()))
+          throw falha(409, "O prazo desta rodada terminou.");
+        if (sala.fase !== "pergunta")
+          throw falha(409, "A rodada não está aberta para respostas.");
+
+        const questao = conteudo.segredo.questao;
+        const agora = this.agora();
+
+        if (sala.modalidade === "memoria") {
+          if (registro?.completo)
+            throw falha(409, "Você já concluiu este tabuleiro.");
+          const virarId = normalizarId(body?.resposta?.virarId, "carta virada");
+          const cartasValidas = new Set(
+            questao.pares.flatMap((par) => [par.esquerda.id, par.direita.id]),
+          );
+          if (!cartasValidas.has(virarId))
+            throw falha(422, "A carta informada não existe neste tabuleiro.");
+
+          const viradas = registro?.viradas || [];
+          const encontrados = [...(registro?.encontrados || [])];
+          let novasViradas;
+          let cartasReveladas;
+          if (viradas.length === 0) {
+            novasViradas = [virarId];
+            cartasReveladas = [virarId];
+          } else if (viradas[0] === virarId) {
+            novasViradas = viradas;
             cartasReveladas = [virarId];
           } else {
-            novasViradas = [];
-            cartasReveladas = [anterior, virarId];
+            const anterior = viradas[0];
+            const par = questao.pares.find(
+              (candidato) =>
+                (candidato.esquerda.id === anterior &&
+                  candidato.direita.id === virarId) ||
+                (candidato.direita.id === anterior &&
+                  candidato.esquerda.id === virarId),
+            );
+            if (par) {
+              encontrados.push(par.id);
+              novasViradas = [];
+              cartasReveladas = [virarId];
+            } else {
+              novasViradas = [];
+              cartasReveladas = [anterior, virarId];
+            }
           }
+
+          const encontradosUnicos = [...new Set(encontrados)];
+          const cartasEncontradas = questao.pares
+            .filter((par) => encontradosUnicos.includes(par.id))
+            .flatMap((par) => [par.esquerda.id, par.direita.id]);
+          const completo = encontradosUnicos.length === questao.pares.length;
+          const pontosRodada = pontuarMemoria(questao, encontradosUnicos);
+          const recibo = {
+            status: "confirmado",
+            rodadaId: String(rodada),
+            reciboId: `rcp_${chaveRecibo.slice(0, 24)}`,
+            recebidoEmMs: agora,
+            ...metaCompartilhada,
+            virarId,
+            cartasReveladas: [...cartasReveladas],
+            cartasEncontradas,
+            cartasVisiveis: [...cartasReveladas],
+            facesVisiveis: facesDasCartas(questao, cartasReveladas),
+            facesEncontradas: facesDasCartas(questao, cartasEncontradas),
+            completo,
+          };
+          tx.set(caminhoResposta, {
+            rodada: Number(rodada),
+            participanteId: escopoId,
+            ...metaCompartilhada,
+            encontrados: encontradosUnicos,
+            viradas: novasViradas,
+            completo,
+            pontos: pontosRodada,
+            recibos: { ...(registro?.recibos || {}), [chaveRecibo]: recibo },
+            ultimoRecibo: recibo,
+            atualizadoEmMs: agora,
+          });
+          atualizarPontosParticipantes(pontosRodada, {
+            progresso: {
+              paresEncontrados: encontradosUnicos.length,
+              totalPares: questao.pares.length,
+              completo,
+            },
+          });
+          return { recibo: copia(recibo) };
         }
 
-        const encontradosUnicos = [...new Set(encontrados)];
-        const cartasEncontradas = questao.pares
-          .filter((par) => encontradosUnicos.includes(par.id))
-          .flatMap((par) => [par.esquerda.id, par.direita.id]);
-        const completo = encontradosUnicos.length === questao.pares.length;
-        const pontosRodada = pontuarMemoria(questao, encontradosUnicos);
-        const recibo = {
-          status: "confirmado",
-          rodadaId: String(rodada),
-          reciboId: `rcp_${chaveRecibo.slice(0, 24)}`,
-          recebidoEmMs: agora,
-          ...metaCompartilhada,
-          virarId,
-          cartasReveladas: [...cartasReveladas],
-          cartasEncontradas,
-          cartasVisiveis: [...cartasReveladas],
-          facesVisiveis: facesDasCartas(questao, cartasReveladas),
-          facesEncontradas: facesDasCartas(questao, cartasEncontradas),
-          completo,
-        };
-        tx.set(caminhoResposta, {
-          rodada: Number(rodada),
-          participanteId: escopoId,
-          ...metaCompartilhada,
-          encontrados: encontradosUnicos,
-          viradas: novasViradas,
-          completo,
-          pontos: pontosRodada,
-          recibos: { ...(registro?.recibos || {}), [chaveRecibo]: recibo },
-          ultimoRecibo: recibo,
-          atualizadoEmMs: agora,
-        });
-        atualizarPontosParticipantes(pontosRodada, {
-          progresso: {
-            paresEncontrados: encontradosUnicos.length,
-            totalPares: questao.pares.length,
-            completo,
-          },
-        });
-        return { recibo: copia(recibo) };
-      }
+        if (sala.modalidade === "tabuleiro") {
+          const equipeAtiva = equipeDaVezTabuleiro(sala.equipes, rodada);
+          if (!equipeAtiva || participante.equipeId !== equipeAtiva.id)
+            throw falha(409, "Aguarde a vez da sua equipe.");
+        }
 
-      if (sala.modalidade === "tabuleiro") {
-        const equipeAtiva = equipeDaVezTabuleiro(sala.equipes, rodada);
-        if (!equipeAtiva || participante.equipeId !== equipeAtiva.id)
-          throw falha(409, "Aguarde a vez da sua equipe.");
-      }
+        if (sala.modalidade === "herois") {
+          const resposta = validarResposta(questao, body.resposta);
+          const pontosTentativa = pontuarResposta(questao, resposta);
+          const evalHeroi = avaliarTentativaHerois({
+            sala,
+            registro,
+            acertou: pontosTentativa > 0,
+            agora,
+          });
+          const recibo = {
+            status: "confirmado",
+            rodadaId: String(rodada),
+            reciboId: `rcp_${chaveRecibo.slice(0, 24)}`,
+            recebidoEmMs: agora,
+            ...metaCompartilhada,
+            resposta: copia(resposta),
+            tentativas: evalHeroi.tentativas,
+            maxTentativas: evalHeroi.maxTentativas,
+            podeTentarNovamente: evalHeroi.podeTentarNovamente,
+            estadoHeroi: evalHeroi.estadoHeroi,
+          };
+          tx.set(caminhoResposta, {
+            rodada: Number(rodada),
+            participanteId: escopoId,
+            ...metaCompartilhada,
+            primeiraResposta: registro?.primeiraResposta ?? copia(resposta),
+            resposta,
+            tentativas: evalHeroi.tentativas,
+            acertou: evalHeroi.acertou,
+            pontos: evalHeroi.pontosRodada,
+            recibos: { ...(registro?.recibos || {}), [chaveRecibo]: recibo },
+            ultimoRecibo: recibo,
+            atualizadoEmMs: agora,
+          });
+          atualizarPontosParticipantes(evalHeroi.pontosRodada);
+          return { recibo: copia(recibo) };
+        }
 
-      if (sala.modalidade === "herois") {
+        if (registro?.resposta)
+          throw falha(409, "Você já respondeu esta rodada.");
         const resposta = validarResposta(questao, body.resposta);
-        const pontosTentativa = pontuarResposta(questao, resposta);
-        const evalHeroi = avaliarTentativaHerois({
-          sala,
-          registro,
-          acertou: pontosTentativa > 0,
-          agora,
-        });
+        const pontosRodada = questao.tipo === "resposta_aberta" ? 0
+          : sala.modalidade === "acerte_perde" ? pontosAcerte(sala, pontuarResposta(questao, resposta) > 0)
+          : pontuarResposta(questao, resposta);
         const recibo = {
           status: "confirmado",
           rodadaId: String(rodada),
@@ -1249,54 +1302,20 @@ export class AulaGamificadaService {
           recebidoEmMs: agora,
           ...metaCompartilhada,
           resposta: copia(resposta),
-          tentativas: evalHeroi.tentativas,
-          maxTentativas: evalHeroi.maxTentativas,
-          podeTentarNovamente: evalHeroi.podeTentarNovamente,
-          estadoHeroi: evalHeroi.estadoHeroi,
         };
         tx.set(caminhoResposta, {
           rodada: Number(rodada),
           participanteId: escopoId,
           ...metaCompartilhada,
-          primeiraResposta: registro?.primeiraResposta ?? copia(resposta),
           resposta,
-          tentativas: evalHeroi.tentativas,
-          acertou: evalHeroi.acertou,
-          pontos: evalHeroi.pontosRodada,
+          pontos: pontosRodada,
           recibos: { ...(registro?.recibos || {}), [chaveRecibo]: recibo },
           ultimoRecibo: recibo,
           atualizadoEmMs: agora,
         });
-        atualizarPontosParticipantes(evalHeroi.pontosRodada);
+        atualizarPontosParticipantes(pontosRodada);
         return { recibo: copia(recibo) };
-      }
-
-      if (registro?.resposta)
-        throw falha(409, "Você já respondeu esta rodada.");
-      const resposta = validarResposta(questao, body.resposta);
-      const pontosRodada = questao.tipo === "resposta_aberta" ? 0
-        : sala.modalidade === "acerte_perde" ? pontosAcerte(sala, pontuarResposta(questao, resposta) > 0)
-        : pontuarResposta(questao, resposta);
-      const recibo = {
-        status: "confirmado",
-        rodadaId: String(rodada),
-        reciboId: `rcp_${chaveRecibo.slice(0, 24)}`,
-        recebidoEmMs: agora,
-        ...metaCompartilhada,
-        resposta: copia(resposta),
-      };
-      tx.set(caminhoResposta, {
-        rodada: Number(rodada),
-        participanteId: escopoId,
-        ...metaCompartilhada,
-        resposta,
-        pontos: pontosRodada,
-        recibos: { ...(registro?.recibos || {}), [chaveRecibo]: recibo },
-        ultimoRecibo: recibo,
-        atualizadoEmMs: agora,
       });
-      atualizarPontosParticipantes(pontosRodada);
-      return { recibo: copia(recibo) };
     });
   }
 
@@ -1509,87 +1528,89 @@ export class AulaGamificadaService {
       };
     }
 
-    const { participanteId, participante } = await this.autorizarAluno(ator, sala, this.store);
-    if (!avalDoc.publicadoPortal) {
-      throw falha(403, "Este resultado ainda não foi disponibilizado pelo professor.");
-    }
-    const snapshotParticipante = avalDoc.snapshotPublicado?.porParticipante?.[participanteId] || null;
-    if (snapshotParticipante) {
-      return {
-        sala: avalDoc.snapshotPublicado.sala || relatorio.sala,
-        configuracaoCongelada:
-          avalDoc.snapshotPublicado.configuracaoCongelada || relatorio.configuracaoCongelada,
-        versaoPublicada: avalDoc.snapshotPublicado.versaoPublicada ?? null,
-        publicadaEmMs: avalDoc.snapshotPublicado.publicadaEmMs ?? null,
-        meuResultado: copia(snapshotParticipante),
-      };
-    }
-    const versaoAtiva = avalDoc.versaoPublicada;
-    if (versaoAtiva) {
-      const [versaoDoc, partDoc] = await Promise.all([
-        this.store.get(`${salaPath(codigo)}/avaliacaoVersoes/${versaoAtiva}`),
-        this.store.get(`${salaPath(codigo)}/avaliacaoPublicados/${versaoAtiva}_${participanteId}`),
-      ]);
-      if (versaoDoc && partDoc) {
-        const { detalhesCompactos = [], ...restoAluno } = partDoc;
-        const questoesBase = versaoDoc.questoesBase || {};
-        const detalhesQuestoes = detalhesCompactos.map((d) => {
-          const baseQ = questoesBase[String(d.rodada)] || {};
-          return {
-            ...d,
-            ...(baseQ.enunciado !== undefined ? { enunciado: baseQ.enunciado } : {}),
-            ...(baseQ.respostaCorreta !== undefined ? { respostaCorreta: baseQ.respostaCorreta } : {}),
-            ...(baseQ.explicacao !== undefined ? { explicacao: baseQ.explicacao } : {}),
-          };
-        });
+    const { participanteId, participante } = await this.autorizarAluno(ator, sala, this.store, { propagarConsumo: false });
+    return executarComResponsavelConsumo(sala.professorId, async () => {
+      if (!avalDoc.publicadoPortal) {
+        throw falha(403, "Este resultado ainda não foi disponibilizado pelo professor.");
+      }
+      const snapshotParticipante = avalDoc.snapshotPublicado?.porParticipante?.[participanteId] || null;
+      if (snapshotParticipante) {
         return {
-          sala: versaoDoc.sala || relatorio.sala,
-          configuracaoCongelada: versaoDoc.configuracaoCongelada || relatorio.configuracaoCongelada,
-          versaoPublicada: versaoDoc.versaoPublicada ?? versaoAtiva,
-          publicadaEmMs: versaoDoc.publicadaEmMs ?? null,
+          sala: avalDoc.snapshotPublicado.sala || relatorio.sala,
+          configuracaoCongelada:
+            avalDoc.snapshotPublicado.configuracaoCongelada || relatorio.configuracaoCongelada,
+          versaoPublicada: avalDoc.snapshotPublicado.versaoPublicada ?? null,
+          publicadaEmMs: avalDoc.snapshotPublicado.publicadaEmMs ?? null,
+          meuResultado: copia(snapshotParticipante),
+        };
+      }
+      const versaoAtiva = avalDoc.versaoPublicada;
+      if (versaoAtiva) {
+        const [versaoDoc, partDoc] = await Promise.all([
+          this.store.get(`${salaPath(codigo)}/avaliacaoVersoes/${versaoAtiva}`),
+          this.store.get(`${salaPath(codigo)}/avaliacaoPublicados/${versaoAtiva}_${participanteId}`),
+        ]);
+        if (versaoDoc && partDoc) {
+          const { detalhesCompactos = [], ...restoAluno } = partDoc;
+          const questoesBase = versaoDoc.questoesBase || {};
+          const detalhesQuestoes = detalhesCompactos.map((d) => {
+            const baseQ = questoesBase[String(d.rodada)] || {};
+            return {
+              ...d,
+              ...(baseQ.enunciado !== undefined ? { enunciado: baseQ.enunciado } : {}),
+              ...(baseQ.respostaCorreta !== undefined ? { respostaCorreta: baseQ.respostaCorreta } : {}),
+              ...(baseQ.explicacao !== undefined ? { explicacao: baseQ.explicacao } : {}),
+            };
+          });
+          return {
+            sala: versaoDoc.sala || relatorio.sala,
+            configuracaoCongelada: versaoDoc.configuracaoCongelada || relatorio.configuracaoCongelada,
+            versaoPublicada: versaoDoc.versaoPublicada ?? versaoAtiva,
+            publicadaEmMs: versaoDoc.publicadaEmMs ?? null,
+            meuResultado: {
+              ...restoAluno,
+              detalhesQuestoes,
+            },
+          };
+        }
+      }
+      if (avalDoc.pendenciasAtualizacao?.portalPendente) {
+        const resumoPortal = participante?.alunoId
+          ? await this.store.get(`aulaGamificadaPortal/${participante.alunoId}/avaliacoes/${codigo}`)
+          : null;
+        if (!resumoPortal) {
+          throw falha(409, "Resultado publicado em atualização; aguarde nova publicação do professor.");
+        }
+        return {
+          sala: relatorio.sala,
+          configuracaoCongelada: relatorio.configuracaoCongelada,
+          versaoPublicada: resumoPortal.versaoPublicada ?? null,
+          publicadaEmMs: resumoPortal.publicadaEmMs ?? null,
+          snapshotLegadoLimitado: true,
+          limitacoes: [
+            "Detalhes da versão publicada anterior indisponíveis neste registro legado até nova publicação docente.",
+          ],
           meuResultado: {
-            ...restoAluno,
-            detalhesQuestoes,
+            participanteId,
+            alunoId: resumoPortal.alunoId,
+            turmaId: resumoPortal.turmaId,
+            nome: participante?.nomeExibicao || "Estudante",
+            situacao: resumoPortal.situacao,
+            aproveitamento: resumoPortal.aproveitamento,
+            notaFinal: resumoPortal.notaFinal,
+            detalhesQuestoes: [],
+            snapshotLegadoLimitado: true,
           },
         };
       }
-    }
-    if (avalDoc.pendenciasAtualizacao?.portalPendente) {
-      const resumoPortal = participante?.alunoId
-        ? await this.store.get(`aulaGamificadaPortal/${participante.alunoId}/avaliacoes/${codigo}`)
-        : null;
-      if (!resumoPortal) {
-        throw falha(409, "Resultado publicado em atualização; aguarde nova publicação do professor.");
-      }
+      const meuResultado = relatorio.alunos.find((a) => a.participanteId === participanteId) || null;
+      if (!meuResultado) throw falha(404, "Participação não encontrada nesta sala.");
       return {
         sala: relatorio.sala,
         configuracaoCongelada: relatorio.configuracaoCongelada,
-        versaoPublicada: resumoPortal.versaoPublicada ?? null,
-        publicadaEmMs: resumoPortal.publicadaEmMs ?? null,
-        snapshotLegadoLimitado: true,
-        limitacoes: [
-          "Detalhes da versão publicada anterior indisponíveis neste registro legado até nova publicação docente.",
-        ],
-        meuResultado: {
-          participanteId,
-          alunoId: resumoPortal.alunoId,
-          turmaId: resumoPortal.turmaId,
-          nome: participante?.nomeExibicao || "Estudante",
-          situacao: resumoPortal.situacao,
-          aproveitamento: resumoPortal.aproveitamento,
-          notaFinal: resumoPortal.notaFinal,
-          detalhesQuestoes: [],
-          snapshotLegadoLimitado: true,
-        },
+        meuResultado,
       };
-    }
-    const meuResultado = relatorio.alunos.find((a) => a.participanteId === participanteId) || null;
-    if (!meuResultado) throw falha(404, "Participação não encontrada nesta sala.");
-    return {
-      sala: relatorio.sala,
-      configuracaoCongelada: relatorio.configuracaoCongelada,
-      meuResultado,
-    };
+    });
   }
 
   async reconstruirRelatorioDeCompacto(codigo, tx, compacto) {
@@ -2321,10 +2342,13 @@ export class AulaGamificadaService {
     }
     const loginKey = segmento(String(ator.loginKey ?? ""), { campo: "login do aluno", max: 200 });
     const vinculos = await this.store.list(`alunoLogin/${loginKey}/vinculos`);
-    const ativos = vinculos.filter((v) => v && v.revogado !== true && v.alunoId);
+    const ativos = vinculos.filter((v) => v && v.revogado !== true && v.alunoId && v.professorUid);
     const avaliacoes = [];
     for (const v of ativos) {
-      const lista = await this.store.list(`aulaGamificadaPortal/${v.alunoId}/avaliacoes`);
+      const lista = await executarComResponsavelConsumo(
+        v.professorUid,
+        () => this.store.list(`aulaGamificadaPortal/${v.alunoId}/avaliacoes`),
+      );
       for (const item of lista) {
         if (String(item.turmaId) === String(v.turmaId) && String(item.professorId) === String(v.professorUid)) {
           avaliacoes.push(item);

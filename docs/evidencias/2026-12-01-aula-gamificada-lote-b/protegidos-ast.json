@@ -1,0 +1,8 @@
+{
+  "testesAntigosIntactos": 625,
+  "excecaoAutorizada": "tests/unit/aula_gamificada_medicao_leituras.test.js",
+  "hashesFonteProtegida": 6,
+  "fixtureMontarCenarioAST": "identico",
+  "chamadasServiceAST": 16,
+  "assercoesAuthAST": 3
+}

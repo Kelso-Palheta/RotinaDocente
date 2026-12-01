@@ -319,6 +319,7 @@ export function SalaAlunoView({
               prazoEncerrado={prazoEncerrado}
               ocupado={ocupado}
               bloqueado={bloqueado}
+              confirmarExplicito={true}
               onResponder={onResponder}
             />
           )}
@@ -342,7 +343,11 @@ export function SalaAlunoView({
 
       {estado.modoAplicacao === 'remota' && fase === 'pergunta' && recibo && (
         <section className="rounded-2xl border-2 border-[#00DDEB] bg-white p-4 space-y-2 text-[#25104A]">
-          <p className="font-bold">Resposta registrada. A nota será publicada após revisão do professor.</p>
+          <p className="font-bold">
+            {estado.modalidade === 'herois' && recibo.podeTentarNovamente === true
+              ? '1ª tentativa registrada. Escolha outra alternativa e confirme sua 2ª tentativa para liberar o avanço.'
+              : 'Resposta registrada. A nota será publicada após revisão do professor.'}
+          </p>
           <button type="button" disabled={bloqueado || (estado.modalidade === 'memoria' ? !recibo.completo : estado.modalidade === 'herois' ? recibo.podeTentarNovamente === true : !recibo.resposta)} onClick={onAvancar} className="btn-brand-primary rounded-xl px-5 py-3 font-bold disabled:opacity-45">{estado.rodada === estado.totalRodadas ? 'Concluir atividade' : 'Próxima questão'}</button>
         </section>
       )}

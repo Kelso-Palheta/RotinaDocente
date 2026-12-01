@@ -1,0 +1,3 @@
+import {it,expect,vi} from 'vitest';
+import {FirestoreStore} from '@/infraestrutura/aula-gamificada/FirestoreStore';
+it('polling usa snapshot readOnly verdadeiro e não disponibiliza escritas',async()=>{const runTransaction=vi.fn(async(fn,options)=>{expect(options).toEqual({readOnly:true});return fn({get:async()=>({exists:true,data:()=>({codigo:'x'})})});});const store=new FirestoreStore({runTransaction,doc:p=>({path:p})});const d=await store.readOnly(async tx=>{expect(tx.set).toBeUndefined();return tx.get('salas/x');});expect(d.codigo).toBe('x');expect(runTransaction).toHaveBeenCalledTimes(1);});

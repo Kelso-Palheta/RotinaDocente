@@ -1,0 +1,42 @@
+[
+  {
+    "arquivo": "frontend/firestore.rules",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/aplicacao/aula-gamificada/AulaGamificadaService.js",
+    "preservado": false
+  },
+  {
+    "arquivo": "frontend/src/aplicacao/aula-gamificada/EstadoLeituraService.js",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/aplicacao/aula-gamificada/CicloAtividadesService.js",
+    "preservado": false
+  },
+  {
+    "arquivo": "frontend/src/dominio/aula-gamificada/estadoLeitura.js",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/dominio/aula-gamificada/sala.js",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/dominio/aula-gamificada/avaliacao.js",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/infraestrutura/aula-gamificada/FirestoreStore.js",
+    "preservado": true
+  },
+  {
+    "arquivo": "frontend/src/infraestrutura/aula-gamificada/httpServidor.js",
+    "preservado": false
+  },
+  {
+    "arquivo": "frontend/src/infraestrutura/aula-gamificada/runtimeServidor.js",
+    "preservado": true
+  }
+]

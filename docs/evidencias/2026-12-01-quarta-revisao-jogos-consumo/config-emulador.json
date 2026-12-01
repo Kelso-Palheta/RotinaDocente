@@ -1,0 +1,1 @@
+{"firestore": {"rules": "/Users/kelsopalheta/Developer/RotinaDocente/frontend/firestore.rules"}, "emulators": {"firestore": {"host": "127.0.0.1", "port": 8796}, "ui": {"enabled": false}, "singleProjectMode": false}}

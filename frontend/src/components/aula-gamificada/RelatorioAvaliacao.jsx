@@ -125,6 +125,20 @@ export default function RelatorioAvaliacao({
       setPreviaSync(null);
       setReconciliarAusentes(false);
       const pendencias = res.pendencias ?? res.sincronizacao?.pendencias ?? [];
+      try {
+        const agora = String(Date.now());
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('diario_sync_externa', agora);
+          if (relatorio?.sala?.professorId) {
+            localStorage.setItem(`diario_sync_externa_${relatorio.sala.professorId}`, agora);
+          }
+        }
+        if (typeof BroadcastChannel !== 'undefined') {
+          const canal = new BroadcastChannel('rotina_docente_diario');
+          canal.postMessage({ tipo: 'diario_sync_externa', userId: relatorio?.sala?.professorId || null });
+          canal.close();
+        }
+      } catch { /* Notificação entre abas é melhor-esforço. */ }
       setMensagem(
         pendencias.length || res.sincronizacao?.status === 'pendente'
           ? `Sincronização com pendências (${res.sincronizadas} lançamentos; ${pendencias.length} ${pendencias.length === 1 ? 'pendência' : 'pendências'}). Confira o relatório antes de concluir.`
@@ -330,6 +344,7 @@ export default function RelatorioAvaliacao({
               <th className="py-2 pr-3">Grupo / Origem</th>
               <th className="py-2 pr-3">Situação / Presença</th>
               <th className="py-2 pr-3">Resp./Eleg.</th>
+              <th className="py-2 pr-3">Pontos (jogo)</th>
               <th className="py-2 pr-3">Aproveit.</th>
               <th className="py-2 pr-3">Calculada</th>
               <th className="py-2 pr-3">Final</th>
@@ -357,7 +372,14 @@ export default function RelatorioAvaliacao({
                   )}
                 </td>
                 <td className="py-2 pr-3">
-                  {a.respondidas}/{a.elegiveis}
+                  <span className="block">{a.respondidas}/{a.elegiveis}</span>
+                  <span className="block text-[10px] text-[#5B4B86]">
+                    ✓{a.acertos ?? 0} · ✗{a.erros ?? 0}
+                    {a.pendentesCorrecao ? ` · ⏳${a.pendentesCorrecao}` : ''}
+                  </span>
+                </td>
+                <td className="py-2 pr-3 font-mono font-bold">
+                  {a.pontosJogo ?? 0} pts
                 </td>
                 <td className="py-2 pr-3">
                   {typeof a.aproveitamento === 'number'
@@ -468,6 +490,23 @@ export default function RelatorioAvaliacao({
 
       {ehAvaliativa && (
         <div className="rounded-2xl border border-[#E2D9F7] bg-[#F8F5FF] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D9F7] pb-2">
+            <div>
+              <h4 className="text-sm font-black text-[#25104A]">Concluir e enviar ao Diário</h4>
+              <p className="text-xs text-[#5B4B86]">
+                {cfg ? `${cfg.bimestre}º Bimestre · Máx ${cfg.valorMaximo}` : 'Avaliação'} ·{' '}
+                1) {relatorio.finalizada ? 'Avaliação finalizada' : 'Aguardando finalização'} ·{' '}
+                2) Diário: {relatorio.sincronizacao?.status === 'sincronizada'
+                  ? `Sincronizado (${relatorio.sincronizacao.sincronizadas ?? 0} lançamentos)`
+                  : relatorio.sincronizacao?.status === 'pendente'
+                    ? 'Sincronizado com pendências'
+                    : 'Não sincronizado'}
+              </p>
+            </div>
+            <a href="/diario" className="text-xs font-extrabold text-[#6315D9] underline">
+              Abrir Diário
+            </a>
+          </div>
           <label className="flex items-center gap-2 text-xs font-bold text-[#25104A]">
             <input
               type="checkbox"

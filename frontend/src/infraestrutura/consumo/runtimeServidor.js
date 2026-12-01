@@ -5,7 +5,7 @@ import { ConsumoService } from '@/aplicacao/consumo/ConsumoService';
 import { criarHandlerConsumo } from '@/apresentacao/consumo/http';
 import { saudeConsumo } from './telemetriaServidor';
 let service;
-export function obterConsumo() {
+export function obterConsumo(filtros = {}) {
   if (!service) {
     const app = getAdminApp();
     service = new ConsumoService({
@@ -16,7 +16,7 @@ export function obterConsumo() {
       saude: saudeConsumo
     });
   }
-  return service.carregar();
+  return service.carregar(filtros);
 }
 export const handlerConsumo = criarHandlerConsumo({
   verificarToken: token => getAuth(getAdminApp()).verifyIdToken(token, true),

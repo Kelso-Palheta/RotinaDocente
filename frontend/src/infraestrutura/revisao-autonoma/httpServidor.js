@@ -1,3 +1,4 @@
+import { derivarIdentidadeAtor, executarComContextoConsumo } from '@/infraestrutura/consumo/contextoServidor';
 const falha = (status, message) => Object.assign(new Error(message), { status });
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 async function corpo(request) {
@@ -30,22 +31,24 @@ export function criarHandlerRevisaoAutonoma({ service, autenticar }) {
         if ((origin && origin !== url.origin) || request.headers.get('sec-fetch-site') === 'cross-site') throw falha(403, 'Origem não autorizada.');
       }
       const ator = await autenticar(request);
-      const path = url.pathname.split('/api/revisao-autonoma/')[1] || '';
-      if (request.method === 'GET' && path === 'catalogo') return json(await service.catalogo(ator));
-      if (request.method === 'GET' && path === 'historico') return json(await service.historico(ator));
-      if (request.method === 'POST' && path === 'publicar') {
-        if (ator?.tipo !== 'professor') throw falha(403, 'Somente o professor libera conteúdos.');
-        return json(await service.publicar(ator, await corpo(request)));
-      }
-      if (request.method === 'POST' && path === 'sessoes') return json(await service.criarSessao(ator, await corpo(request)));
-      const match = /^sessoes\/([^/]+)(?:\/(responder|avancar|abrir|confirmar))?$/.exec(path);
-      if (match) {
-        let id;
-        try { id = decodeURIComponent(match[1]); } catch { throw falha(400, 'Identificador inválido.'); }
-        if (request.method === 'GET' && !match[2]) return json(await service.obterSessao(ator, id));
-        if (request.method === 'POST' && match[2]) return json(await service[match[2]](ator, id, await corpo(request)));
-      }
-      return json({ error: 'Caminho não encontrado.' }, 404);
+      return await executarComContextoConsumo(derivarIdentidadeAtor(ator), async () => {
+        const path = url.pathname.split('/api/revisao-autonoma/')[1] || '';
+        if (request.method === 'GET' && path === 'catalogo') return json(await service.catalogo(ator));
+        if (request.method === 'GET' && path === 'historico') return json(await service.historico(ator));
+        if (request.method === 'POST' && path === 'publicar') {
+          if (ator?.tipo !== 'professor') throw falha(403, 'Somente o professor libera conteúdos.');
+          return json(await service.publicar(ator, await corpo(request)));
+        }
+        if (request.method === 'POST' && path === 'sessoes') return json(await service.criarSessao(ator, await corpo(request)));
+        const match = /^sessoes\/([^/]+)(?:\/(responder|avancar|abrir|confirmar))?$/.exec(path);
+        if (match) {
+          let id;
+          try { id = decodeURIComponent(match[1]); } catch { throw falha(400, 'Identificador inválido.'); }
+          if (request.method === 'GET' && !match[2]) return json(await service.obterSessao(ator, id));
+          if (request.method === 'POST' && match[2]) return json(await service[match[2]](ator, id, await corpo(request)));
+        }
+        return json({ error: 'Caminho não encontrado.' }, 404);
+      });
     } catch (e) {
       const status = Number.isInteger(e.status) && e.status >= 400 && e.status < 600 ? e.status : 500;
       return json({ error: status >= 500 ? 'Serviço indisponível. Tente novamente.' : e.message }, status);

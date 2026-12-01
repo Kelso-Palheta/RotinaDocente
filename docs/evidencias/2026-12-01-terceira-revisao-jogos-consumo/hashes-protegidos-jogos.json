@@ -1,0 +1,26 @@
+[
+  {
+    "path": "frontend/src/dominio/aula-gamificada/estadoLeitura.js",
+    "anterior": "e7720062912dbf991c53fb403d67267f451fda906d2138400f6ed376f0c9b9c2",
+    "atual": "e7720062912dbf991c53fb403d67267f451fda906d2138400f6ed376f0c9b9c2",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/infraestrutura/aula-gamificada/FirestoreStore.js",
+    "anterior": "ce7dc9c2890274afbfe3cf4ef4e36a90b151bd17dbfa58d51b85cb865dee8884",
+    "atual": "ce7dc9c2890274afbfe3cf4ef4e36a90b151bd17dbfa58d51b85cb865dee8884",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/aplicacao/diario/FilaPersistenciaDiario.js",
+    "anterior": "c1dbd5d91c29ddcbefe6f2693c756b03da18cbfb1ccf77c8f7dfdf4970d65c33",
+    "atual": "c1dbd5d91c29ddcbefe6f2693c756b03da18cbfb1ccf77c8f7dfdf4970d65c33",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/hooks/diario/usePersistenciaDiario.js",
+    "anterior": "a68486918c582f567ab6c495b436a180441b6004e8590ad70f869113182de390",
+    "atual": "a68486918c582f567ab6c495b436a180441b6004e8590ad70f869113182de390",
+    "alterado": false
+  }
+]

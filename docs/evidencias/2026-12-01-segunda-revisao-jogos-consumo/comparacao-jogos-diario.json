@@ -1,0 +1,242 @@
+[
+  {
+    "path": "frontend/src/aplicacao/aula-gamificada/AulaGamificadaService.js",
+    "anterior": "1d985e0b3c70c986eb8ca948ac7709561f6fe7676e7bbc4a4bbd23488906091f",
+    "atual": "b21c8c7e5e9fb2db3015e0e5136b706c8cae6c31189d0346cbdbb5cd1a936268",
+    "alterado": true
+  },
+  {
+    "path": "frontend/src/aplicacao/aula-gamificada/CicloAtividadesService.js",
+    "anterior": "7d05b65c4ab28175d18a06314e4c5572727ca6750b0bdd729198542d6f040ad9",
+    "atual": "a59cf802513155f7f04516675f8ec343e8c5589753d8f59f8a24023884f9b491",
+    "alterado": true
+  },
+  {
+    "path": "frontend/src/aplicacao/aula-gamificada/EstadoLeituraService.js",
+    "anterior": "9f4fdfbe4932ba5a721c4e598778bbfc3a7035314c7be9f7cd702cf266e603bb",
+    "atual": "b47335182d4b4972962abdc043bf844422721e10fa1de0438ace4a9a889e8fae",
+    "alterado": true
+  },
+  {
+    "path": "frontend/src/aplicacao/diario/FilaPersistenciaDiario.js",
+    "anterior": "c1dbd5d91c29ddcbefe6f2693c756b03da18cbfb1ccf77c8f7dfdf4970d65c33",
+    "atual": "c1dbd5d91c29ddcbefe6f2693c756b03da18cbfb1ccf77c8f7dfdf4970d65c33",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/AcessoAlunoView.jsx",
+    "anterior": "b0c80511281002573f237d102896ad724a77664eacd291a634bc2a65d63e25b3",
+    "atual": "b0c80511281002573f237d102896ad724a77664eacd291a634bc2a65d63e25b3",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/EditarSalaModal.jsx",
+    "anterior": "82e19dda2a1f67458837295b2811d3993d3fdffb6834e83b9fc1209be02a4c19",
+    "atual": "e1b7b568dffa154b8033fdaefc7c027f8d4cb37d98655d122240a67084e50e62",
+    "alterado": true
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/PrepararSala.jsx",
+    "anterior": "0297f8a0efb2bd16743fe67f975c9e533b7741811cef1fa03dfbc9967d3ee953",
+    "atual": "0297f8a0efb2bd16743fe67f975c9e533b7741811cef1fa03dfbc9967d3ee953",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/RelatorioAvaliacao.jsx",
+    "anterior": "e2ace5dd751faf08cefe5b7cddfc34f8924f68911053e5eb456e8cdb6dc902ba",
+    "atual": "e2ace5dd751faf08cefe5b7cddfc34f8924f68911053e5eb456e8cdb6dc902ba",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/SalaAlunoView.jsx",
+    "anterior": "3ad07f117f014ad43d4afc9ec39971c28a5361abbe80a199cdf54210a01765ba",
+    "atual": "3ad07f117f014ad43d4afc9ec39971c28a5361abbe80a199cdf54210a01765ba",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/SalaDocenteView.jsx",
+    "anterior": "dcbdd795848b4353da0082a54f0fd9c78b25ca8307298312edcd3ba48efe1a70",
+    "atual": "dcbdd795848b4353da0082a54f0fd9c78b25ca8307298312edcd3ba48efe1a70",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/SeletorQuestoesComFiltros.jsx",
+    "anterior": "033d89afee8d27c01c32cfb6c23f41690c9c1dd36d3eee1842d3eb5ad590b2c9",
+    "atual": "033d89afee8d27c01c32cfb6c23f41690c9c1dd36d3eee1842d3eb5ad590b2c9",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/api.js",
+    "anterior": "93280e7f8439c3b28b3febfa2b51b9c3225f7ab219087e7f574fecd03a0d7738",
+    "atual": "93280e7f8439c3b28b3febfa2b51b9c3225f7ab219087e7f574fecd03a0d7738",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/constantes.js",
+    "anterior": "2b18e0c11c54bc513e3750f74289c87e188ff54c39912a7ff453dd641883ddba",
+    "atual": "2b18e0c11c54bc513e3750f74289c87e188ff54c39912a7ff453dd641883ddba",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/jogos/JogoHerois.jsx",
+    "anterior": "d764a12a37492ed21d3c7b0a60163788127c34c5deba59bfaddeaf7184b20d6a",
+    "atual": "d764a12a37492ed21d3c7b0a60163788127c34c5deba59bfaddeaf7184b20d6a",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/components/aula-gamificada/useSalaGamificada.js",
+    "anterior": "05ab594c1e5f1e2e80fcab1ecf34e84b67ba16d2d62f4dcc96fc3a24ef20a1de",
+    "atual": "05ab594c1e5f1e2e80fcab1ecf34e84b67ba16d2d62f4dcc96fc3a24ef20a1de",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/dominio/aula-gamificada/estadoLeitura.js",
+    "anterior": "e7720062912dbf991c53fb403d67267f451fda906d2138400f6ed376f0c9b9c2",
+    "atual": "e7720062912dbf991c53fb403d67267f451fda906d2138400f6ed376f0c9b9c2",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/dominio/aula-gamificada/filtrosQuestoes.js",
+    "anterior": "635f81748d4c995a1cb693f61f4f18ebd4ec985a13104db7c3d32145cd4aba40",
+    "atual": "635f81748d4c995a1cb693f61f4f18ebd4ec985a13104db7c3d32145cd4aba40",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/dominio/aula-gamificada/sala.js",
+    "anterior": "14af54392c68f6cd14d587c86831d323ba60f941ad67489e350d4150994cae75",
+    "atual": "14af54392c68f6cd14d587c86831d323ba60f941ad67489e350d4150994cae75",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/hooks/diario/usePersistenciaDiario.js",
+    "anterior": "a68486918c582f567ab6c495b436a180441b6004e8590ad70f869113182de390",
+    "atual": "a68486918c582f567ab6c495b436a180441b6004e8590ad70f869113182de390",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/infraestrutura/aula-gamificada/FirestoreStore.js",
+    "anterior": "ce7dc9c2890274afbfe3cf4ef4e36a90b151bd17dbfa58d51b85cb865dee8884",
+    "atual": "ce7dc9c2890274afbfe3cf4ef4e36a90b151bd17dbfa58d51b85cb865dee8884",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/infraestrutura/aula-gamificada/httpServidor.js",
+    "anterior": "4a8b7aed83d2339a82173fec5c8f723def6ab8b05ab68304e5842c1faa262e16",
+    "atual": "4a8b7aed83d2339a82173fec5c8f723def6ab8b05ab68304e5842c1faa262e16",
+    "alterado": false
+  },
+  {
+    "path": "frontend/src/infraestrutura/aula-gamificada/runtimeServidor.js",
+    "anterior": "b53f77a4b9e4132a3516eb447f8888b81b5ac8858c51c85fd6b483deb1174fb8",
+    "atual": "b53f77a4b9e4132a3516eb447f8888b81b5ac8858c51c85fd6b483deb1174fb8",
+    "alterado": false
+  },
+  {
+    "path": "tests/contract/aula_gamificada_leitura_consistente.test.js",
+    "anterior": "e05140a8daaf4999474012e5891c9147c3bdbceb1fdf6949f7809094c86a7310",
+    "atual": "e05140a8daaf4999474012e5891c9147c3bdbceb1fdf6949f7809094c86a7310",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_custo_fluxo_completo_v2.test.js",
+    "anterior": "ed38cd04acf0d1f07bf7b8aded99581d244396ed6730278fc3b5ee6cb5714a88",
+    "atual": "ed38cd04acf0d1f07bf7b8aded99581d244396ed6730278fc3b5ee6cb5714a88",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_custo_leitura_v2.test.js",
+    "anterior": "1170c28226c546ef6019073c7b3aca1f829d2b0307c5958e2bd4106c02491942",
+    "atual": "1170c28226c546ef6019073c7b3aca1f829d2b0307c5958e2bd4106c02491942",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_diario_urgente.test.js",
+    "anterior": "b515dfb226fa718315107c7f2caf293130913f0c14326236fd5037b941f769ab",
+    "atual": "b515dfb226fa718315107c7f2caf293130913f0c14326236fd5037b941f769ab",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_edicao_sala_urgente.test.js",
+    "anterior": "1f780d5aa473ae868a468f4ff6d9b9e2ffc58cb9df33bd5f6f9783dfc7c361d7",
+    "atual": "1f780d5aa473ae868a468f4ff6d9b9e2ffc58cb9df33bd5f6f9783dfc7c361d7",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_estado_leitura.test.js",
+    "anterior": "816ac856a3d46c3ec26c0023129c3cf223349e1b5a1b45a60e3d15b2bf63d9d4",
+    "atual": "816ac856a3d46c3ec26c0023129c3cf223349e1b5a1b45a60e3d15b2bf63d9d4",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_lote_b_emulador.test.js",
+    "anterior": "fbd0fa21138425f4660f8922f54567e4f94b83a2b9a2ad21a9eada797afa47ff",
+    "atual": "fbd0fa21138425f4660f8922f54567e4f94b83a2b9a2ad21a9eada797afa47ff",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_reparo_leitura.test.js",
+    "anterior": "b463e98129e1e2ced8b1556841a9d62dced61ff1b69381de402262b81d76bf19",
+    "atual": "b463e98129e1e2ced8b1556841a9d62dced61ff1b69381de402262b81d76bf19",
+    "alterado": false
+  },
+  {
+    "path": "tests/integration/aula_gamificada_revisao_6_achados.test.js",
+    "anterior": "659785c976db32fd607cae9502b57f5eb5fa8a1cb9954391a6eb27d0822f51a3",
+    "atual": "659785c976db32fd607cae9502b57f5eb5fa8a1cb9954391a6eb27d0822f51a3",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/aula_gamificada_estado_leitura.test.js",
+    "anterior": "67caf355079d9a813de0568d796a61668461e4852cc1267668c419c06a8a09eb",
+    "atual": "67caf355079d9a813de0568d796a61668461e4852cc1267668c419c06a8a09eb",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/aula_gamificada_medicao_leituras.test.js",
+    "anterior": "ac59df3857958df2164828399e9671035291ebc81842e5c9a7b2f00b37e5c8a0",
+    "atual": "ac59df3857958df2164828399e9671035291ebc81842e5c9a7b2f00b37e5c8a0",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/aula_gamificada_projecoes_equivalencia.test.js",
+    "anterior": "d79f78e43babe9d91262e877139413d855d40e267a5e31c1c4d662b8b2d0ff16",
+    "atual": "d79f78e43babe9d91262e877139413d855d40e267a5e31c1c4d662b8b2d0ff16",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/DiarioSyncUrgente.test.jsx",
+    "anterior": "f18fc9504139f7e96918e50deb56a96424ac1266a6cbc2dc4e73430f010892f5",
+    "atual": "f18fc9504139f7e96918e50deb56a96424ac1266a6cbc2dc4e73430f010892f5",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/FiltrosJogosUrgente.test.jsx",
+    "anterior": "7c92e06a8194a0e8f166429578d7420e26d414f5b39ab6fe3f2cc7255c8968ee",
+    "atual": "7c92e06a8194a0e8f166429578d7420e26d414f5b39ab6fe3f2cc7255c8968ee",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/HeroisUrgente.test.jsx",
+    "anterior": "4c8c5512ad90c11e968250dd9899d71853b97cdbbf3127653fb11017f18dec45",
+    "atual": "4c8c5512ad90c11e968250dd9899d71853b97cdbbf3127653fb11017f18dec45",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/PollingCotaUrgente.test.jsx",
+    "anterior": "728cbc1d5a30182351992bb4753e2bd3f81b767fe1708edebbf38ab414f4af7f",
+    "atual": "728cbc1d5a30182351992bb4753e2bd3f81b767fe1708edebbf38ab414f4af7f",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/QuizPlataformaUrgente.test.jsx",
+    "anterior": "ed39dae9164560f35fbebd9c852ecd828a85a9fbc8bb22fb1c5f23b9afa9a3bc",
+    "atual": "ed39dae9164560f35fbebd9c852ecd828a85a9fbc8bb22fb1c5f23b9afa9a3bc",
+    "alterado": false
+  },
+  {
+    "path": "tests/unit/components/aula-gamificada/RelatorioEEdicaoP1Urgente.test.jsx",
+    "anterior": "d1a1c0062127042b1bd27897aa4b969c13d86ec4e287623a89a69e7ec0ddfac2",
+    "atual": "d1a1c0062127042b1bd27897aa4b969c13d86ec4e287623a89a69e7ec0ddfac2",
+    "alterado": false
+  }
+]

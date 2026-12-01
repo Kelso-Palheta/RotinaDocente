@@ -1,0 +1,86 @@
+[
+  {
+    "file": "frontend/src/aplicacao/aula-gamificada/AulaGamificadaService.js",
+    "anterior": "1d985e0b3c70c986eb8ca948ac7709561f6fe7676e7bbc4a4bbd23488906091f",
+    "atual": "b21c8c7e5e9fb2db3015e0e5136b706c8cae6c31189d0346cbdbb5cd1a936268",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/aplicacao/consumo/ConsumoService.js",
+    "anterior": "f16f0e5160a0abd455c892153b807b803a2b469cfa293586c8e341896644b507",
+    "atual": "4257bb676fd97157be8ae413da00aa7b834d56ddd7e96a02d0f52fd4ed75a6e4",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/aplicacao/revisao-autonoma/RevisaoAutonomaService.js",
+    "anterior": "c2abdeea7c66a623cdd5a7e7fc4cbe2a173a2364628976b11d9b20baad236851",
+    "atual": "fd7b50d68d70fd1dd2052d4f06d296f1bf8d661e356b83d3c3c791dc590ba905",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/apresentacao/consumo/http.js",
+    "anterior": "d2ba79889815174000672ce7bd9c61abcd11bdf6083da78d50f9e4d2cbfd4671",
+    "atual": "d2ba79889815174000672ce7bd9c61abcd11bdf6083da78d50f9e4d2cbfd4671",
+    "alterado": false
+  },
+  {
+    "file": "frontend/src/components/Dashboard.js",
+    "anterior": "340e5916d8e5a2d625851d4da893d31b24779b6824817c0bd1fd332af18fd5d1",
+    "atual": "80dbe83ef4f0ddd0570ca215a1b2b26ce9d4cb9d8dba514c7da47dedfbb8eb28",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/components/consumo/PainelConsumo.jsx",
+    "anterior": "e29d84da4bb812c76ef24f314bcc1a3e812e764c8a57e8bbe962b668703d8e57",
+    "atual": "83a95ba219b5f5d2e7a7aa081511efabd6e92093a1f1e4b38397bc499e85dab3",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/infraestrutura/consumo/GoogleConsumoGateway.js",
+    "anterior": "63a4ca2e2a02ef0fd73e7a3d4c1055932e4a7179a8ecd343e715c1edfde929f3",
+    "atual": "ba91f8f69e47036bef5d262961b8ec38cde7482c9882b7341d099463d8615c2d",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/infraestrutura/consumo/contextoServidor.js",
+    "anterior": "1473b2f587aa93115131e572d0dfcc5852c2a1563c5c7853fd9c3824012207a9",
+    "atual": "a596c3cf6f4751d88671eef22397164e87403dd56b22acdf198f76862a81775b",
+    "alterado": true
+  },
+  {
+    "file": "frontend/src/infraestrutura/consumo/runtimeServidor.js",
+    "anterior": "1dda4b724f9dee9194ac03cef37250898a7f31df6b5d77844773c59a77924335",
+    "atual": "1dda4b724f9dee9194ac03cef37250898a7f31df6b5d77844773c59a77924335",
+    "alterado": false
+  },
+  {
+    "file": "frontend/src/infraestrutura/consumo/telemetriaServidor.js",
+    "anterior": "e10e4b88c98257cf2150b945613ecfa1a60972c936b3934fedbeee174c562c29",
+    "atual": "e10e4b88c98257cf2150b945613ecfa1a60972c936b3934fedbeee174c562c29",
+    "alterado": false
+  },
+  {
+    "file": "tests/integration/consumo_usuario_http.test.js",
+    "anterior": "b61f53a4944dae3c5372d3bf50ed8c86d4e814d6826b4b0280f198e7735bcfb0",
+    "atual": "b61f53a4944dae3c5372d3bf50ed8c86d4e814d6826b4b0280f198e7735bcfb0",
+    "alterado": false
+  },
+  {
+    "file": "tests/unit/consumo_usuario_contexto.test.js",
+    "anterior": "ce796634ea3645ba73e8376e16f4a678ccbaacf62feea162b3832ec2ae687f40",
+    "atual": "ce796634ea3645ba73e8376e16f4a678ccbaacf62feea162b3832ec2ae687f40",
+    "alterado": false
+  },
+  {
+    "file": "tests/unit/consumo_usuario_gateway.test.js",
+    "anterior": "a09cba75392d076c400cd6f4c09502aac820440894a102968d5f80e0c003cebf",
+    "atual": "a09cba75392d076c400cd6f4c09502aac820440894a102968d5f80e0c003cebf",
+    "alterado": false
+  },
+  {
+    "file": "tests/unit/consumo_usuario_telemetria.test.js",
+    "anterior": "fa6fcfe5f5b4df2a7cb28d0463b74c07aae4dc137b43e3f1e2bcdcc7244028c6",
+    "atual": "fa6fcfe5f5b4df2a7cb28d0463b74c07aae4dc137b43e3f1e2bcdcc7244028c6",
+    "alterado": false
+  }
+]

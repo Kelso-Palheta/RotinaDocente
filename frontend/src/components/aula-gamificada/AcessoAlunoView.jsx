@@ -13,6 +13,7 @@ function SalaAlunoConectada({ codigo, loginKey, onTrocarSala }) {
     papel: 'aluno',
     contextoUid: loginKey,
     ativo: true,
+    intervaloMs: 15000,
   });
 
   return (

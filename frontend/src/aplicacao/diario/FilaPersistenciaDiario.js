@@ -18,12 +18,18 @@ export class FilaPersistenciaDiario {
     const token = ++this.tokenCarga;
     await this.fila;
     if (token !== this.tokenCarga) return this.turmas;
+    const geracaoInicio = this.geracao;
     let cache = null;
     try { cache = JSON.parse(this.storage?.getItem(this.chave) || 'null'); } catch { /* Cache inválido não substitui nuvem. */ }
+    if (this.pendentes > 0 || this.geracao !== geracaoInicio) return this.turmas;
     this.estado = 'carregando'; this.emitir();
     try {
       const nuvem = await this.repository.carregar();
       if (token !== this.tokenCarga) return this.turmas;
+      if (this.geracao !== geracaoInicio || this.pendentes > 0) {
+        // Uma edição local começou durante o await da carga: preservar rascunho em memória e storage.
+        return this.turmas;
+      }
       this.base = nuvem;
       this.historico = Array.isArray(cache?.historico) ? cache.historico : [];
       if (!descartarRascunho && cache?.pendente && Array.isArray(cache.turmas)) {
@@ -35,10 +41,34 @@ export class FilaPersistenciaDiario {
       this.emitir(); return this.turmas;
     } catch (error) {
       if (token !== this.tokenCarga) return this.turmas;
+      if (this.geracao !== geracaoInicio || this.pendentes > 0) return this.turmas;
       this.turmas = Array.isArray(cache?.turmas) ? cache.turmas : [];
       this.base = cache?.base || null; this.historico = cache?.historico || [];
       this.estado = 'falha'; this.erro = error.message; this.emitir(); throw error;
     }
+  }
+  async recarregarSincronizado() {
+    if (!this.base || this.estado !== 'salvo' || this.pendentes > 0) return this.turmas;
+    const geracaoInicio = this.geracao;
+    const token = ++this.tokenCarga;
+    let cache = null;
+    try { cache = JSON.parse(this.storage?.getItem(this.chave) || 'null'); } catch { /* Cache inválido não substitui nuvem. */ }
+    if (cache?.pendente) return this.turmas;
+    const nuvem = await this.repository.carregar();
+    if (
+      token !== this.tokenCarga ||
+      this.geracao !== geracaoInicio ||
+      this.pendentes > 0 ||
+      this.estado !== 'salvo'
+    ) {
+      return this.turmas;
+    }
+    this.base = nuvem;
+    this.turmas = nuvem.turmas;
+    this.erro = '';
+    this.guardar(false);
+    this.emitir();
+    return this.turmas;
   }
   salvar(turmas, meta = {}) {
     if (!this.base || this.estado === 'conflito') {

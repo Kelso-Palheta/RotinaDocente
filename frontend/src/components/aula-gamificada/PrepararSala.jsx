@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { EstadoVazio } from '@/components/ui/EstadoVazio';
 import { anoLetivoTurma } from '@/dominio/diario/evolucao';
 import { RenderTextoSeguro } from './RenderTextoSeguro';
+import { SeletorQuestoesComFiltros } from './SeletorQuestoesComFiltros';
 import { criarSala, gerarRequestId } from './api';
 import { GerirSalaBotoes } from './GerirSalaBotoes';
 import {
@@ -169,6 +170,10 @@ export function PrepararSala({
 
   const trocarModalidade = (novaModalidade) => {
     setModalidade(novaModalidade);
+    if (novaModalidade !== 'quiz') {
+      setPlataforma(false);
+      setResgate(false);
+    }
     if (['equipes','tabuleiro'].includes(novaModalidade)) setModoAplicacao('ao_vivo');
     setAvisoIncompatibilidade(null);
     const novaInfo = obterModalidadeInfo(novaModalidade, modalidadesServidor);
@@ -438,8 +443,20 @@ export function PrepararSala({
           </div>
         </div>
 
-        {modalidade === 'quiz' && <label className="block rounded-2xl border-2 border-[#00DDEB] bg-cyan-50 p-4 font-bold text-[#25104A]"><input type="checkbox" checked={plataforma} onChange={e => {setPlataforma(e.target.checked);setResgate(false);}} className="mr-3" />Jogar em plataforma (Quiz)<span className="mt-2 block text-sm font-normal">Cada rodada começa com um percurso até o portal. {modoAplicacao === 'remota' ? 'Na aplicação remota, o próprio aluno avança após responder. O prazo vale para toda a atividade.' : 'O professor revela a resposta e inicia a próxima fase. O tempo configurado inclui percurso e resposta; ofereça tempo suficiente.'} O modo acessível permite ir direto à questão.</span></label>}
-        {modalidade === 'quiz' && <label className="block rounded-2xl border-2 border-[#309D82] bg-[#EBF5EA] p-4 font-bold text-[#25104A]"><input type="checkbox" checked={resgate} onChange={e => {setResgate(e.target.checked);setPlataforma(false);}} className="mr-3" />Resgate do Rio · investigação 2D<span className="mt-2 block text-sm font-normal">Três missões de exploração com pistas e ferramentas. Selecione pelo menos três questões da sua disciplina. O cenário é fictício; perguntas e pontuação continuam as do banco. O tempo inclui exploração: prefira sem cronômetro ou amplie o prazo. Professor revela e avança.</span></label>}
+        {modalidade === 'quiz' && (
+          <div className="space-y-2 rounded-2xl border border-[#E2D9F7] bg-[#F8F5FF] p-3">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#4A3B7C]">
+              Experiência do Quiz: {resgate ? 'Resgate do Rio (2D)' : plataforma ? 'Plataforma 2D (opcional)' : 'Perguntas diretas (padrão)'}
+            </p>
+            {finalidade === 'avaliativa' && plataforma && (
+              <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900">
+                Modo plataforma ativo em avaliação: o estudante atravessará o percurso 2D antes de cada questão (com botão &ldquo;Ir direto ao desafio&rdquo; sempre visível). Desmarque abaixo para abrir as perguntas diretamente.
+              </p>
+            )}
+            <label className="block rounded-2xl border-2 border-[#00DDEB] bg-cyan-50 p-4 font-bold text-[#25104A]"><input type="checkbox" checked={plataforma} onChange={e => {setPlataforma(e.target.checked);setResgate(false);}} className="mr-3" />Jogar em plataforma (Quiz)<span className="mt-2 block text-sm font-normal">Cada rodada começa com um percurso até o portal. {modoAplicacao === 'remota' ? 'Na aplicação remota, o próprio aluno avança após responder. O prazo vale para toda a atividade.' : 'O professor revela a resposta e inicia a próxima fase. O tempo configurado inclui percurso e resposta; ofereça tempo suficiente.'} O modo acessível permite ir direto à questão.</span></label>
+            <label className="block rounded-2xl border-2 border-[#309D82] bg-[#EBF5EA] p-4 font-bold text-[#25104A]"><input type="checkbox" checked={resgate} onChange={e => {setResgate(e.target.checked);setPlataforma(false);}} className="mr-3" />Resgate do Rio · investigação 2D<span className="mt-2 block text-sm font-normal">Três missões de exploração com pistas e ferramentas. Selecione pelo menos três questões da sua disciplina. O cenário é fictício; perguntas e pontuação continuam as do banco. O tempo inclui exploração: prefira sem cronômetro ou amplie o prazo. Professor revela e avança.</span></label>
+          </div>
+        )}
         {/* Seleção das modalidades */}
         {modalidade === 'natacao' && <label className="block rounded-xl bg-cyan-50 border border-cyan-200 p-4 font-bold text-[#25104A]">Trechos para chegar à borda
           <input aria-label="Trechos da piscina" type="number" min="1" max="50" value={trechosNatacao} onChange={e => setTrechosNatacao(e.target.value)} className="ml-3 w-24 rounded-lg border p-2" required />
@@ -1013,65 +1030,16 @@ export function PrepararSala({
               Nenhuma questão disponível no banco ainda. Crie ou gere questões e aprove a revisão primeiro.
             </p>
           ) : (
-            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
-              {questoes.map((q) => {
-                const revisada = q.status === 'revisada';
-                const compativel = questaoCompativelComModalidade(q, modalidade, modalidadesServidor);
-                const habilitada = revisada && compativel;
-                const selecionada = questaoIds.includes(q.id);
-
-                return (
-                  <div
-                    key={q.id}
-                    className={`rounded-xl border-2 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-                      selecionada
-                        ? 'border-[#6315D9] bg-[#F3EDFF]'
-                        : habilitada
-                        ? 'border-[#E2D9F7] bg-white'
-                        : 'border-[#E2D9F7]/70 bg-[#FFFDF7] opacity-75'
-                    }`}
-                  >
-                    <label className="flex items-start gap-3 flex-1 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={selecionada}
-                        aria-disabled={!habilitada}
-                        onChange={() => alternarQuestao(q)}
-                        className="mt-1 h-4 w-4 accent-[#6315D9]"
-                      />
-                      <span className="space-y-1 text-sm">
-                        <span className="block font-bold text-[#25104A]">
-                          <RenderTextoSeguro texto={q.enunciado} />
-                        </span>
-                        <span className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#5B4B86]">
-                          <span>{q.disciplina}</span>
-                          <span>·</span>
-                          <span>{q.anoEscolar}</span>
-                          <span>·</span>
-                          <span className={`rounded px-1.5 py-0.5 border ${classeDificuldade(q.dificuldade)}`}>
-                            {rotuloDificuldade(q.dificuldade)}
-                          </span>
-                          <span className="rounded bg-[#E7DBFD] px-1.5 py-0.5 text-[#25104A]">
-                            {rotuloTipoQuestao(q.tipo)}
-                          </span>
-                        </span>
-                      </span>
-                    </label>
-
-                    {!revisada && (
-                      <span className="shrink-0 rounded-lg bg-amber-100 border border-amber-300 px-2.5 py-1 text-[11px] font-extrabold text-amber-900">
-                        Aguardando revisão docente
-                      </span>
-                    )}
-                    {revisada && !compativel && (
-                      <span className="shrink-0 rounded-lg bg-red-50 border border-red-200 px-2.5 py-1 text-[11px] font-extrabold text-red-900">
-                        Incompatível com esta modalidade
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <SeletorQuestoesComFiltros
+              questoes={questoes}
+              questaoIds={questaoIds}
+              modalidade={modalidade}
+              modalidadesServidor={modalidadesServidor}
+              onAlternarQuestao={alternarQuestao}
+              onSelecionarVisiveis={(idsVisiveis) =>
+                setQuestaoIds((prev) => Array.from(new Set([...prev, ...idsVisiveis])))
+              }
+            />
           )}
         </fieldset>
 
