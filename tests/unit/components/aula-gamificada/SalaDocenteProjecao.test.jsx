@@ -136,9 +136,9 @@ describe('Aula Gamificada — sala docente, projeção, polling seguro e entrada
     cleanup();
 
     const { rerender } = render(<AcessoAulaGamificada />);
-    expect(screen.getByRole('link', { name: /Aula Gamificada/i })).toHaveAttribute('href', '/aula-gamificada');
+    expect(screen.getByRole('link', { name: /Aula Game/i })).toHaveAttribute('href', '/aula-gamificada');
     rerender(<AcessoAulaGamificada aluno />);
-    expect(screen.getByRole('link', { name: /Aula Gamificada/i })).toHaveAttribute('href', '/aluno/aula-gamificada');
+    expect(screen.getByRole('link', { name: /Aula Game/i })).toHaveAttribute('href', '/aluno/aula-gamificada');
 
     expect(AULA_GAMIFICADA_MODULE.path).toBe('/aula-gamificada');
     expect(PLATFORM_MODULES).toHaveLength(9);

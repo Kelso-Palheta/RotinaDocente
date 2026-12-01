@@ -1,0 +1,45 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/integration/ia_ocr_motivador_b22_revisao.test.js (1 test | 1 failed) 13ms
+   × texto motivador revisado mantém transcrição de documento, não a de redação manuscrita 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| ../tests/integration/ia_ocr_motivador_b22_revisao.test.js > texto motivador revisado mantém transcrição de documento, não a de redação manuscrita
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'QklUTUFQ', 'image/jpeg', …(2) ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -3,9 +3,6 @@
+    "image/jpeg",
+    {
+      "apiKey": "ficticia",
+      "provider": "gemini",
+    },
+-   {
+-     "finalidade": "documento",
+-   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ ../tests/integration/ia_ocr_motivador_b22_revisao.test.js:64:22
+     62|  const response=await handler(criarRequisicaoJSON(pedido));
+     63|  expect(response.status).toBe(200);
+     64|  expect(executarOCR).toHaveBeenCalledWith(pedido.imageBase64,'image/jp…
+       |                      ^
+     65| });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:16:52
+   Duration  476ms (transform 116ms, setup 0ms, import 318ms, tests 13ms, environment 0ms)
+

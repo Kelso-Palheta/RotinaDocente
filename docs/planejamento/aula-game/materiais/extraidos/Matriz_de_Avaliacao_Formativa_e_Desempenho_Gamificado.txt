@@ -1,0 +1,44 @@
+### xl/worksheets/sheet1.xml
+MATRIZ DE AVALIAÇÃO FORMATIVA E GESTÃO DE DESEMPENHO GAMIFICADO
+Eixo Técnico: Design Instrucional, Avaliação Formativa e Metodologias Ativas (Ensino Médio/Técnico/Superior)
+1. Diretrizes de Implementação Pedagógica
+• A estruturação de um sistema de pontuação e ranking gamificado (Leaderboards) visa à transparência dos indicadores e ao feedback contínuo.
+• Proteção de Dados: Evite a exposição pública de rankings nominais. Utilize os IDs confidenciais da Matriz Analítica para proteger os estudantes.
+• Atualização Síncrona: Atualize os dados imediatamente após cada marco crítico de avaliação para manter a tração e o engajamento cognitivo.
+2. Rubricas Formativas de Avaliação (Parâmetros de Correção)
+Indicador de Desempenho | Nível Insuficiente (0-4) | Nível Intermediário (5-7) | Nível Avançado (8-10)
+Participação Ativa
+(Engajamento Cognitivo) | Estudante disperso, que não contribui com os debates ou que se limita a responder de forma mecânica quando solicitado. | Participa das discussões obrigatórias, responde aos questionamentos, mas raramente inicia debates ou aprofunda os conceitos. | Inicia reflexões, propõe soluções inovadoras, correlaciona a teoria com cenários práticos e demonstra pensamento crítico elevado.
+Colaboração
+(Trabalho em Equipe / TBL) | Retém informações para si, gera conflitos não produtivos na equipe ou delega suas responsabilidades intelectuais para terceiros. | Cumpre com as tarefas atribuídas pelo grupo, mantém comunicação cordial, mas adota uma postura passiva na resolução de problemas. | Atua como facilitador do aprendizado do grupo, organiza cronogramas, media conflitos e garante o rigor técnico das entregas coletivas.
+Rigor Científico na Entrega
+(Task Delivery) | Entrega incompleta, fora do prazo regulamentar e sem a fundamentação teórica mínima exigida pelo componente curricular. | Entrega dentro do prazo, cumprindo as diretrizes estruturais básicas, mas carecendo de análise crítica aprofundada ou portfólio robusto. | Entrega impecável, uso correto de ferramentas analíticas, aplicação prática irretocável do conteúdo e defesa conceitual consistente.
+3. Sistema de Marcos de Desenvolvimento (Milestones de Progressão)
+Estatuto / Nível | Critério | Descrição Técnico-Pedagógica
+Nível Consultor Júnior (Bronze) | Pontuação < 20 | Indica que o estudante dominou apenas os conceitos mais superficiais do componente curricular e necessita de intervenção pedagógica de nivelamento imediato.
+Nível Analista Pleno (Prata) | Pontuação entre 20 e 34 | O estudante executa tarefas operacionais com precisão, cumpre prazos e participa de forma satisfatória dos projetos, mas ainda carece de autonomia intelectual.
+Nível Especialista Sênior (Ouro) | Pontuação >= 35 | Perfil de alta performance. Domina as ferramentas técnicas, atua como liderança nas comissões de trabalho e propõe resoluções complexas sem dependência direta.
+### xl/worksheets/sheet2.xml
+MATRIZ ANALÍTICA DE LANÇAMENTOS E ACCOMPANHAMENTO
+Insira as notas nas colunas C, D, E e F. O cálculo da Pontuação e do Estatuto (Nível) é 100% automático.
+ID | Nome do Estudante | Participação Ativa (0-10) | Colaboração (0-10) | Entrega Crítica (0-10) [Peso 2] | Desafio Avançado / Bônus (0-5) | Pontuação Bruta Total | Estatuto de Progressão
+01 | Ana Clara Silva | 9 | 10 | 9 | 5 |  | 
+02 | Carlos Eduardo Souza | 5 | 6 | 4 | 1 |  | 
+03 | Mariana Costa | 7 | 8 | 7 | 3 |  | 
+04 |  | 
+05 |  | 
+06 |  | 
+07 |  | 
+08 |  | 
+09 |  | 
+10 |  | 
+11 |  | 
+12 |  | 
+13 |  | 
+14 |  | 
+15 |  | 
+16 |  | 
+17 |  | 
+18 |  | 
+19 |  | 
+20 |  | 

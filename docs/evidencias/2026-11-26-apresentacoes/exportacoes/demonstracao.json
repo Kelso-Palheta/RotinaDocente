@@ -1,0 +1,123 @@
+{
+  "format": "rotina-apresentacao",
+  "schemaVersion": 1,
+  "id": "apresentacao-sintetica",
+  "titulo": "Arte urbana: a cidade como linguagem",
+  "disciplina": "Arte",
+  "anoEscolar": "1º ano EM",
+  "temaVisual": "vibrante",
+  "slides": [
+    {
+      "id": "capa",
+      "layout": "capa",
+      "titulo": "Quem conta as histórias da cidade?",
+      "subtitulo": "Arte urbana · identidade, território e expressão",
+      "pontos": [
+        "Observe. Questione. Crie."
+      ],
+      "notas": "NOTA_PRIVADA_NAO_PROJETAR",
+      "narracao": "",
+      "midia": {}
+    },
+    {
+      "id": "dea4af76-b1de-402f-ab8b-ab9c02999a45",
+      "layout": "capa",
+      "titulo": "Quem conta as histórias da cidade?",
+      "subtitulo": "Arte urbana · identidade, território e expressão",
+      "pontos": [
+        "Observe. Questione. Crie."
+      ],
+      "notas": "NOTA_PRIVADA_NAO_PROJETAR",
+      "narracao": "",
+      "midia": {}
+    },
+    {
+      "id": "processo",
+      "layout": "sequencia",
+      "titulo": "Do olhar à intervenção",
+      "subtitulo": "Uma ideia encontra um lugar — e transforma o espaço.",
+      "pontos": [
+        "Observe as marcas e os personagens do seu bairro.",
+        "Conecte a imagem às histórias de quem vive ali.",
+        "Planeje uma intervenção que dialogue com a comunidade."
+      ],
+      "notas": "",
+      "narracao": "",
+      "midia": {}
+    },
+    {
+      "id": "comparacao",
+      "layout": "comparacao",
+      "titulo": "O que muda quando a arte ocupa a rua?",
+      "subtitulo": "",
+      "pontos": [
+        "No museu: obra, curadoria e espaço de exposição.",
+        "Na rua: circulação, território e encontro cotidiano."
+      ],
+      "notas": "",
+      "narracao": "",
+      "midia": {}
+    },
+    {
+      "id": "grafico",
+      "layout": "grafico",
+      "titulo": "Diferentes modos de participar",
+      "subtitulo": "",
+      "pontos": [],
+      "notas": "",
+      "narracao": "",
+      "midia": {},
+      "grafico": {
+        "rotulos": [
+          "Observar",
+          "Conversar",
+          "Criar"
+        ],
+        "valores": [
+          6,
+          8,
+          5
+        ],
+        "unidade": "exemplos",
+        "fonte": "Dados ilustrativos de demonstração."
+      }
+    },
+    {
+      "id": "quiz",
+      "layout": "quiz",
+      "titulo": "Conecte o conceito",
+      "subtitulo": "",
+      "pontos": [],
+      "notas": "",
+      "narracao": "",
+      "midia": {},
+      "quiz": {
+        "pergunta": "O que ajuda a interpretar uma intervenção urbana?",
+        "alternativas": [
+          "Apenas o tamanho da obra.",
+          "A relação entre imagem, lugar e comunidade.",
+          "Somente a técnica usada.",
+          "O preço da imagem."
+        ],
+        "correta": 1,
+        "explicacao": "A obra dialoga com o território e com seus públicos."
+      }
+    },
+    {
+      "id": "solido",
+      "layout": "solido",
+      "titulo": "Volume também é linguagem",
+      "subtitulo": "",
+      "pontos": [
+        "Gire o cubo: observe faces, arestas e vértices."
+      ],
+      "notas": "",
+      "narracao": "",
+      "midia": {},
+      "solido": {
+        "forma": "cubo",
+        "cor": "#6315D9"
+      }
+    }
+  ]
+}

@@ -67,3 +67,13 @@ graph TD
 - Página Atividades reutiliza `usePersistenciaDiario` e aguarda a fila antes de sincronizar; recarrega a base depois da transação para manter revisão/conteúdo consistentes.
 - Interface usa sincronização explícita com prévia. Compatibilidade dos componentes antigos permanece, mas ambas as entradas da página atual desativam sincronização/publicação automáticas. Similaridade não tem efeito de gravação.
 - Relatórios consultam entregas por atividade autorizada e aluno, incluindo arquivadas, em vez de buscar amplamente entregas de outros professores.
+
+## Assistência de IA — base local, 27/11/2026
+
+Camadas `dominio/assistencia-ia` (projeção/validação/patch), `aplicacao/assistencia-ia` (sugestão sem persistência), `infraestrutura/assistencia-ia` (HTTP/transporte) e `components/assistencia-ia` (prévia docente). Integração no editor existente, preservando salvamento e revisão dos planos. Rota produtiva bloqueada até IA-03; não há motor universal completo ou nova infraestrutura paga.
+
+Configuração ativa de IA usa `AIConfigContaRepository` e principal explícito `sessaoClienteIA`; segredo só na sessão por conta Firebase/Django. Repositório global antigo não é consumidor ativo; remoção de segredos históricos e migração dos gateways legados permanecem pendentes. Detalhes e evidências: `docs/analises/2026-11-27-ia-universal-implementacao.md`.
+
+
+## Jogos avaliativos e ciclo seguro — 30/11/2026
+Regras puras em `dominio/aula-gamificada/aplicacaoAtividade.js`; orquestração transacional em `aplicacao/aula-gamificada/CicloAtividadesService.js`, delegada pelo serviço existente. Rotas autenticadas continuam no handler Aula Gamificada. Portal utiliza a resposta única do boletim e o componente AtividadeJogoCard; GerirSalaBotoes confirma reinício/arquivamento no catálogo e painel docente. Remoto utiliza os mesmos jogos, validação/pontuação/relatórios existentes e estado pessoal; não faz polling periódico do aluno após entrada bem-sucedida. Atualiza em ações, retomada/visibilidade e reconexão, preservando contenção de cota. Fluxo de notas mantém revisão/publicação/sincronização explícitas. Nenhuma nova biblioteca ou chamada de IA.

@@ -5,6 +5,7 @@ import { atividadePublica, entregaPublica } from '@/dominio/atividades/acessoAlu
 import { conjuntoLiberadoParaResposta } from '@/dominio/atividades/recuperacaoSemestral';
 import { podeLerRedacao, redacaoPublica } from '@/dominio/redacao/acessoAluno';
 import { chaveVinculoAtividade } from '@/utils/diario/tokenUtils';
+import { caminhoNotasPrivadas, combinarNotasPublicadas } from '@/dominio/diario/notasPublicadas';
 
 export async function GET(request) {
   try {
@@ -23,16 +24,17 @@ export async function GET(request) {
     const db = getAdminDb();
     const vinculoSnap = await db.doc(`alunoLogin/${session.loginKey}/vinculos/${professorUid}`).get();
     const vinculo = vinculoSnap.exists ? vinculoSnap.data() : {};
-    if (vinculo.professorUid !== professorUid || vinculo.turmaId !== turmaId || vinculo.alunoId !== alunoId) return NextResponse.json({ error: 'Acesso negado aos dados deste aluno.' }, { status: 403 });
+    if (vinculo.revogado === true || vinculo.professorUid !== professorUid || vinculo.turmaId !== turmaId || vinculo.alunoId !== alunoId) return NextResponse.json({ error: 'Acesso negado aos dados deste aluno.' }, { status: 403 });
 
     const recordId = `${professorUid}_${turmaId}_${alunoId}`;
     const falhas = {};
     let notasData = null;
     try {
-      const notasSnap = await db.doc(`notasAluno/${recordId}`).get();
-      if (notasSnap.exists) {
-        notasData = notasSnap.data();
-      }
+      const privadoSnap = await db.doc(caminhoNotasPrivadas(professorUid, turmaId, alunoId)).get();
+      const privado = privadoSnap.exists ? privadoSnap.data() : null;
+      const legadoSnap = privado?.publicacaoCompleta === true ? null : await db.doc(`notasAluno/${recordId}`).get();
+      const legado = legadoSnap?.exists ? legadoSnap.data() : null;
+      notasData = combinarNotasPublicadas(legado, privado, alunoId);
     } catch (e) {
       falhas.notas = true;
       console.warn('Erro ao buscar notas:', e.message);
@@ -53,6 +55,7 @@ export async function GET(request) {
     }
 
     let atividades = [];
+    let jogos = [];
     let entregas = [];
     try {
       const snap = await db.collection('atividades')
@@ -86,8 +89,16 @@ export async function GET(request) {
         return falhas.entregas ? true : entregues.has(atividade.id);
       });
 
+      const codigosJogos = [...new Set(publicaveis.filter(a => a.origem === 'aula_gamificada' && a.salaCodigo).map(a => a.salaCodigo))];
+      if (codigosJogos.length) {
+        try {
+          const { getAulaGamificadaService } = await import('@/infraestrutura/aula-gamificada/runtimeServidor');
+          const resultado = await getAulaGamificadaService().atividadesAluno({tipo:'aluno',loginKey:session.loginKey},{professorUid,codigos:codigosJogos});
+          jogos = resultado.atividades;
+        } catch { falhas.jogos = true; }
+      }
       const { filtrarAtividadesParaAluno } = await import('@/dominio/adaptacoes/publicadorAtividadeOnline');
-      atividades = filtrarAtividadesParaAluno(publicaveis, alunoId).map(atividadePublica);
+      atividades = filtrarAtividadesParaAluno(publicaveis.filter(a => a.origem !== 'aula_gamificada'), alunoId).map(atividadePublica);
       const permitidas = new Set(atividades.map(atividade => atividade.id));
       entregas = entregasBrutas.filter(entrega => permitidas.has(entrega.activityId)).map(entregaPublica);
     } catch (e) {
@@ -139,6 +150,7 @@ export async function GET(request) {
       },
       notas: notasData || {},
       atividades,
+      jogos,
       entregas,
       tokens,
       redacao,

@@ -1,13 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}) }));
+vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
 
 import { useAgentChat } from '@/hooks/agentes/useAgentChat';
 
-const CHAVE_EM = 'agente_history_ensino-medio';
-const CHAVE_EF2 = 'agente_history_fundamental-2';
-const BACKUP_EM = 'agente_history_backup_ensino-medio';
+const CHAVE_EM = 'agente_history_v2:firebase%3Aprof-teste:ensino-medio';
+const CHAVE_EF2 = 'agente_history_v2:firebase%3Aprof-teste:fundamental-2';
+const BACKUP_EM = 'agente_history_backup_v2:firebase%3Aprof-teste:ensino-medio';
 
 const msg = (role, content) => ({ role, content });
 const resposta = (content) =>
@@ -34,8 +35,12 @@ it('AG-01b: resposta pendente do agente anterior não contamina o destino', asyn
   });
 
   let envio;
+  act(() => {
+    result.current.sendMessage('Pergunta EM');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    envio = result.current.sendMessage('Pergunta EM');
+    envio = result.current.confirmarEnvioRevisado();
   });
 
   rerender({ id: 'fundamental-2' });
@@ -65,8 +70,12 @@ it('AG-02b: resposta antiga é descartada após limpar e iniciar outro envio', a
   const { result } = renderHook(() => useAgentChat('ensino-medio'));
 
   let primeiroEnvio;
+  act(() => {
+    result.current.sendMessage('Pergunta 1');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    primeiroEnvio = result.current.sendMessage('Pergunta 1');
+    primeiroEnvio = result.current.confirmarEnvioRevisado();
   });
 
   act(() => result.current.clearHistory());
@@ -75,8 +84,12 @@ it('AG-02b: resposta antiga é descartada após limpar e iniciar outro envio', a
   expect(result.current.isLoading).toBe(false);
 
   let segundoEnvio;
+  act(() => {
+    result.current.sendMessage('Pergunta 2');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    segundoEnvio = result.current.sendMessage('Pergunta 2');
+    segundoEnvio = result.current.confirmarEnvioRevisado();
   });
 
   expect(pendentes).toHaveLength(2);
@@ -162,8 +175,12 @@ it('AG-03e: falha de quota mantém a conversa em memória e informa o professor'
 
   expect(result.current.storageNotice).toBeNull();
 
+  act(() => {
+    result.current.sendMessage('Oi');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    await result.current.sendMessage('Oi');
+    await result.current.confirmarEnvioRevisado();
   });
 
   expect(result.current.messages).toEqual([
@@ -186,8 +203,12 @@ it('AG-03f: mensagens de um agente não alteram a chave do outro', async () => {
 
   rerender({ id: 'fundamental-2' });
 
+  act(() => {
+    result.current.sendMessage('Nova pergunta');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    await result.current.sendMessage('Nova pergunta');
+    await result.current.confirmarEnvioRevisado();
   });
 
   expect(JSON.parse(localStorage.getItem(CHAVE_EM))).toEqual(historicoEm);

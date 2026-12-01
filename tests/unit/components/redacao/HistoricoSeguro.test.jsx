@@ -10,6 +10,15 @@ vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()
 vi.mock('@/lib/redacao/repositorio',()=>({revisarRedacao:(...a)=>m.revisar(...a),publicarRedacao:(...a)=>m.publicar(...a),arquivarRedacao:(...a)=>m.arquivar(...a),associarContextoRedacao:(...a)=>m.associar(...a)}));
 vi.mock('@/utils/diario/loginAluno',async()=>{const real=await vi.importActual('@/utils/diario/loginAluno');return {...real,gerarLoginKey:async login=>`key-${login}`};});
 vi.mock('@/lib/redacao/pdf-generator',()=>({generatePDF:vi.fn()}));
+vi.mock('@/infraestrutura/alunos/registroCliente', () => ({
+ resolverAcessoAluno: async () => {
+  const {resolverLoginUnico,gerarLoginKey}=await import('@/utils/diario/loginAluno');
+  const r=await resolverLoginUnico('Ana Maria','0101',async login=>{
+   const snap=await m.getDoc(`alunoLogin/${await gerarLoginKey(login)}`);return snap.exists()?snap.data():null;
+  });
+  return {login:r.login,loginKey:await gerarLoginKey(r.login)};
+ },
+}));
 import Page from '../../../../frontend/src/app/redacao/desempenho/page';
 import AssociarContextoRedacao from '../../../../frontend/src/components/redacao/AssociarContextoRedacao';
 import RevisaoRedacao from '../../../../frontend/src/components/redacao/RevisaoRedacao';

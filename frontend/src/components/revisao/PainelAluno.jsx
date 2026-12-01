@@ -386,7 +386,7 @@ export function PainelAluno({
 
             {ranking && ranking.length > 0 ? (
               <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-left">
-                {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking}/>}
+                {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking} modo="faixas"/>}
               {ranking.map((item, idx) => (
                   <div
                     key={item.participanteId || idx}

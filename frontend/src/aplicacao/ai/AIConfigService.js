@@ -1,12 +1,13 @@
 import { AIConfig } from '../../dominio/ai/AIConfig';
-import { AIConfigRepository } from '../../infraestrutura/ai/AIConfigRepository';
+import { AIConfigContaRepository } from '../../infraestrutura/ai/AIConfigContaRepository';
+import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 
 /**
  * Serviço de Aplicação: Casos de Uso de Configuração de IA
  */
 export class AIConfigService {
   constructor(repository = null) {
-    this.repository = repository || new AIConfigRepository();
+    this.repository = repository || new AIConfigContaRepository();
   }
 
   /**
@@ -15,72 +16,62 @@ export class AIConfigService {
    * @returns {Promise<AIConfig | null>}
    */
   async obterConfiguracao(userId = null) {
-    const local = this.repository.carregarLocal();
-    if (local && local.isValid()) {
-      return local;
-    }
-
-    if (userId) {
-      const remoto = await this.repository.carregarFirestore(userId);
-      if (remoto && remoto.isValid()) {
-        return remoto;
-      }
-    }
-
-    return null;
+    if (!userId) return null;
+    const local = this.repository.carregarLocal(userId);
+    return local?.isValid() ? local : null;
   }
 
   /**
-   * Salva a configuração de IA do professor.
-   * @param {string|null} userId
-   * @param {object} dados
+   * Valida e persiste uma nova configuração de IA.
+   * @param {string} userId
+   * @param {{ provider: string, apiKey: string, model?: string }} dados
    * @returns {Promise<AIConfig>}
    */
   async salvarConfiguracao(userId, dados) {
     const config = new AIConfig(dados);
-    if (!config.isValid()) {
-      throw new Error('A chave de API informada é inválida ou está em branco.');
-    }
-
-    this.repository.salvarLocal(config);
-
-    if (userId) {
-      await this.repository.sincronizarFirestore(userId, config);
-    }
-
+    this.repository.salvarLocal(config, userId);
     return config;
   }
 
   /**
-   * Remove a configuração de IA (desconectar).
-   * @param {string|null} userId
+   * Remove a configuração de IA do professor.
+   * @param {string} [userId]
    */
   async removerConfiguracao(userId = null) {
-    this.repository.limparLocal();
-    if (userId) {
-      await this.repository.sincronizarFirestore(userId, null);
-    }
+    this.repository.limparLocal(userId);
   }
 
   /**
-   * Testa a conectividade com o provedor via API endpoint.
+   * Testa a conectividade com o provedor via API endpoint autenticado.
    * @param {object} config
+   * @param {{ contaEsperada?: string, signal?: AbortSignal }} [opcoes]
    * @returns {Promise<{ ok: boolean, message: string, latencyMs?: number }>}
    */
-  async testarConexao(config) {
+  async testarConexao(config, opcoes = {}) {
+    const authHeaders = await obterHeadersAutenticadosIA({
+      permitirSemChave: true,
+      contaEsperada: opcoes.contaEsperada,
+      signal: opcoes.signal,
+    });
+
     const res = await fetch('/api/ai/test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: authHeaders.authorization,
+        'x-user-ai-auth-provider': authHeaders['x-user-ai-auth-provider'],
+      },
       body: JSON.stringify({
         provider: config.provider,
         apiKey: config.apiKey,
         model: config.model,
       }),
+      ...(opcoes.signal ? { signal: opcoes.signal } : {}),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.ok) {
-      throw new Error(data?.error || 'Falha ao testar conexão com o provedor.');
+      throw new Error(data?.error || data?.erro || 'Falha ao testar conexão com o provedor.');
     }
 
     return data;

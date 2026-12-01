@@ -10,9 +10,12 @@ import {
   doc, collection, setDoc, getDoc, getDocs, deleteDoc,
   query, where, serverTimestamp, writeBatch, runTransaction
 } from 'firebase/firestore';
-import { gerarLoginAluno, gerarLoginKey, resolverLoginUnico } from '@/utils/diario/loginAluno';
+import { registrarAcessoAluno, limparAcessosAlunos } from '@/infraestrutura/alunos/registroCliente';
+import * as firebase from './firebase';
 import { criarTokenAtividade, chaveVinculoAtividade, decodeToken } from '@/utils/diario/tokenUtils';
 import { conjuntoPossuiEntregas } from './firebase-recuperacao';
+import { projetarBimestresAluno } from '@/dominio/diario/notasIndividuais';
+import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
 
 const limparAtividade = data => {
   const { alunosPorTurma: _alunos, conjuntoVersao: _versao, ...rest } = data;
@@ -338,74 +341,38 @@ export async function createTokensForAlunoInTurma(professorId, turmaId, aluno) {
 
 export async function syncAlunoLogin(professorUid, aluno, turmaId) {
   if (!aluno.dataNascimento) return null;
-
-  const buscarDoc = async (loginCandidato) => {
-    const key = await gerarLoginKey(loginCandidato);
-    const snap = await getDoc(doc(db, 'alunoLogin', key));
-    return snap.exists() ? { nome: snap.data().nome || '' } : null;
-  };
-  const resolucao = await resolverLoginUnico(aluno.nome, aluno.dataNascimento, buscarDoc);
-  if (resolucao.conflito || !resolucao.login) return null;
-  const login = resolucao.login;
-  const loginKey = await gerarLoginKey(login);
-
-  // 1. Salva/atualiza o doc base do aluno
-  const baseRef = doc(db, 'alunoLogin', loginKey);
-  await setDoc(baseRef, { nome: aluno.nome, login }, { merge: true });
-
-  // 2. Busca o nome do professor
-  let nomeProfessor = 'Professor';
-  try {
-    const profSnap = await getDoc(doc(db, 'professores', professorUid));
-    if (profSnap.exists()) {
-      nomeProfessor = profSnap.data().nome || 'Professor';
-    }
-  } catch (e) {
-    console.error('Erro ao buscar nome do professor para vinculo:', e);
-  }
-
-  // 3. Salva o vínculo específico do professor
-  const vinculoRef = doc(db, 'alunoLogin', loginKey, 'vinculos', professorUid);
-  await setDoc(vinculoRef, {
-    professorUid,
-    turmaId,
-    alunoId: aluno.id,
-    modulo: 'diario',
-    nomeProfessor,
-    atualizadoEm: serverTimestamp()
-  }, { merge: true });
-
-  return login;
+  const acesso = await registrarAcessoAluno(professorUid, { turmaId, alunoId: aluno.id, modulo: 'diario' });
+  return acesso.login;
 }
 
-export async function removeAlunoLogin(aluno) {
-  if (!aluno.dataNascimento) return;
-  const login = gerarLoginAluno(aluno.nome, aluno.dataNascimento);
-  const loginKey = await gerarLoginKey(login);
-  await deleteDoc(doc(db, 'alunoLogin', loginKey));
+export async function removeAlunoLogin() {
+  const uid = firebase.auth?.currentUser?.uid;
+  if (!uid) throw new Error('Entre na sua conta para limpar acessos.');
+  await limparAcessosAlunos(uid);
 }
 
 export async function syncNotasAluno(professorUid, turmaId, turma) {
   const batch = writeBatch(db);
   for (const aluno of turma.alunos) {
-    const recordId = `${professorUid}_${turmaId}_${aluno.id}`;
-    const ref = doc(db, 'notasAluno', recordId);
+    const ref = doc(db, ...caminhoNotasPrivadas(professorUid, turmaId, aluno.id).split('/'));
     batch.set(ref, {
       nome: aluno.nome,
-      bimestres: turma.bimestres,
+      bimestres: projetarBimestresAluno(turma.bimestres, aluno.id),
+      bimestresCompletos: true,
       atualizadoEm: serverTimestamp()
-    }, { merge: true });
+    }, { mergeFields: ['nome', 'bimestres', 'bimestresCompletos', 'atualizadoEm'] });
   }
   await batch.commit();
 }
 
 export async function syncSingleNotasAluno(professorUid, turmaId, alunoId, bimestres) {
-  const recordId = `${professorUid}_${turmaId}_${alunoId}`;
-  const ref = doc(db, 'notasAluno', recordId);
+  const ref = doc(db, ...caminhoNotasPrivadas(professorUid, turmaId, alunoId).split('/'));
+  const periodos = Object.keys(bimestres || {});
+  if (periodos.some(periodo => !['1', '2', '3', '4'].includes(periodo))) throw new Error('Bimestre inválido.');
   await setDoc(ref, {
-    bimestres,
+    bimestres: projetarBimestresAluno(bimestres, alunoId),
     atualizadoEm: serverTimestamp()
-  }, { merge: true });
+  }, { mergeFields: [...periodos.map(periodo => `bimestres.${periodo}`), 'atualizadoEm'] });
 }
 
 export async function countEntregasPendentes(escopo, { professorId, turmaId, bimestre } = {}) {

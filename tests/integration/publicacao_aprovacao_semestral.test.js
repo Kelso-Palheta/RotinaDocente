@@ -1,4 +1,18 @@
 import { afterEach, expect, it, vi } from 'vitest';
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({
+    verifyIdToken: vi.fn(async (token) => {
+      if (token !== 'teste') throw new Error('Token sintético inválido.');
+      return { uid: 'p' };
+    }),
+  }),
+}));
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('@/infraestrutura/alunos/registroServidor', () => ({
+  criarRegistroAcessoServidor: () => ({
+    registrar: async () => ({ nome: 'Ana Exemplo', login: 'ana1503', loginKey: 'a'.repeat(64) }),
+  }),
+}));
 import { POST } from '@/app/api/publicar-notas/route';
 afterEach(()=>vi.unstubAllGlobals());
 it('publica recuperação somente do aluno correspondente para manter o mesmo total no Portal',async()=>{

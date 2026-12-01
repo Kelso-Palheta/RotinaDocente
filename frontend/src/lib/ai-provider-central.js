@@ -241,7 +241,7 @@ export async function executeGeminiNativeCall({
 
   if (isRetriableError) {
     const errMsg = attempt.data?.error?.message || '';
-    console.warn(`[GEMINI AI] Modelo "${activeModel}" retornou status ${attempt.res.status}: ${errMsg}. Iniciando cascata de fallback resiliente...`);
+    console.warn(`[GEMINI AI] Modelo "${activeModel}" retornou status ${attempt.res.status}. Iniciando cascata de fallback resiliente...`);
 
     // 1. Verifica se a própria API recomendou um modelo na mensagem de erro
     const suggestedMatch = errMsg.match(/models\/(gemini-[\w.-]+)/);
@@ -274,7 +274,7 @@ export async function executeGeminiNativeCall({
         }
         break;
       } else {
-        console.warn(`[GEMINI AI] Modelo "${candidate}" falhou com status ${nextAttempt.res.status}: ${nextAttempt.data?.error?.message || ''}`);
+        console.warn(`[GEMINI AI] Modelo "${candidate}" falhou com status ${nextAttempt.res.status}.`);
       }
     }
   }

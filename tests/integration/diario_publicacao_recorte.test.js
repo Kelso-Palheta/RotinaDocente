@@ -1,4 +1,18 @@
 import { expect, it, vi, afterEach } from 'vitest';
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({
+    verifyIdToken: vi.fn(async (token) => {
+      if (token !== 'teste') throw new Error('Token sintético inválido.');
+      return { uid: 'p' };
+    }),
+  }),
+}));
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('@/infraestrutura/alunos/registroServidor', () => ({
+  criarRegistroAcessoServidor: () => ({
+    registrar: async () => ({ nome: 'Ana Exemplo', login: 'ana1503', loginKey: 'a'.repeat(64) }),
+  }),
+}));
 import { POST } from '@/app/api/publicar-notas/route';
 afterEach(()=>vi.unstubAllGlobals());
 const turma={id:'t',nome:'301',alunos:[{id:'a',nome:'Ana Exemplo',dataNascimento:'1503'},{id:'b',nome:'Bruna Exemplo',dataNascimento:'1603'}],bimestres:{1:{atividades:[],notas:{a:{simulado:5}}},2:{atividades:[],notas:{a:{simulado:4}}}},recuperacao:{a:{rec1:5,rec2:7}}};

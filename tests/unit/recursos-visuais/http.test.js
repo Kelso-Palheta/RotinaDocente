@@ -1,0 +1,13 @@
+import {it,expect,vi} from 'vitest';
+import {criarHandlerRecursosVisuais} from '@/infraestrutura/recursos-visuais/http';
+const origem='https://rotina.test';
+const req=(body,headers={})=>new Request(`${origem}/api/recursos-visuais`,{method:'POST',headers:{origin:origem,...headers},body:typeof body==='string'?body:JSON.stringify(body)});
+const criar=(extra={})=>criarHandlerRecursosVisuais({autenticar:async()=>({tipo:'professor',uid:'p1'}),service:{listar:async()=>[],salvar:vi.fn(async()=>({id:'r1',revision:1}))},...extra});
+it('autentica antes de ler corpo e retorna no-store',async()=>{const h=criar({autenticar:async()=>{throw Object.assign(Error('token secreto'),{status:401});}}),r=await h(req({}));expect(r.status).toBe(401);expect(await r.text()).not.toContain('token secreto');expect(r.headers.get('cache-control')).toContain('no-store');});
+it('bloqueia aluno antes de chamar serviço',async()=>{const listar=vi.fn();const r=await criar({autenticar:async()=>({tipo:'aluno'}),service:{listar}})(new Request(`${origem}/api/recursos-visuais`));expect(r.status).toBe(403);expect(listar).not.toHaveBeenCalled();});
+it('exige origem da própria aplicação',async()=>expect((await criar()(req({}, {origin:'https://outro.test'}))).status).toBe(403));
+it('limita bytes reais mesmo sem content-length',async()=>expect((await criar()(req('x'.repeat(2_600_001)))).status).toBe(413));
+it('recusa JSON inválido',async()=>expect((await criar()(req('{'))).status).toBe(400));
+it('não vaza erro interno',async()=>{const r=await criar({service:{listar:async()=>{throw Error('credencial privada');}}})(new Request(`${origem}/api/recursos-visuais`));expect(r.status).toBe(503);expect(await r.text()).not.toContain('credencial');});
+it('desabilitação impede operações',async()=>expect((await criar({desativado:true})(req({}))).status).toBe(503));
+it('salva usando ator verificado',async()=>{const salvar=vi.fn(async()=>({id:'r1'}));const r=await criar({service:{salvar}})(req({acao:'salvar',id:'r1',uid:'p2'}));expect(r.status).toBe(200);expect(salvar.mock.calls[0][0]).toEqual({tipo:'professor',uid:'p1'});});

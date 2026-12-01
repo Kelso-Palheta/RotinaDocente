@@ -1,0 +1,46 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/unit/importacao_alunos_b32_revisao.test.js (2 tests | 2 failed) 11ms
+   × preserva exclusão explícita de um candidato ao editar outro 7ms
+   × não entrega nascimento manual impossível no payload final 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| ../tests/unit/importacao_alunos_b32_revisao.test.js > preserva exclusão explícita de um candidato ao editar outro
+AssertionError: expected [ 'ANA CLARA SILVA', 'BRUNO SANTOS' ] to not include 'BRUNO SANTOS'
+ ❯ ../tests/unit/importacao_alunos_b32_revisao.test.js:13:69
+     11|   estado = atualizarCandidatoRevisao(estado,ana.id,{nome:'ANA CLARA SI…
+     12|   estado = definirConfirmacaoRevisao(estado,true);
+     13|   expect(extrairPayloadConfirmadoAlunos(estado).map(a=>a.nome)).not.to…
+       |                                                                     ^
+     14| });
+     15|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |node| ../tests/unit/importacao_alunos_b32_revisao.test.js > não entrega nascimento manual impossível no payload final
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../tests/unit/importacao_alunos_b32_revisao.test.js:26:54
+     24|     return;
+     25|   }
+     26|   expect(payload.some(a=>a.dataNascimento==='3213')).toBe(false);
+       |                                                      ^
+     27| });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  22:54:50
+   Duration  200ms (transform 35ms, setup 0ms, import 47ms, tests 11ms, environment 0ms)
+

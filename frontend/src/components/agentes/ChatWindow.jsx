@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Send, Trash2, GraduationCap, BookOpen, X } from 'lucide-react';
 import { useAgentChat } from '@/hooks/agentes/useAgentChat';
 import AcoesConversa from './AcoesConversa';
 import CopiarRespostaBotao from './CopiarRespostaBotao';
 import PromptChips from './PromptChips';
+import RevisaoEnvioAgente from './RevisaoEnvioAgente';
 
 const ICONS = {
   'ensino-medio': GraduationCap,
@@ -32,7 +33,7 @@ function TypingDots({ cor }) {
   );
 }
 
-function MessageBubble({ msg, agente, indice }) {
+function MessageBubble({ msg, agente, indice, validarSessaoAtiva }) {
   const isUser = msg.role === 'user';
   return (
     <div
@@ -100,7 +101,13 @@ function MessageBubble({ msg, agente, indice }) {
         >
           {msg.content}
         </div>
-        {!isUser && <CopiarRespostaBotao key={msg.content} conteudo={msg.content} />}
+        {!isUser && (
+          <CopiarRespostaBotao
+            key={msg.content}
+            conteudo={msg.content}
+            validarSessaoAtiva={validarSessaoAtiva}
+          />
+        )}
       </div>
     </div>
   );
@@ -119,8 +126,17 @@ export default function ChatWindow({ agente, onBack }) {
     clearHistory,
     storageNotice,
     dismissStorageNotice,
+    hasValidSession = true,
+    accountKey = '',
+    validarSessaoAtiva = () => true,
+    pendingReview = null,
+    atualizarMensagemRevisao,
+    alternarConfirmacaoRevisao,
+    cancelarRevisao,
+    confirmarEnvioRevisado,
   } = useAgentChat(agente?.id);
-  const [inputText, setInputText] = useState('');
+  const [rascunho, setRascunho] = useState({ key: accountKey, text: '' });
+  const inputText = rascunho.key === accountKey ? rascunho.text : '';
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -146,10 +162,22 @@ export default function ChatWindow({ agente, onBack }) {
 
   const handleSend = async () => {
     const text = inputText.trim();
-    if (!text || isLoading) return;
-    setInputText('');
+    if (!text || isLoading || !hasValidSession || pendingReview) return;
+    setRascunho({ key: accountKey, text: '' });
     await sendMessage(text);
   };
+
+  const handleCancelarRevisao = useCallback(() => {
+    const perguntaOriginal = cancelarRevisao?.();
+    if (
+      typeof perguntaOriginal === 'string' &&
+      perguntaOriginal.length > 0 &&
+      hasValidSession &&
+      validarSessaoAtiva()
+    ) {
+      setRascunho({ key: accountKey, text: perguntaOriginal });
+    }
+  }, [accountKey, cancelarRevisao, hasValidSession, validarSessaoAtiva]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -272,7 +300,12 @@ export default function ChatWindow({ agente, onBack }) {
           </button>
         )}
 
-        <AcoesConversa agente={agente} messages={messages} />
+        <AcoesConversa
+          key={`${accountKey}:${agente.id}`}
+          agente={agente}
+          messages={messages}
+          validarSessaoAtiva={validarSessaoAtiva}
+        />
       </div>
 
       {/* Área de mensagens */}
@@ -289,6 +322,24 @@ export default function ChatWindow({ agente, onBack }) {
           flexDirection: 'column',
         }}
       >
+        {!hasValidSession && (
+          <div
+            role="status"
+            style={{
+              marginBottom: '0.75rem',
+              padding: '0.625rem 0.75rem',
+              borderRadius: '0.75rem',
+              background: '#F3EDFF',
+              border: '1px solid #E2D9F7',
+              color: '#5B4B86',
+              fontSize: '0.75rem',
+              lineHeight: 1.5,
+              overflowWrap: 'anywhere',
+            }}
+          >
+            Entre com sua conta docente para acessar e salvar o histórico deste agente.
+          </div>
+        )}
         {/* Aviso neutro de recuperação ou de armazenamento local */}
         {storageNotice && (
           <div
@@ -352,13 +403,25 @@ export default function ChatWindow({ agente, onBack }) {
                 {agente.descricao}
               </div>
             </div>
-            <PromptChips agente={agente} onSelect={(chip) => { setInputText(chip); inputRef.current?.focus(); }} />
+            <PromptChips
+              agente={agente}
+              onSelect={(chip) => {
+                setRascunho({ key: accountKey, text: chip });
+                inputRef.current?.focus();
+              }}
+            />
           </div>
         )}
 
         {/* Mensagens */}
         {messages.map((msg, i) => (
-          <MessageBubble key={i} msg={msg} agente={agente} indice={i} />
+          <MessageBubble
+            key={`${accountKey}:${i}`}
+            msg={msg}
+            agente={agente}
+            indice={i}
+            validarSessaoAtiva={validarSessaoAtiva}
+          />
         ))}
 
         {/* Indicador "digitando..." */}
@@ -445,7 +508,7 @@ export default function ChatWindow({ agente, onBack }) {
         <textarea
           ref={inputRef}
           value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
+          onChange={(e) => setRascunho({ key: accountKey, text: e.target.value })}
           onKeyDown={handleKeyDown}
           aria-label={`Mensagem para ${agente.name}`}
           placeholder={`Pergunte ao ${agente.name}…`}
@@ -469,31 +532,51 @@ export default function ChatWindow({ agente, onBack }) {
           }}
           onFocus={(e) => { e.target.style.borderColor = agente.cor; }}
           onBlur={(e) => { e.target.style.borderColor = 'var(--border)'; }}
-          disabled={isLoading}
+          disabled={isLoading || !hasValidSession || Boolean(pendingReview)}
         />
         <button
           type="button"
           onClick={handleSend}
-          disabled={isLoading || !inputText.trim()}
+          disabled={isLoading || !hasValidSession || Boolean(pendingReview) || !inputText.trim()}
           aria-label="Enviar mensagem"
           style={{
             width: 42,
             height: 42,
             borderRadius: '0.875rem',
-            background: inputText.trim() && !isLoading ? agente.cor : 'var(--border)',
+            background:
+              inputText.trim() && !isLoading && hasValidSession && !pendingReview
+                ? agente.cor
+                : 'var(--border)',
             border: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            cursor: inputText.trim() && !isLoading ? 'pointer' : 'not-allowed',
+            cursor:
+              inputText.trim() && !isLoading && hasValidSession && !pendingReview
+                ? 'pointer'
+                : 'not-allowed',
             flexShrink: 0,
             transition: 'all 0.2s ease',
-            boxShadow: inputText.trim() && !isLoading ? `0 4px 12px ${agente.cor}40` : 'none',
+            boxShadow:
+              inputText.trim() && !isLoading && hasValidSession && !pendingReview
+                ? `0 4px 12px ${agente.cor}40`
+                : 'none',
           }}
         >
           <Send size={17} color="white" />
         </button>
       </div>
+
+      {pendingReview && (
+        <RevisaoEnvioAgente
+          revisao={pendingReview}
+          ocupado={isLoading}
+          onAtualizarMensagem={atualizarMensagemRevisao}
+          onAlternarConfirmacao={alternarConfirmacaoRevisao}
+          onConfirmar={confirmarEnvioRevisado}
+          onCancelar={handleCancelarRevisao}
+        />
+      )}
 
       {/* Keyframes e ajustes responsivos */}
       <style>{`

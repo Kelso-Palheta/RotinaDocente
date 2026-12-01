@@ -1,10 +1,29 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-orcamento', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 vi.mock('@/utils/aiHeaders', () => ({
   getClientAIHeaders: () => ({
     'x-user-ai-provider': 'gemini',
     'x-user-ai-key': 'chave-teste',
     'x-user-ai-model': 'gemini-modelo-configurado',
+  }),
+  obterHeadersAutenticadosIA: async () => ({
+    'x-user-ai-provider': 'gemini',
+    'x-user-ai-key': 'chave-teste',
+    'x-user-ai-model': 'gemini-modelo-configurado',
+    authorization: 'Bearer token-docente-teste',
+    'x-user-ai-auth-provider': 'firebase',
   }),
 }));
 
@@ -187,7 +206,13 @@ describe('UT-59 (RN-77): correção com imagem realista e omissão declarada', (
 describe('UT-60 (RN-77): rota /api/maritaca aceita imagem e recusa excesso', () => {
   const montarRequest = body => new Request('http://localhost/api/maritaca', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-teste' },
+    headers: {
+      'Content-Type': 'application/json',
+      origin: 'http://localhost',
+      authorization: 'Bearer token-docente-teste',
+      'x-user-ai-provider': 'gemini',
+      'x-user-ai-key': 'chave-teste',
+    },
     body: JSON.stringify(body),
   });
 

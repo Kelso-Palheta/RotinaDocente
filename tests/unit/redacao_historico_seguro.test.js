@@ -5,7 +5,21 @@ const mock = vi.hoisted(() => ({ docs: new Map(), writes: [] }));
 vi.mock('@/lib/firebase', () => ({ db: {} }));
 vi.mock('../../frontend/node_modules/firebase/firestore/dist/index.mjs', () => ({
  doc: (_, ...parts) => parts.join('/'),
+ getDoc: async path => ({ exists: () => mock.docs.has(path), data: () => mock.docs.get(path) }),
  runTransaction: async (_, callback) => callback({ get: async path => ({ exists: () => mock.docs.has(path), data: () => mock.docs.get(path) }), set: (path, data) => { mock.docs.set(path,data); mock.writes.push(path); } }),
+}));
+vi.mock('@/infraestrutura/alunos/registroCliente', () => ({
+ registrarAcessoAluno: async (uid, dados) => {
+  const registro = [...mock.docs.values()].find(r => r.alunoId === dados.alunoId && r.turmaId === dados.turmaId && r.loginKey === dados.loginKey);
+  if (!registro) throw new Error('Contexto ausente.');
+  const basePath = `alunoLogin/${dados.loginKey}`, vinculoPath = `${basePath}/vinculos/${uid}`;
+  const base = mock.docs.get(basePath), vinculo = mock.docs.get(vinculoPath);
+  if (base && (base.nome !== registro.studentName || base.login !== registro.loginAluno)) throw new Error('Outra identidade.');
+  if (vinculo && (vinculo.turmaId !== dados.turmaId || vinculo.alunoId !== dados.alunoId || vinculo.professorUid !== uid)) throw new Error('Vínculo possui outro contexto.');
+  if (!base) mock.docs.set(basePath, {nome:registro.studentName,login:registro.loginAluno});
+  if (!vinculo) mock.docs.set(vinculoPath, {professorUid:uid,turmaId:dados.turmaId,alunoId:dados.alunoId});
+  return {nome:registro.studentName,login:registro.loginAluno,loginKey:dados.loginKey};
+ },
 }));
 import { salvarRedacao, revisarRedacao, publicarRedacao, arquivarRedacao } from '../../frontend/src/lib/redacao/repositorio';
 const scores = [1,2,3,4,5].map(n => ({subject: `C${n}`, A:160,fullMark:200}));

@@ -16,7 +16,7 @@ export function JogoNatacao({ estado, euId }) {
     <section aria-label="Corrida de natação" className="overflow-hidden rounded-3xl border-4 border-[#00DDEB] bg-[#083C68] text-white shadow-xl">
       <header className="flex flex-wrap justify-between items-center gap-2 bg-[#25104A] px-4 py-3">
         <h2 className="font-black text-xl sm:text-3xl">🏊 Game Splash</h2>
-        <span className="rounded-full bg-[#FFE500] px-3 py-1 text-xs font-black text-[#25104A]">{trechos} trechos até a chegada</span>
+        <span className="rounded-full bg-[#FFE500] px-3 py-1 text-xs font-black text-[#25104A]">{trechos} {estado?.tipoProgresso === 'participacao' ? 'etapas até concluir' : 'trechos até a chegada'}</span>
       </header>
       {vencedores.length > 0 && <div role="status" className="bg-[#FFE500] p-3 text-center font-black text-[#25104A]">🏅 {vencedores.length > 1 ? 'Chegada compartilhada!' : 'Chegada!'} {raias.filter(r => vencedores.includes(r.id)).map(r => r.nome).join(' · ')}</div>}
       <div className="max-h-[65vh] overflow-y-auto p-3 sm:p-5 space-y-3">
@@ -35,7 +35,7 @@ export function JogoNatacao({ estado, euId }) {
           </div>
         ))}
       </div>
-      <p className="px-4 pb-3 text-xs text-cyan-100">O avanço é confirmado ao revelar cada rodada. Empates compartilham a colocação.</p>
+      <p className="px-4 pb-3 text-xs text-cyan-100">{estado?.tipoProgresso === 'participacao' ? 'Neste percurso remoto, o nadador acompanha etapas concluídas, sem antecipar acertos ou nota. O resultado depende da publicação do professor.' : 'O avanço é confirmado ao revelar cada rodada. Empates compartilham a colocação.'}</p>
     </section>
   );
 }

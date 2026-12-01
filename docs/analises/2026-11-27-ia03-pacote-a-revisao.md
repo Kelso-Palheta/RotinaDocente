@@ -1,0 +1,20 @@
+# Revisão independente do Pacote A — 27/11/2026
+
+Resultado: **não aprovado**. Nenhum código produtivo ou teste existente alterado pelo chat nesta revisão. O gate IA-03 permanece fechado.
+
+Execução independente: os 44 testes novos passaram. Cinco reproduções adicionais falharam, demonstrando lacunas não cobertas pela entrega. Estão em `docs/evidencias/2026-11-27-ia03-pacote-a-revisao/`, fora da suíte normal e executadas por configuração temporária explícita. Não representam chamadas reais a provedores.
+
+## Achados bloqueantes
+
+1. **P2 — origem incompletamente validada.** `acessoDocenteIA.js` compara somente host: aceita Origin HTTP em request HTTPS e usa `x-forwarded-host` se Host faltar. Ambas as reproduções aceitaram origem que deveria ser recusada. Falta URL sintética/Host real normalizado conforme contrato anterior; não confiar em forwarded host. Ausência de Origin também foi permitida por nova spec: alinhar essa exceção ao contrato aprovado antes de ampliar chamadas server-to-server.
+2. **P2 — chave antiga devolvida depois da troca de conta.** `obterHeadersAutenticadosIA()` captura BYOK da conta A e, se a conta muda enquanto obtém token, retorna esses mesmos headers antigos sem Bearer. Reprodução devolveu chave A quando B já era ativo. Interromper o pedido sem fornecer segredo anterior; call sites não devem prosseguir sem autenticação válida. `signal`/identidade esperada declarados precisam de tratamento real.
+3. **P2 — headers explícitos dispensam helper de autenticação no OCR.** `visionExtractor.js` e `extracaoVisual.js` usam `options.headers || await helper()`. Headers BYOK fornecidos não contêm necessariamente Bearer; nesse caminho o request para a rota protegida sai sem sessão. Reprodução confirmou ausência de Authorization. Mesclar valores permitidos com sessão corrente verificada, sem deixar header externo substituir identidade; preservar modo `headers:{}` que significa processamento sem IA no Studio.
+4. **P2 — perfil Django inválido autoriza.** Resposta 200 com `{}` produz `uid:''` e `autenticado:true`; reprodução confirmou. Validar identidade canônica e schema do perfil, sem fallback arbitrário a username. Limite de leitura de 64 KB declarado na spec também não existe: `resp.json()` lê sem orçamento. Rejeitar perfil vazio/inválido e limitar stream antes do parse.
+5. **P2 — erros privados/logs e cache não atendidos.** As rotas continuam devolvendo/logando payload e mensagem brutos do provedor; exemplo concreto: `/api/maritaca` imprime `data` e o retorna como erro. Adapter e rotas não acrescentam no-store, embora o repasse exija respostas privadas e erro sanitizado. Não foi comprovado vazamento real nesta revisão; o caminho de exposição permanece e exige teste com segredo fictício.
+6. **Cobertura insuficiente para declarar integração concluída.** Dos 44 casos novos, 42 cobrem rejeição; teste de sucesso Django apenas afirma status diferente de401/403, com body sem provider/apiKey, portanto passa mesmo retornando400. Não há prova de sucesso autenticado realista das sete rotas, payloads/contratos preservados, invariância da conta no cliente, perfis inválidos, origem com protocolo divergente ou segredo em erro. Testar gateway simulado e sucesso efetivo, não apenas “não foi401”.
+
+## Pendências preservadas
+
+Dez arquivos legados requerem eventual adaptação de fixtures de autenticação. A autorização anterior era limitada a outro cenário/clique; não autoriza essas alterações. Primeiro corrigir implementação e acrescentar regressões novas; depois solicitar autorização específica para os simuladores necessários, preservando todas as verificações originais. Não manter bypass no runtime para compatibilizar fixtures antigas.
+
+Não foi repetida suíte completa enquanto há achados conhecidos e autorização de fixtures pendente. Build/lint de produção são resultados informados pelo Antigravity, não validação independente desta rodada. Correções propostas em `docs/prompts/2026-11-27-antigravity-ia03-pacote-a-correcao.md`. Pacote B e questão contratual permanecem separados; nada foi publicado.

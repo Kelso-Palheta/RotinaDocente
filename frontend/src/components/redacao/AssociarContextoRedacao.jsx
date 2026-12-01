@@ -1,8 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { resolverLoginsAlunos,resolverLoginUnico,gerarLoginKey } from '@/utils/diario/loginAluno';
-import { doc,getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { resolverLoginsAlunos } from '@/utils/diario/loginAluno';
+import { resolverAcessoAluno } from '@/infraestrutura/alunos/registroCliente';
 import { associarContextoRedacao } from '@/lib/redacao/repositorio';
 
 export default function AssociarContextoRedacao({redacao,turmas,professorUid,onSaved}) {
@@ -20,10 +19,10 @@ export default function AssociarContextoRedacao({redacao,turmas,professorUid,onS
       if(!backup || !confirmar || !aluno || !turma)throw new Error('Baixe a cópia e confira a associação antes de confirmar.');
       const candidato=resolverLoginsAlunos(turma.alunos || []).find(r=>r.aluno.id===alunoId);
       if(!candidato?.login)throw new Error('Este aluno precisa de data de nascimento válida no Diário para gerar o acesso.');
-      const resolvido=await resolverLoginUnico(aluno.nome,aluno.dataNascimento,async login=>{const snap=await getDoc(doc(db,'alunoLogin',await gerarLoginKey(login)));return snap.exists()?snap.data():null;},{homonimo:candidato.homonimo});
+      const resolvido=await resolverAcessoAluno(professorUid,{turmaId,alunoId});
       if(resolvido.conflito || !resolvido.login)throw new Error('Conflito de login: confira a identidade e o acesso deste aluno no Diário antes de associar.');
       const login=resolvido.login;
-      const r=await associarContextoRedacao(professorUid,redacao.id,{alunoId,turmaId,anoLetivo:Number(ano),bimestre:Number(bimestre),studentName:aluno.nome,studentClass:turma.nome,loginAluno:login,loginKey:await gerarLoginKey(login)},redacao.revision);
+      const r=await associarContextoRedacao(professorUid,redacao.id,{alunoId,turmaId,anoLetivo:Number(ano),bimestre:Number(bimestre),studentName:aluno.nome,studentClass:turma.nome,loginAluno:login,loginKey:resolvido.loginKey},redacao.revision);
       onSaved?.(r);
     }catch(e){setErro(e.message);}finally{setBusy(false);}
   };

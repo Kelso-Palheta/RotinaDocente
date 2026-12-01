@@ -1,0 +1,24 @@
+# Verificação de preservação de asserções dos 2 testes autorizados
+
+## tests/unit/components/diario/ImportarSimuladoModal.test.jsx
+Asserções baseline: 9 | Asserções atuais: 9
+- [PRESERVADA] 1: expect(screen.getByText(/3º bimestre/)).toBeInTheDocument()
+- [PRESERVADA] 2: expect(onConfirm).not.toHaveBeenCalled()
+- [PRESERVADA] 3: expect(screen.getByText(/Nota existente/)).toBeInTheDocument()
+- [PRESERVADA] 4: expect(screen.getByText('Aluno não encontrado')).toBeInTheDocument()
+- [PRESERVADA] 5: expect(onConfirm).toHaveBeenCalledWith([{nome:'Ana Lucia',nota:'7,5'}])
+- [PRESERVADA] 6: expect(screen.getByRole('button',{name:/Aplicar/})).toBeDisabled()
+- [PRESERVADA] 7: expect(screen.getByRole('button',{name:/Aplicar 1 nota/})).toBeEnabled()
+- [PRESERVADA] 8: expect(onClose).toHaveBeenCalled()
+- [PRESERVADA] 9: expect(onConfirm).not.toHaveBeenCalled()
+
+## tests/unit/components/diario/UploadSimuladoButton.test.jsx
+Asserções baseline: 8 | Asserções atuais: 8
+- [PRESERVADA] 1: expect(button).toBeVisible()
+- [PRESERVADA] 2: expect(screen.getByRole('button', { name: 'Ler arquivos' })).toBeDisabled()
+- [PRESERVADA] 3: expect(click).toHaveBeenCalledTimes(1)
+- [PRESERVADA] 4: expect(screen.getByText('lista.pdf')).toBeVisible()
+- [PRESERVADA] 5: expect(screen.getByText('foto.png')).toBeVisible()
+- [PRESERVADA] 6: expect(screen.getByRole('button', { name: 'Ler arquivos' })).toBeEnabled()
+- [PRESERVADA] 7: expect(screen.getByRole('button', { name: 'Selecionar arquivo' })).toBeDisabled()
+- [PRESERVADA] 8: expect(screen.getByRole('button', { name: 'Selecionar arquivo' })).toBeEnabled()

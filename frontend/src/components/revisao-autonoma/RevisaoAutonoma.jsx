@@ -227,7 +227,7 @@ export function RevisaoAutonoma() {
   };
   return <main className="arte-pagina min-h-screen text-[#25104A] px-4 py-6 sm:p-8">
     <div className="max-w-5xl mx-auto space-y-6">
-      <Link href="/aluno/aula-gamificada" className="inline-block rounded-full border border-[#B9A6EF] px-4 py-2 font-bold">← Aula Gamificada</Link>
+      <Link href="/aluno/aula-gamificada" className="inline-block rounded-full border border-[#B9A6EF] px-4 py-2 font-bold">← Aula Game</Link>
       <header className="arte-banner-festival rounded-3xl p-5 sm:p-8 text-white">
         <span className="arte-selo">AULA GAMIFICADA · JOGUE NO SEU RITMO</span>
         <h1 className="text-3xl sm:text-5xl font-black mt-4">Revisar sozinho</h1>

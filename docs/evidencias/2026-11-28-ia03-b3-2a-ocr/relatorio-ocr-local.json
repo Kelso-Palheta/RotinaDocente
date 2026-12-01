@@ -1,0 +1,62 @@
+{
+  "geradoEm": "2026-11-29T01:49:50.237Z",
+  "chromeExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "ocrRealExecutado": true,
+  "nomesFicticiosEsperados": [
+    "ANA CLARA MENDES",
+    "BRUNO OLIVEIRA SANTOS",
+    "CARLA BEATRIZ ROCHA"
+  ],
+  "textoOCRExtraido": "ESCOLA MODELO SINTETICA - LISTA DE ALUNOS\nTURMA: 9 ANO TESTE - 2027\n\n1. ANA CLARA MENDES 15/03/2012\n\n2. BRUNO OLIVEIRA SANTOS 07/04/2011\n\n3. CARLA BEATRIZ ROCHA 22/07/2012\n",
+  "candidatosExtraidos": [
+    {
+      "id": "cand_1",
+      "nome": "ANA CLARA MENDES",
+      "dataNascimento": "1503",
+      "linhaOriginal": "1. ANA CLARA MENDES 15/03/2012",
+      "status": "novo",
+      "selecionado": true
+    },
+    {
+      "id": "cand_2",
+      "nome": "BRUNO OLIVEIRA SANTOS",
+      "dataNascimento": "0704",
+      "linhaOriginal": "2. BRUNO OLIVEIRA SANTOS 07/04/2011",
+      "status": "novo",
+      "selecionado": true
+    },
+    {
+      "id": "cand_3",
+      "nome": "CARLA BEATRIZ ROCHA",
+      "dataNascimento": "2207",
+      "linhaOriginal": "3. CARLA BEATRIZ ROCHA 22/07/2012",
+      "status": "novo",
+      "selecionado": true
+    }
+  ],
+  "linhasDescartadas": [
+    {
+      "linha": "ESCOLA MODELO SINTETICA - LISTA DE ALUNOS",
+      "motivo": "Cabeçalho escolar/tabular"
+    },
+    {
+      "linha": "TURMA: 9 ANO TESTE - 2027",
+      "motivo": "Cabeçalho escolar/tabular"
+    }
+  ],
+  "requisicoesExternasEstaticas": [
+    {
+      "url": "https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js",
+      "method": "GET",
+      "hasPostData": false,
+      "type": "Other"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz",
+      "method": "GET",
+      "hasPostData": false,
+      "type": "Fetch"
+    }
+  ],
+  "violacoesRede": []
+}

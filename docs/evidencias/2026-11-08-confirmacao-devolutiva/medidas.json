@@ -1,0 +1,36 @@
+{
+  "confirmacao_390": {
+    "scrollHeight": 844,
+    "innerHeight": 844,
+    "overflow_horizontal": false,
+    "links_totais": 1,
+    "links_voltar": 1,
+    "rolagem_artificial": false
+  },
+  "devolutiva_390": {
+    "scrollHeight": 1183,
+    "innerHeight": 844,
+    "overflow_horizontal": false,
+    "enunciado_completo": true,
+    "reticencias": false,
+    "texto_alternativa_marcada": true,
+    "letra_marcada": true
+  },
+  "confirmacao_1440": {
+    "scrollHeight": 900,
+    "innerHeight": 900,
+    "overflow_horizontal": false,
+    "links_totais": 1,
+    "links_voltar": 1,
+    "rolagem_artificial": false
+  },
+  "devolutiva_1440": {
+    "scrollHeight": 1041,
+    "innerHeight": 900,
+    "overflow_horizontal": false,
+    "enunciado_completo": true,
+    "reticencias": false,
+    "texto_alternativa_marcada": true,
+    "letra_marcada": true
+  }
+}

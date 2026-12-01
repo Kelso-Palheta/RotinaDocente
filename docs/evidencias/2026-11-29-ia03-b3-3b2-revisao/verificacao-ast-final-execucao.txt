@@ -1,0 +1,6 @@
+# Verificação AST das Asserções Preservadas (3 Testes Autorizados — IA-03 B3.3b2)
+
+- [OK] tests/integration/calendario_importacao_segura.test.js: 6/6 asserções AST idênticas (0 inversões)
+- [OK] tests/integration/ia_rotas_autenticacao.test.js: 82/82 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/calendario/ImportPlanejamentoSeguro.test.jsx: 12/12 asserções AST idênticas (0 inversões)
+

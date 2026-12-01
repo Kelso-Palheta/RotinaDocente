@@ -1,4 +1,4 @@
-import { getClientAIHeaders } from '@/utils/aiHeaders';
+import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 
 import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
@@ -19,6 +19,7 @@ const parseResposta = (text) => {
 };
 
 export const importarViaIA = async (arquivo) => {
+  await obterHeadersAutenticadosIA();
   const isImage = /\.(?:jpe?g|png|webp)$/i.test(arquivo.name || '') || arquivo.type?.startsWith('image/');
   const { texto } = isImage
     ? await extractTextFromDocument(arquivo, { allowImages: true })
@@ -26,11 +27,12 @@ export const importarViaIA = async (arquivo) => {
   if (!texto?.trim()) throw new Error('Nenhum texto encontrado no arquivo.');
   const content = [{ type: 'text', text: `${PROMPT}\n\nDOCUMENTO:\n${texto}` }];
 
+  const aiHeaders = await obterHeadersAutenticadosIA();
   const res = await fetch(BASE_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...getClientAIHeaders(),
+      ...aiHeaders,
     },
     body: JSON.stringify({
       response_format: { type: 'json_object' },

@@ -1,0 +1,58 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../tests/unit/components/RevisaoArquivoB22FalhaTarja.test.jsx (1 test | 1 failed) 356ms
+     × não permite enviar bitmap antigo confirmado quando gerar a nova tarja falha 353ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/RevisaoArquivoB22FalhaTarja.test.jsx > IA-03 B2.2 — Painel visual de arquivos e integrações em Redação e Adaptações > não permite enviar bitmap antigo confirmado quando gerar a nova tarja falha
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "/api/extrair",
+      Object {
+        "body": "{"imageBase64":"BITMAP_ACHATADO_INICIAL_falha-tarja","mediaType":"image/jpeg","finalidade":"redacao","revisaoArquivo":{"versao":"ia-revisao-arquivo-b2.2-v1","finalidade":"redacao","mediaType":"image/jpeg","numeroPagina":1,"totalPaginasVisao":1,"quantidadeCoberturas":0,"confirmadoPeloDocente":true,"garanteAnonimizacao":false,"digestBitmapBase64":"f4444ba795825e6b6c3fbb6905cfa2b6a6c526b5c3dffb5ac662214587f36443","digestSnapshot":"3a44305d356a28fa6b39f88361a74d389794bd9b6faebe12fa88537b078ff5f6"}}",
+        "headers": Object {
+          "Content-Type": "application/json",
+          "authorization": "Bearer token-prof-1",
+          "x-user-ai-auth-provider": "firebase",
+          "x-user-ai-key": "chave-teste",
+          "x-user-ai-provider": "gemini",
+        },
+        "method": "POST",
+        "signal": AbortSignal {
+          Symbol(kEvents): Map {},
+          Symbol(events.maxEventTargetListeners): 0,
+          Symbol(events.maxEventTargetListenersWarned): false,
+          Symbol(kHandlers): Map {},
+          Symbol(kAborted): true,
+          Symbol(kReason): [AbortError: This operation was aborted],
+          Symbol(kComposite): false,
+        },
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ ../tests/unit/components/RevisaoArquivoB22FalhaTarja.test.jsx:293:27
+    291|       await new Promise(r=>setTimeout(r,20));
+    292|     });
+    293|     expect(fetchMock).not.toHaveBeenCalled();
+       |                           ^
+    294|     expect(checkbox.checked).toBe(false);
+    295|     expect(screen.getByRole('button',{name:/Confirmar e extrair texto/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:17:22
+   Duration  2.09s (transform 384ms, setup 154ms, import 928ms, tests 356ms, environment 489ms)
+

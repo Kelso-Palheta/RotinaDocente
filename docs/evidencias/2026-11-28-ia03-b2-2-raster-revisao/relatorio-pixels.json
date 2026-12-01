@@ -1,0 +1,92 @@
+{
+  "geradoEm": "2026-11-29T00:16:36.079Z",
+  "chromeExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "caso1MouseZoom15": {
+    "dimensoes": "800x600",
+    "retangulos": [
+      {
+        "id": "mouse-1795911395166",
+        "x": 100,
+        "y": 80,
+        "width": 200,
+        "height": 120,
+        "cor": "#111827"
+      }
+    ],
+    "pixelCoberto": {
+      "r": 17,
+      "g": 24,
+      "b": 40,
+      "width": 800,
+      "height": 600
+    },
+    "pixelControlePreservado": {
+      "r": 23,
+      "g": 163,
+      "b": 74,
+      "width": 800,
+      "height": 600
+    }
+  },
+  "caso2TouchZoom20": {
+    "dimensoes": "800x600",
+    "retangulos": [
+      {
+        "id": "touch-1795911395517",
+        "x": 520,
+        "y": 380,
+        "width": 140,
+        "height": 100,
+        "cor": "#111827"
+      }
+    ],
+    "pixelCoberto": {
+      "r": 17,
+      "g": 24,
+      "b": 40,
+      "width": 800,
+      "height": 600
+    },
+    "pixelControlePreservado": {
+      "r": 226,
+      "g": 29,
+      "b": 72,
+      "width": 800,
+      "height": 600
+    }
+  },
+  "caso3ExifOrient6": {
+    "dimensoesExportadas": "400x600",
+    "exifOrientationRemovido": true,
+    "sentinelaExifRemovida": true,
+    "bufferDiferenteComZeroRetangulos": true,
+    "pixel3aTopoVermelho": {
+      "r": 220,
+      "g": 38,
+      "b": 37,
+      "width": 400,
+      "height": 600
+    },
+    "pixel3aFundoAzul": {
+      "r": 37,
+      "g": 99,
+      "b": 234,
+      "width": 400,
+      "height": 600
+    },
+    "pixel3bTopoTarjado": {
+      "r": 17,
+      "g": 24,
+      "b": 40,
+      "width": 400,
+      "height": 600
+    },
+    "pixel3bFundoAzulPreservado": {
+      "r": 37,
+      "g": 99,
+      "b": 234,
+      "width": 400,
+      "height": 600
+    }
+  }
+}

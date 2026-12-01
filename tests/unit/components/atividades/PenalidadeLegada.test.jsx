@@ -2,6 +2,8 @@ import {renderHook,waitFor,act,cleanup} from '@testing-library/react';
 import {it,expect,vi,afterEach} from 'vitest';
 const m=vi.hoisted(()=>({setDoc:vi.fn(async()=>{})}));
 vi.mock('@/lib/firebase',()=>({db:{}}));
+vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({})}));
+vi.mock('@/infraestrutura/ai/sessaoClienteIA',()=>({obterContaAtualIA:()=>'firebase:prof-teste'}));
 vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()=>({collection:()=>({}),query:()=>({}),where:()=>({}),doc:()=>({}),serverTimestamp:()=>1,setDoc:m.setDoc,onSnapshot:(_q,fn)=>{fn({docs:[{id:'e',data:()=>({activityId:'at',alunoId:'a',turmaId:'t',bimestre:3,status:'corrigido',penalidadePlagio:true,notaFinal:1,notaOriginal:2})}]});return()=>{};}}));
 vi.mock('@/utils/atividades/correcaoIA',()=>({corrigirAtividade:async()=>({notaFinal:2,resultados:{q:{notaObtida:2}},modelo:'gemini'}),detectarRespostasSimilares:()=>({clusters:[],penalizados:new Set()})}));
 import {useEntregas} from '@/hooks/atividades/useEntregas';

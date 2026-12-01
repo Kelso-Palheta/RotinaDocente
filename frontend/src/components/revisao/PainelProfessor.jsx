@@ -461,7 +461,7 @@ export function PainelProfessor({ estado, ocupado, erro, onAcao }) {
                 </div>
 
                 <div className="max-h-96 overflow-y-auto space-y-2 pr-1">
-                  {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking}/>}
+                  {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking} modo="faixas"/>}
               {ranking.map((item, idx) => (
                     <div
                       key={item.participanteId || idx}

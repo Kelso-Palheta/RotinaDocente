@@ -1,0 +1,115 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/ocr-auth.test.js (1 test | 1 failed) 26ms
+   × headers BYOK explícitos não dispensam autenticação do OCR 24ms
+ ❯ |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/cliente-auth.test.js (1 test | 1 failed) 8ms
+   × troca de conta não retorna chave antiga, nem sem Bearer 7ms
+ ❯ |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js (3 tests | 3 failed) 20ms
+   × origem exige protocolo coincidente com transporte 16ms
+   × forwarded host não pode substituir Host real ausente 1ms
+   × perfil Django vazio não estabelece identidade docente 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/cliente-auth.test.js > troca de conta não retorna chave antiga, nem sem Bearer
+AssertionError: expected 'segredo-ficticio-A' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"segredo-ficticio-A"
+
+ ❯ ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/cliente-auth.test.js:12:40
+     10|   const pedido=obterHeadersAutenticadosIA();m.conta='firebase:B';m.res…
+     11|   let resultado;try{resultado=await pedido;}catch{return;}
+     12|   expect(resultado?.['x-user-ai-key']).toBeUndefined();
+       |                                        ^
+     13|  }finally{vi.unstubAllGlobals();}
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js > origem exige protocolo coincidente com transporte
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js:5:36
+      3| it('origem exige protocolo coincidente com transporte',()=>{
+      4|  const r=new Request('https://app.test/api/corrigir',{headers:{host:'a…
+      5|  expect(validarOrigemDocenteIA(r)).toBe(false);
+       |                                    ^
+      6| });
+      7| it('forwarded host não pode substituir Host real ausente',()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js > forwarded host não pode substituir Host real ausente
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js:9:36
+      7| it('forwarded host não pode substituir Host real ausente',()=>{
+      8|  const r=new Request('https://app.test/api/corrigir',{headers:{origin:…
+      9|  expect(validarOrigemDocenteIA(r)).toBe(false);
+       |                                    ^
+     10| });
+     11| it('perfil Django vazio não estabelece identidade docente',async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js > perfil Django vazio não estabelece identidade docente
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/fronteiras-auth.test.js:17:25
+     15|   const autenticar=criarAutenticadorDocenteIA({urlDjangoBase:'https://…
+     16|   const r=await autenticar(new Request('https://app.test/api/corrigir'…
+     17|   expect(r.autenticado).toBe(false);
+       |                         ^
+     18|  }finally{globalThis.fetch=fetchOriginal;}
+     19| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |node| ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/ocr-auth.test.js > headers BYOK explícitos não dispensam autenticação do OCR
+AssertionError: expected undefined to be 'Bearer verificado' // Object.is equality
+
+- Expected:
+"Bearer verificado"
+
++ Received:
+undefined
+
+ ❯ ../docs/evidencias/2026-11-27-ia03-pacote-a-revisao/ocr-auth.test.js:9:56
+      7|  try {
+      8|   await extractTextFromImageVision('aW1hZ2Vt',{headers:{'x-user-ai-key…
+      9|   expect(fetch.mock.calls[0][1].headers.authorization).toBe('Bearer ve…
+       |                                                        ^
+     10|  }finally{globalThis.fetch=original;}
+     11| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed (5)
+   Start at  23:14:24
+   Duration  671ms (transform 190ms, setup 0ms, import 662ms, tests 54ms, environment 0ms)
+

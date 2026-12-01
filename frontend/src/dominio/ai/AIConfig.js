@@ -53,7 +53,7 @@ export class AIConfig {
   }
 
   /**
-   * Retorna objeto sanitizado para persistência ou transmissão.
+   * Retorna configuração para transporte privado; inclui segredo e não é saída pública.
    */
   toJSON() {
     return {

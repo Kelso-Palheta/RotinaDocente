@@ -4,6 +4,7 @@ import {afterEach,expect,it,vi} from 'vitest';
 import {VisualizadorAtividadeAdaptada} from '@/components/adaptacoes/VisualizadorAtividadeAdaptada';
 vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({user:{uid:'p'}})}));
 vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({temChave:true,getAIHeaders:()=>({})})}));
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 vi.mock('@/lib/firebase-atividades',()=>({createAtividade:vi.fn(),createTokensForAtividade:vi.fn()}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('conclusão atrasada da atividade anterior não substitui documento novo',async()=>{

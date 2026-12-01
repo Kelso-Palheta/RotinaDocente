@@ -1,0 +1,11 @@
+📊 PLANILHA DE PONTUAÇÃO E RANKINGS GAMIFICADOS
+Este modelo de planilha foi criado para auxiliar no acompanhamento de atividades gamificadas em sala de aula. Ele permite avaliar os alunos com base em critérios como participação, colaboração e entrega de tarefas, além de atribuir níveis conforme a pontuação total.
+🧩 EXEMPLO DE TABELA DE PONTUAÇÃO E RANKING
+Nome do Aluno | Participação | Colaboração | Tarefa Entregue? | Bônus/Missão | Pontuação Total | Nível
+Ana | 9 | 10 | ✅ | 5 | 29 | 🥇 Ouro
+João | 6 | 7 | ❌ | 2 | 15 | 🥉 Bronze
+Carla | 10 | 9 | ✅ | 5 | 29 | 🥇 Ouro
+📥 TABELA 1 - PARA PREENCHIMENTO
+Nome do Aluno | Participação (0-10) | Colaboração (0-10) | Tarefa Entregue? (✅ ou ❌) | Bônus/Missão (0-5) | Pontuação Total (Automático) | Nível (Bronze, Prata, Ouro)
+📥 TABELA 2 - PARA PREENCHIMENTO
+Nome do Aluno | Participação (0-10) | Colaboração (0-10) | Tarefa Entregue? (✅ ou ❌) | Bônus/Missão (0-5) | Pontuação Total (Automático) | Nível (Bronze, Prata, Ouro)

@@ -1,3 +1,8 @@
+vi.mock('@/infraestrutura/ai/sessaoClienteIA',()=>({obterContaAtualIA:()=> 'firebase:prof-1'}));
+vi.mock('@/aplicacao/ai/orquestradorOCRRevisado',async()=>{
+ const {concluirMaterialTeste}=await import('../../../fixtures/consumidoresOCRB31');
+ return {enviarPaginasRevisadasParaOCR:vi.fn(async sessao=>concluirMaterialTeste(sessao))};
+});
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,9 +13,10 @@ const mocks = vi.hoisted(() => ({
   useAIConfig: vi.fn(),
 }));
 
-vi.mock('@/utils/atividades/documentExtractor', () => ({
-  extractTextFromDocument: mocks.extractTextFromDocument,
-}));
+vi.mock('@/infraestrutura/documentos/preparacaoLocalArquivo',async()=>{
+ const {prepararMaterialTeste}=await import('../../../fixtures/consumidoresOCRB31');
+ return {prepararArquivoLocalParaRevisao:vi.fn(async(file,options)=>prepararMaterialTeste(file,options,await mocks.extractTextFromDocument(file,options))),liberarRecursosPreparacao:vi.fn(),regerarBitmapAchatadoPagina:vi.fn()};
+});
 vi.mock('@/utils/aiHeaders', () => ({
   getClientAIHeaders: mocks.getClientAIHeaders,
 }));

@@ -9,21 +9,28 @@ import { AIProviders } from "@/dominio/ai/AIProviders";
 const DEPTH_MAX_TOKENS = { basic: 3000, analyzed: 6000, deep: 9000 };
 
 export async function generateCorrection(payload) {
-  const userConfig = payload.userConfig;
+  const origem = payload && typeof payload === "object" ? payload : {};
+  const rawConfig = origem.userConfig;
+  const userConfig =
+    rawConfig && typeof rawConfig === "object"
+      ? Object.fromEntries(
+          ["provider", "apiKey", "model"]
+            .filter((chave) => chave in rawConfig)
+            .map((chave) => [chave, rawConfig[chave]])
+        )
+      : rawConfig;
   const provider = userConfig?.provider || "gemini";
   let {
     text,
     imageBase64,
-    studentName = "Estudante",
-    studentClass = "N/A",
     essayTheme = "Geral",
     depth = "analyzed",
     competencies = "Todas",
     motivatorText = "Não fornecido",
     mediaType = "image/jpeg"
-  } = payload;
+  } = origem;
 
-  console.log(`[AI Provider] Iniciando correção (${depth}) via ${provider} para ${studentName}`);
+  console.log(`[AI Provider] Iniciando correção (${depth}) via ${provider}`);
 
   // Correção compartilha contrato textual; toda imagem é transcrita no provedor escolhido.
   if (imageBase64) {
@@ -36,8 +43,6 @@ export async function generateCorrection(payload) {
   const selected = normalizarCompetencias(competencies);
   const finalPrompt = MASTER_ENEM_PROMPT
     .replace(/{theme}/g, essayTheme)
-    .replace(/{studentName}/g, studentName)
-    .replace(/{studentClass}/g, studentClass)
     .replace(/{depth}/g, depth)
     .replace(/{competencies}/g, competencies)
     .replace(/{motivatorText}/g, motivatorText)
@@ -57,7 +62,7 @@ export async function generateCorrection(payload) {
       userConfig,
     });
   } catch (error) {
-    console.error(`[AI Provider ERROR - ${provider}]:`, error);
+    console.error(`[AI Provider ERROR - ${provider}] Falha na geração da correção.`);
     throw error;
   }
 }
@@ -96,12 +101,11 @@ async function transcribeWithGemini(imageBase64, mediaType, key, model, document
       const text = data.choices?.[0]?.message?.content;
       if (text) return text;
     }
-    const errData = await res.json().catch(() => ({}));
-    const errMsg = errData?.error?.message || `status ${res.status}`;
-    if (!res.ok) console.warn("[Gemini OCR] Caminho OpenAI-compat falhou:", errMsg);
+    await res.json().catch(() => ({}));
+    if (!res.ok) console.warn(`[Gemini OCR] Caminho OpenAI-compat falhou com status ${res.status}.`);
   } catch (e) {
     if (e?.code === 'DOCUMENT_TRUNCATED') throw e;
-    console.warn("[Gemini OCR] Caminho OpenAI-compat falhou, tentando API nativa com fallback de modelos:", e?.message || e);
+    console.warn("[Gemini OCR] Caminho OpenAI-compat indisponível, tentando API nativa com fallback de modelos.");
   }
 
   // API nativa com cascata resiliente (404 modelo aposentado / 503 / 429 → modelos disponíveis da chave)
@@ -191,7 +195,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
       const data = await res.json();
       return data.choices?.[0]?.message?.content || "";
     } catch (e) {
-      console.warn("OpenAI falhou na extração:", e?.message || e);
+      console.warn("[OpenAI OCR] Falha na transcrição de imagem.");
       throw new Error(`OpenAI falhou na transcrição da imagem: ${e?.message || e}`);
     }
   }
@@ -229,7 +233,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
       if (block) return block.text;
       throw new Error("Resposta vazia do modelo.");
     } catch (e) {
-      console.warn("Anthropic falhou na extração:", e?.message || e);
+      console.warn("[Anthropic OCR] Falha na transcrição de imagem.");
       throw new Error(`Anthropic falhou na transcrição da imagem: ${e?.message || e}`);
     }
   }
@@ -252,7 +256,7 @@ export async function extractTextOnly(imageBase64, mediaType = "image/jpeg", use
       });
       return response.choices[0].message.content || "";
     } catch (e) {
-      console.error("[Maritaca OCR] Falhou:", e?.message || e);
+      console.error("[Maritaca OCR] Falha na transcrição de imagem.");
       throw new Error(`Maritaca falhou na transcrição da imagem: ${e?.message || 'Erro desconhecido'}`);
     }
   }

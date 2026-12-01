@@ -1,7 +1,11 @@
-import { NextResponse } from 'next/server';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { validarConteudosImportados } from '@/dominio/calendario/importacao';
+import {
+  montarPromptCalendarioRevisado,
+  validarDeclaracaoRevisaoCalendario,
+} from '@/dominio/calendario/revisaoImportacaoIA';
 import { callAIRaw, extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
+import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
 
 const SYSTEM_PROMPT = `Você é um especialista em planejamento pedagógico e currículo escolar brasileiro (BNCC).
 O usuário enviará um plano de curso ou ementa (frequentemente contendo capítulos e vários subtópicos).
@@ -20,60 +24,108 @@ Cada objeto do array DEVE ter:
 Não retorne markdown, crases ou qualquer texto adicional, apenas o JSON válido puro.`;
 
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) {
+    return auth.resposta;
+  }
+
+  let providerLog = 'desconhecido';
   try {
     const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
         },
-        { status: 400 }
+        400
       );
     }
 
-    const { text, disciplina, anoLetivo } = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+    }
 
-    if (typeof text !== 'string' || !text.trim()) {
-      return NextResponse.json(
-        { error: 'Você precisa enviar o texto do planejamento para importar.' },
-        { status: 400 }
+    const revisao = validarDeclaracaoRevisaoCalendario(body);
+    if (!revisao.ok) {
+      return respostaJsonPrivadaIA(
+        {
+          error: revisao.erro,
+          codigo: revisao.codigo,
+          ...(revisao.codigo === 'CONTENT_REVIEW_REQUIRED'
+            ? { requerRevisaoConteudo: true }
+            : {}),
+        },
+        400
       );
     }
 
-    const prompt = `Contexto: Disciplina ${disciplina || 'Geral'} - Ano ${anoLetivo || 'Não informado'}\n\nTexto do Planejamento:\n${text}`;
+    const prompt = montarPromptCalendarioRevisado(revisao.snapshot);
 
-    const response = await callAIRaw({
-      messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: prompt }],
-      response_format: { type: 'json_object' },
-      temperature: 0.2,
-      max_tokens: 6000,
-    }, userConfig);
+    const response = await callAIRaw(
+      {
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: prompt },
+        ],
+        response_format: { type: 'json_object' },
+        temperature: 0.2,
+        max_tokens: 6000,
+      },
+      userConfig
+    );
+
     if (!response.ok) {
-      return NextResponse.json({ error: response.data?.error?.message || 'Não foi possível estruturar o planejamento com a IA.' }, { status: response.status || 502 });
+      const upstreamStatus = Number(response.status) || 502;
+      console.error('[/api/calendario/importar] Falha no provedor de IA:', {
+        provider: providerLog,
+        upstreamStatus,
+      });
+      return respostaJsonPrivadaIA(
+        {
+          error:
+            upstreamStatus === 429
+              ? 'Limite de requisições ou saldo excedido no provedor de IA.'
+              : 'Não foi possível estruturar o planejamento com a IA no momento. Verifique sua chave e tente novamente.',
+        },
+        upstreamStatus === 429 ? 429 : 502
+      );
     }
+
     const responseContent = response.data?.choices?.[0]?.message?.content || '';
 
     try {
       const parsedData = extrairJsonIA(responseContent);
       const topicos = validarConteudosImportados(parsedData?.topicos);
-      return NextResponse.json({ topicos });
-    } catch (error) {
-      return NextResponse.json({ error: error.message || 'A IA não retornou conteúdos válidos.' }, { status: 422 });
-    }
-
-  } catch (error) {
-    if (error.code === 'AI_KEY_REQUIRED') {
-      return NextResponse.json(
-        { error: 'AI_KEY_REQUIRED', message: error.message },
-        { status: 400 }
+      return respostaJsonPrivadaIA({ topicos }, 200);
+    } catch {
+      return respostaJsonPrivadaIA(
+        { error: 'A IA não retornou conteúdos válidos para o planejamento.' },
+        422
       );
     }
-    console.error('ERRO NA IMPORTAÇÃO DE PLANEJAMENTO:', error?.message || error);
-    return NextResponse.json(
-      { error: error?.message || 'Não foi possível estruturar o planejamento com a IA.' },
-      { status: 500 }
+  } catch (error) {
+    if (error?.code === 'AI_KEY_REQUIRED') {
+      return respostaJsonPrivadaIA(
+        {
+          error: 'AI_KEY_REQUIRED',
+          message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
+        },
+        400
+      );
+    }
+    console.error('[/api/calendario/importar] Erro inesperado:', { provider: providerLog });
+    return respostaJsonPrivadaIA(
+      { error: 'Não foi possível estruturar o planejamento com a IA.' },
+      500
     );
   }
 }

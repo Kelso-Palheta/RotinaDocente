@@ -17,10 +17,44 @@ const MENSAGENS = {
   503: 'Serviço temporariamente indisponível.',
 };
 const LIMITE_CORPO = 400_000;
+const CODES_COTA_CANONICOS = new Set([
+  'resource-exhausted',
+  'firestore/resource-exhausted',
+  'resource_exhausted',
+]);
+const REGEX_MENSAGEM_COTA = /quota(\s+exceeded|\s+limit)?|resource[_\s-]*exhausted/i;
+
+function ehErroCotaUnico(erro) {
+  if (!erro || typeof erro !== 'object') return false;
+  if (erro.status !== undefined && erro.status !== 503) return false;
+  const codigoTexto = typeof erro.code === 'string' ? erro.code.trim().toLowerCase() : '';
+  if (CODES_COTA_CANONICOS.has(codigoTexto)) return true;
+  if (erro.code === 8 || codigoTexto === '8') {
+    const detalhe = [erro.details, erro.message].filter((v) => typeof v === 'string').join(' ');
+    return REGEX_MENSAGEM_COTA.test(detalhe);
+  }
+  return false;
+}
+
+function ehErroCotaFirestore(erro, profundidade = 0) {
+  if (!erro || typeof erro !== 'object' || profundidade > 2) return false;
+  if (ehErroCotaUnico(erro)) return true;
+  return erro.cause ? ehErroCotaFirestore(erro.cause, profundidade + 1) : false;
+}
 
 const falha = (status) => Object.assign(new Error(MENSAGENS[status]), { status });
 
 const erroPublico = (erro) => {
+  if (ehErroCotaFirestore(erro)) {
+    return {
+      status: 503,
+      error: 'SERVICE_QUOTA_EXCEEDED',
+      message:
+        'O serviço atingiu temporariamente o limite de leituras. Aguarde alguns instantes e tente novamente.',
+      headers: { 'Retry-After': '60' },
+      categoria: 'SERVICE_QUOTA_EXCEEDED',
+    };
+  }
   const status = Object.hasOwn(MENSAGENS, erro?.status) ? erro.status : 500;
   const mensagem =
     erro?.publica === true &&
@@ -32,12 +66,16 @@ const erroPublico = (erro) => {
   return { status, error: erro?.code === 'AI_KEY_REQUIRED' && status === 400 ? 'AI_KEY_REQUIRED' : mensagem, message: mensagem };
 };
 
-const responder = (dados, status, segredo) => {
+const responder = (dados, status, segredo, headersExtras = null) => {
   let corpo = JSON.stringify(dados);
   if (segredo) corpo = corpo.split(segredo).join('[redigido]');
   return new Response(corpo, {
     status,
-    headers: { ...CABECALHOS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      ...CABECALHOS,
+      ...(headersExtras || {}),
+      'Content-Type': 'application/json; charset=utf-8',
+    },
   });
 };
 
@@ -86,6 +124,10 @@ async function partesDoContexto(contexto) {
 }
 
 const DEFINICOES = [
+  { caminho: ['atividades','minhas'], metodo: 'GET', executar: ({service,ator}) => service.atividadesAluno(ator) },
+  { caminho: ['salas',':codigo','avancar'], metodo: 'POST', corpo: true, executar: ({service,ator,params,body}) => service.avancarRemoto(ator,params.codigo,body) },
+  { caminho: ['salas',':codigo','reiniciar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.reiniciarSala(ator,params.codigo,body) },
+  { caminho: ['salas',':codigo','arquivar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.arquivarSala(ator,params.codigo,body) },
   { caminho: ['planos','gerar-anual'], metodo: 'POST', docente: true, corpo: true,
     executar: ({service,ator,body,request}) => service.gerarPlanoAnual(ator,body,extractUserAIConfigFromHeaders(request.headers)) },
   { caminho: ['planos'], metodo: 'GET', docente: true,
@@ -237,6 +279,7 @@ function resolverRota(partes) {
 export function criarHandlerAulaGamificada({ service, autenticar }) {
   return async function handler(request, contexto) {
     const segredo = request.headers.get('x-user-ai-key') || null;
+    let definicaoAtual = null;
     try {
       const partes = await partesDoContexto(contexto);
       const { mesmaForma } = resolverRota(partes);
@@ -244,6 +287,7 @@ export function criarHandlerAulaGamificada({ service, autenticar }) {
         (candidata) => candidata.metodo === request.method,
       );
       if (!definicao) throw falha(405);
+      definicaoAtual = definicao;
 
       exigirOrigem(request);
       const ator = await autenticar(request);
@@ -265,8 +309,14 @@ export function criarHandlerAulaGamificada({ service, autenticar }) {
       });
       return responder(dados, 200, segredo);
     } catch (erro) {
-      const { status, ...corpo } = erroPublico(erro);
-      return responder(corpo, status, segredo);
+      const { status, headers: headersExtras, categoria, ...corpo } = erroPublico(erro);
+      if (categoria === 'SERVICE_QUOTA_EXCEEDED') {
+        const operacao = definicaoAtual
+          ? `${definicaoAtual.metodo} /${definicaoAtual.caminho.join('/')}`
+          : `${request.method} /aula-gamificada`;
+        console.warn('Limite de leitura atingido em Aula Gamificada:', { categoria, operacao });
+      }
+      return responder(corpo, status, segredo, headersExtras);
     }
   };
 }

@@ -1,4 +1,5 @@
 import {afterEach,expect,it,vi} from 'vitest';
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste','x-user-ai-model':'gemini-teste',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 import {extractTextOnly} from '@/lib/redacao/ai-provider';
 import {extractTextFromDocument} from '@/utils/atividades/documentExtractor';
 afterEach(()=>vi.unstubAllGlobals());

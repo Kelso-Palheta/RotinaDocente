@@ -1,3 +1,3 @@
 import { ModuloAulaGamificada } from '@/components/aula-gamificada/ModuloAulaGamificada';
-export const metadata = { title: 'Aula Gamificada | Rotina Docente' };
+export const metadata = { title: 'Aula Game | Rotina Docente' };
 export default function Page() { return <ModuloAulaGamificada />; }

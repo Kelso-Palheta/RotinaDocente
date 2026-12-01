@@ -1,10 +1,27 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-fallback', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 import { POST } from '../../frontend/src/app/api/adaptacoes/imagem-fallback/route';
 
 function montarRequest(body) {
   return new Request('http://localhost/api/adaptacoes/imagem-fallback', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      origin: 'http://localhost',
+      authorization: 'Bearer token-docente-teste',
+    },
     body: JSON.stringify(body ?? {}),
   });
 }

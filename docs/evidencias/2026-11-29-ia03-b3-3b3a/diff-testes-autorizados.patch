@@ -1,0 +1,53 @@
+--- docs/evidencias/2026-11-29-ia03-b3-3b3a/baseline/AgentesHistoricoRobustez.test.jsx	2026-11-29 20:44:04
++++ tests/unit/components/agentes/AgentesHistoricoRobustez.test.jsx	2026-11-29 20:49:38
+@@ -1,13 +1,14 @@
+ import { act, renderHook } from '@testing-library/react';
+ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+ 
++vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+ vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ 
+-const CHAVE_EM = 'agente_history_ensino-medio';
+-const CHAVE_EF2 = 'agente_history_fundamental-2';
+-const BACKUP_EM = 'agente_history_backup_ensino-medio';
++const CHAVE_EM = 'agente_history_v2:firebase%3Aprof-teste:ensino-medio';
++const CHAVE_EF2 = 'agente_history_v2:firebase%3Aprof-teste:fundamental-2';
++const BACKUP_EM = 'agente_history_backup_v2:firebase%3Aprof-teste:ensino-medio';
+ 
+ const msg = (role, content) => ({ role, content });
+ const resposta = (content) =>
+--- docs/evidencias/2026-11-29-ia03-b3-3b3a/baseline/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 20:44:04
++++ tests/unit/components/agentes/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 20:49:39
+@@ -1,11 +1,12 @@
+ import { act, renderHook } from '@testing-library/react';
+ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+ 
++vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+ vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ 
+-const CHAVE_EM = 'agente_history_ensino-medio';
++const CHAVE_EM = 'agente_history_v2:firebase%3Aprof-teste:ensino-medio';
+ 
+ beforeEach(() => localStorage.clear());
+ afterEach(() => vi.unstubAllGlobals());
+--- docs/evidencias/2026-11-29-ia03-b3-3b3a/baseline/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 20:44:04
++++ tests/unit/components/agentes/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 20:49:41
+@@ -2,12 +2,13 @@
+ import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+ 
++vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+ vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ import ChatWindow from '@/components/agentes/ChatWindow';
+ 
+-const CHAVE_EM = 'agente_history_ensino-medio';
++const CHAVE_EM = 'agente_history_v2:firebase%3Aprof-teste:ensino-medio';
+ const msg = (role, content) => ({ role, content });
+ const respostaOk = (content) =>
+   new Response(JSON.stringify({ choices: [{ message: { content } }] }), {

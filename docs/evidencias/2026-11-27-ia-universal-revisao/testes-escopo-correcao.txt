@@ -1,0 +1,21 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../tests/unit/components/planejamento/AssistenciaPlano.test.jsx (4 tests | 1 failed) 284ms
+   × AU prévia acessível não altera plano até aceite; payload não envia plano integral 118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/planejamento/AssistenciaPlano.test.jsx > AU prévia acessível não altera plano até aceite; payload não envia plano integral
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ ../tests/unit/components/planejamento/AssistenciaPlano.test.jsx:14:189
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 28 passed (29)
+   Start at  13:50:29
+   Duration  1.35s (transform 275ms, setup 306ms, import 465ms, tests 695ms, environment 1.15s)
+

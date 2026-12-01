@@ -1,0 +1,2 @@
+SAVE Salvo na nuvem.
+{"canvas":true,"horizontalOverflow":false,"errors":[],"externalFontRequests":[],"localFonts":2,"capturas":["desktop-editor.png","mobile-biblioteca.png","mobile-editor.png"],"observacao":"Dados sintéticos e API simulada no navegador; não comprova Storage em produção."}

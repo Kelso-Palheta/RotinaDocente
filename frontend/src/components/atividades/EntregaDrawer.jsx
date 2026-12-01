@@ -30,7 +30,7 @@ export const EntregaDrawer = ({ entrega, atividade, alunoNome, onManual, onCorri
           </div>
           {ehGamificada ? (
             <p role="status" className="text-xs font-bold text-[#25104A] bg-[#F3EDFF] border border-[#E2D9F7] rounded-xl p-3">
-              Avaliação validada automaticamente na Aula Gamificada. Consulte o relatório completo e revisão auditada no módulo Aula Gamificada.
+              Avaliação validada automaticamente na Aula Game. Consulte o relatório completo e revisão auditada no módulo Aula Game.
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

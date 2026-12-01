@@ -1,8 +1,24 @@
 import { afterEach, expect, it, vi } from 'vitest';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-agentes', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 import { POST } from '../../frontend/src/app/api/agentes/route';
+import { comRevisaoAgentes } from '../fixtures/revisaoAgentesIA';
 
 const HEADERS = {
   'Content-Type': 'application/json',
+  origin: 'http://localhost',
+  authorization: 'Bearer token-docente-teste',
   'x-user-ai-provider': 'gemini',
   'x-user-ai-key': 'chave-sintetica',
   'x-user-ai-model': 'modelo-sintetico',
@@ -121,11 +137,16 @@ it('AG-04g: JSON malformado ou corpo que não é objeto retorna 400 legível', a
 it('AG-04h: conversa válida com user e assistant continua sendo encaminhada', async () => {
   const fetch = prepararFetch();
   const res = await POST(
-    requisicaoComMensagens([
-      mensagem('user', 'Pergunta anterior'),
-      mensagem('assistant', 'Resposta anterior'),
-      mensagem('user', 'Nova pergunta'),
-    ])
+    requisicao(
+      comRevisaoAgentes({
+        agentId: 'ensino-medio',
+        messages: [
+          mensagem('user', 'Pergunta anterior'),
+          mensagem('assistant', 'Resposta anterior'),
+          mensagem('user', 'Nova pergunta'),
+        ],
+      })
+    )
   );
 
   expect(res.status).toBe(200);

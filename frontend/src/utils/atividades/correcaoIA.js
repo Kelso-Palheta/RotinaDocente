@@ -1,4 +1,4 @@
-import { getClientAIHeaders } from '@/utils/aiHeaders';
+import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { medirPayload } from '@/dominio/atividades/orcamentoPayloadIA';
 import { ORCAMENTO_CORRECAO, selecionarImagensCorrecao, truncarResposta } from '@/aplicacao/atividades/orcamentoCorrecao';
@@ -15,23 +15,24 @@ const PROFUNDIDADE_INSTRUCAO = {
 };
 
 async function callAI(content, apiKey, maxTokens = 3500, jsonMode = false) {
+  const aiHeaders = await obterHeadersAutenticadosIA();
   const res = await fetch(BASE_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      ...getClientAIHeaders(),
+      ...aiHeaders,
     },
     body: JSON.stringify({ max_tokens: maxTokens, messages: [{ role: 'user', content }],
       ...(jsonMode ? { response_format: { type: 'json_object' } } : {}) })
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.message || err?.error?.message || err?.error?.error?.message || (typeof err?.error === 'string' ? err.error : null) || `Erro na API de IA (${res.status})`);
+    throw new Error(err?.message || err?.error?.message || err?.error?.error?.message || (typeof err?.error === 'string' ? err.error : null) || err?.erro || `Erro na API de IA (${res.status})`);
   }
   const data = await res.json();
   const text = data.choices?.[0]?.message?.content || '';
   if (!text) throw new Error('IA retornou resposta vazia');
-  return { text, modelo: data.model || getClientAIHeaders()['x-user-ai-model'] || null };
+  return { text, modelo: data.model || aiHeaders['x-user-ai-model'] || null };
 }
 
 function buildDiscursivaPrompt(questao, resposta, materialTexto, nivel = 'normal') {

@@ -1,0 +1,43 @@
+frontend/src/aplicacao/adaptacoes/arquivoVisual.js:47:export async function obterPixelsReferencia(url, signal) {
+frontend/src/app/api/adaptacoes/extrair-documento/route.js:6: * POST /api/adaptacoes/extrair-documento
+frontend/src/app/api/adaptacoes/imagem/route.js:188:    console.error('[/api/adaptacoes/imagem] Erro:', error);
+frontend/src/app/api/adaptacoes/imagem-fallback/route.js:57:          `[/api/adaptacoes/imagem-fallback] Flux indisponível (${res.status} ${contentType}). Tentando legado.`
+frontend/src/app/api/adaptacoes/imagem-fallback/route.js:60:        console.warn('[/api/adaptacoes/imagem-fallback] Erro no Flux:', fluxErr?.message);
+frontend/src/app/api/adaptacoes/imagem-fallback/route.js:77:        `[/api/adaptacoes/imagem-fallback] Legado indisponível (${res.status} ${contentType}).`
+frontend/src/app/api/adaptacoes/imagem-fallback/route.js:80:      console.warn('[/api/adaptacoes/imagem-fallback] Erro no legado:', legadoErr?.message);
+frontend/src/app/api/adaptacoes/imagem-fallback/route.js:88:    console.error('[/api/adaptacoes/imagem-fallback] Erro:', error);
+frontend/src/components/adaptacoes/VisualizadorAtividadeAdaptada.jsx:33:import { EditorVisualQuestao } from "./EditorVisualQuestao";
+frontend/src/components/adaptacoes/VisualizadorAtividadeAdaptada.jsx:622:                    <EditorVisualQuestao key={`${resultadoAtual.documentoVisualId||resultadoAtual.id||"transiente"}_${q.id}`} questao={q} onChange={nova=>atualizarQuestao(q.id,nova)} professorId={user?.uid} temChave={temChave} getAIHeaders={getAIHeaders} disciplina={disciplina} anoEscolar={anoEscolar} necessidades={aluno.necessidades} registroLote={registrarProdutor} bloqueado={gerandoTodas}/>
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:11:import { obterPixelsReferencia } from "@/aplicacao/adaptacoes/arquivoVisual";
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:14:export function EditorVisualQuestao({
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:108:            ? await obterPixelsReferencia(
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:115:        const res = await fetch("/api/adaptacoes/imagem", {
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:180:      const imagemUrl = await obterPixelsReferencia(
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:184:      const res = await fetch("/api/adaptacoes/verificar-imagem", {
+frontend/src/components/adaptacoes/EditorVisualQuestao.jsx:194:            ? await obterPixelsReferencia(
+frontend/src/components/adaptacoes/PainelMontadorProvas.jsx:27:import {EditorVisualQuestao} from "./EditorVisualQuestao";
+frontend/src/components/adaptacoes/PainelMontadorProvas.jsx:671:                  {(q.imagemUrl||q.apoioVisualDescricao)&&<EditorVisualQuestao key={`${prova.documentoVisualId||prova.id||"em-construcao"}_${q.id}`} questao={q} {...configVisual} disciplina={prova.disciplina} anoEscolar={prova.anoEscolar} necessidades={prova.necessidades||[]} onChange={nova=>atualizarImagemQuestao(q.id,nova)}/>}
+tests/unit/components/adaptacoes/RevisaoVisual.test.jsx:4:import { EditorVisualQuestao } from '@/components/adaptacoes/EditorVisualQuestao';
+tests/unit/components/adaptacoes/RevisaoVisual.test.jsx:24: let atual;const Componente=()=>{const [v,set]=React.useState({...q,imagemUrl:'https://example.invalid/antiga.png',visual:{metadados:{width:2048,height:1536}}});atual=v;return <EditorVisualQuestao questao={v} onChange={set} professorId="p" getAIHeaders={()=>({})} temChave/>;};
+tests/unit/components/adaptacoes/RevisaoVisual.test.jsx:34: render(<EditorVisualQuestao questao={{...q,imagemUrl:'https://example.invalid/anterior.png'}} onChange={vi.fn()} professorId="p" temChave getAIHeaders={()=>({})}/>);
+tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx:4:import {EditorVisualQuestao} from '@/components/adaptacoes/EditorVisualQuestao';
+tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx:9: const {rerender}=render(<EditorVisualQuestao {...props} questao={q}/>);fireEvent.click(screen.getByRole('button',{name:'Produzir imagem'}));await waitFor(()=>expect(terminar).toBeDefined());
+tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx:10: rerender(<EditorVisualQuestao {...props} questao={{...q,enunciado:'Cena B'}}/>);
+tests/integration/imagem_fallback.test.js:2:import { POST } from '../../frontend/src/app/api/adaptacoes/imagem-fallback/route';
+tests/integration/imagem_fallback.test.js:5:  return new Request('http://localhost/api/adaptacoes/imagem-fallback', {
+tests/integration/imagem_fallback.test.js:29:describe('IT-14 (RN-39): Endpoint de fallback gratuito de imagens (/api/adaptacoes/imagem-fallback)', () => {
+tests/integration/documento_extracao.test.js:124:  describe('Endpoint POST /api/adaptacoes/extrair-documento', () => {
+tests/integration/documento_extracao.test.js:126:      const { POST } = await import('../../frontend/src/app/api/adaptacoes/extrair-documento/route');
+tests/integration/documento_extracao.test.js:127:      const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+tests/integration/documento_extracao.test.js:140:      const { POST } = await import('../../frontend/src/app/api/adaptacoes/extrair-documento/route');
+tests/integration/documento_extracao.test.js:153:      const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+tests/integration/documento_extracao.test.js:168:      const { POST } = await import('../../frontend/src/app/api/adaptacoes/extrair-documento/route');
+tests/integration/documento_extracao.test.js:171:      const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+tests/integration/adaptacoes_api.test.js:247:describe('IT-07 (RN-39): Endpoint de Geração de Imagem Pedagógica (/api/adaptacoes/imagem)', () => {
+tests/integration/adaptacoes_api.test.js:250:      '../../frontend/src/app/api/adaptacoes/imagem/route'
+tests/integration/adaptacoes_api.test.js:253:    const req = new Request('http://localhost/api/adaptacoes/imagem', {
+tests/integration/adaptacoes_api.test.js:267:      '../../frontend/src/app/api/adaptacoes/imagem/route'
+tests/integration/adaptacoes_api.test.js:292:    const req = new Request('http://localhost/api/adaptacoes/imagem', {
+tests/integration/imagens_adaptadas_v2.test.js:4:import { POST } from '../../frontend/src/app/api/adaptacoes/imagem/route.js';
+tests/integration/imagens_adaptadas_v2.test.js:5:const verificar = async (request) => (await import('../../frontend/src/app/api/adaptacoes/verificar-imagem/route.js')).POST(request);
+tests/integration/imagens_adaptadas_v2.test.js:8:const req = (body, provider = 'gemini', key = 'secreta') => new Request('http://localhost/api/adaptacoes/imagem', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-ai-provider': provider, ...(key ? { 'x-user-ai-key': key } : {}) }, body: JSON.stringify(body) });

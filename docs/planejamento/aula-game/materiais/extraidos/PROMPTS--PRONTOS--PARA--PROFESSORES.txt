@@ -1,0 +1,46 @@
+✅ PROMPTS PRONTOS PARA PROFESSORES
+Para usar com Inteligência Artificial na construção de aulas interativas e criativas.
+📚 1. CRIAÇÃO DE QUIZZES
+🎯 Objetivo: gerar perguntas automáticas para avaliações ou revisão de conteúdo.
+Prompt geral:
+Crie um quiz com [número] perguntas de múltipla escolha sobre o conteúdo de [tema], voltado para alunos do [ano/série], com 4 alternativas e apenas uma correta.
+Exemplos prontos:
+Crie um quiz com 5 perguntas sobre o ciclo da água para alunos do 6º ano.
+Gere 10 perguntas de múltipla escolha sobre Revolução Industrial para o Ensino Médio.
+Elabore 3 questões sobre frações equivalentes com foco em resolução lógica.
+🧩 2. GERAÇÃO DE DESAFIOS E MISSÕES
+🎯 Objetivo: criar atividades gamificadas e criativas.
+Prompt geral:
+Crie um desafio temático sobre [tema], estruturado como uma missão com três etapas, narrativa envolvente e sistema de pontuação simples.
+Exemplos prontos:
+Monte um desafio sobre ecossistemas com enredo de "missão de resgate ambiental", para o 7º ano.
+Crie uma missão matemática chamada “Operação Tabuada” com 3 etapas e recompensas simbólicas.
+Gere um roteiro de atividade com o tema “Caça ao Texto Informativo” para alunos do 5º ano.
+✍️ 3. ESCRITA DE NARRATIVAS GAMIFICADAS
+🎯 Objetivo: dar um enredo envolvente às aulas.
+Prompt geral:
+Escreva uma narrativa gamificada curta para uma aula de [tema], que envolva os alunos em uma missão, com início, conflito e resolução.
+Exemplos prontos:
+Crie uma narrativa gamificada para ensinar o sistema solar como se fosse uma missão espacial.
+Escreva um enredo para uma aula sobre gêneros textuais como se fosse um jogo de investigação.
+Gere uma história de aventura para uma aula sobre feudalismo, com castelos e personagens fictícios.
+📝 4. CORREÇÃO E AVALIAÇÃO DE REDAÇÕES
+🎯 Objetivo: analisar textos com base em critérios pedagógicos.
+Prompt geral:
+Avalie o seguinte texto de aluno com base em coesão, coerência, gramática e argumentação. Dê um parecer com sugestões de melhoria.
+Exemplos prontos:
+Avalie esta redação argumentativa sobre "Desigualdade social", escrita por um aluno do 9º ano.
+Faça a correção do seguinte texto narrativo, apontando 3 pontos fortes e 3 aspectos a melhorar.
+Analise esse parágrafo introdutório e sugira uma reescrita mais clara e objetiva.
+🧠 5. PLANEJAMENTO DE AULA
+🎯 Objetivo: gerar ideias rápidas para planos de aula.
+Prompt geral:
+Sugira um plano de aula para [tema], com objetivos, atividades, recursos e avaliação, para alunos do [série] no formato gamificado.
+EXEMPLOS PRONTOS:
+Crie um plano de aula gamificado sobre mitose para o 8º ano.
+Monte uma aula interativa sobre figuras geométricas com dinâmica e pontuação.
+Sugira uma sequência didática de 3 aulas sobre interpretação de gráficos.
+📥 COMO USAR OS PROMPTS
+Copie e cole diretamente no ChatGPT ou outra IA generativa.
+Altere termos como tema, ano, número de questões para adaptar ao seu contexto.
+Use os prompts em ferramentas como Word, Canva ou Notion para planejar atividades.

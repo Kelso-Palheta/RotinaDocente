@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import {
   X,
   Key,
@@ -20,7 +20,7 @@ import { AIProviders, PROVEDORES_DISPONIVEIS } from '@/dominio/ai/AIProviders';
 import { useAIConfig } from '@/hooks/useAIConfig';
 
 export function ModalConectarIA({ isOpen, onClose }) {
-  const { config, temChave, salvar, remover, testar } = useAIConfig();
+  const { contaId, config, temChave, salvar, remover, testar } = useAIConfig();
 
   const getRecommendedModel = (provId, currentModel) => {
     const prov = AIProviders[provId];
@@ -48,9 +48,12 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  const [contextoAnterior, setContextoAnterior] = useState({ config, isOpen });
-  if (contextoAnterior.config !== config || contextoAnterior.isOpen !== isOpen) {
-    setContextoAnterior({ config, isOpen });
+  const vida=useRef(0);
+  useLayoutEffect(()=>{vida.current++;return()=>{vida.current++;};},[contaId,isOpen]);
+  const mesmoContexto=origem=>vida.current===origem;
+  const [contextoAnterior, setContextoAnterior] = useState({ contaId, config, isOpen });
+  if (contextoAnterior.contaId !== contaId || contextoAnterior.config !== config || contextoAnterior.isOpen !== isOpen) {
+    setContextoAnterior({ contaId, config, isOpen });
     if (config) {
       setProvider(config.provider);
       setApiKey(config.apiKey);
@@ -62,6 +65,9 @@ export function ModalConectarIA({ isOpen, onClose }) {
     }
     setTestResult(null);
     setSaveSuccess(false);
+    setShowKey(false);
+    setTesting(false);
+    setSaving(false);
   }
 
   // Ao mudar de provedor, ajusta o modelo padrão
@@ -72,6 +78,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
   };
 
   const handleTest = async () => {
+    const origem=vida.current;
     if (!apiKey.trim()) {
       setTestResult({ ok: false, message: 'Digite uma chave de API para testar.' });
       return;
@@ -81,6 +88,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
     setTestResult(null);
     try {
       const res = await testar({ provider, apiKey: apiKey.trim(), model });
+      if (!mesmoContexto(origem)) return;
       if (res.model && res.model !== model) {
         setModel(res.model);
       }
@@ -90,16 +98,18 @@ export function ModalConectarIA({ isOpen, onClose }) {
         latencyMs: res.latencyMs,
       });
     } catch (err) {
+      if (!mesmoContexto(origem)) return;
       setTestResult({
         ok: false,
         message: err.message || 'Erro ao conectar. Verifique a chave e saldo.',
       });
     } finally {
-      setTesting(false);
+      if (mesmoContexto(origem)) setTesting(false);
     }
   };
 
   const handleSave = async () => {
+    const origem=vida.current;
     if (!apiKey.trim()) {
       setTestResult({ ok: false, message: 'Informe sua chave de API antes de salvar.' });
       return;
@@ -108,21 +118,26 @@ export function ModalConectarIA({ isOpen, onClose }) {
     setSaving(true);
     try {
       await salvar({ provider, apiKey: apiKey.trim(), model });
+      if (!mesmoContexto(origem)) return;
       setSaveSuccess(true);
       setTimeout(() => {
+        if (!mesmoContexto(origem)) return;
         setSaveSuccess(false);
         onClose();
       }, 1000);
     } catch (err) {
+      if (!mesmoContexto(origem)) return;
       setTestResult({ ok: false, message: err.message || 'Erro ao salvar credenciais.' });
     } finally {
-      setSaving(false);
+      if (mesmoContexto(origem)) setSaving(false);
     }
   };
 
   const handleRemove = async () => {
+    const origem=vida.current;
     if (confirm('Tem certeza que deseja desconectar sua chave de IA? O acesso aos recursos de IA será suspenso até uma nova chave ser conectada.')) {
       await remover();
+      if (!mesmoContexto(origem)) return;
       setApiKey('');
       setTestResult(null);
       onClose();
@@ -277,7 +292,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
             </div>
             <p className="text-[11px] text-[#5b4b86] flex items-center gap-1.5">
               <ShieldCheck size={13} className="text-[#6315D9]" />
-              Sua chave é salva com segurança no seu perfil e nunca compartilhada com terceiros.
+              Chave disponível somente nesta sessão da aba e conta docente. Ao sair, reconecte. Não é salva novamente no perfil; configurações antigas precisam ser reconectadas.
             </p>
           </div>
 

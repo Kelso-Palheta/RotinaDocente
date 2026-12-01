@@ -1,0 +1,165 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../tests/unit/components/RevisaoConteudoB2Independente.test.jsx (2 tests | 1 failed) 1753ms
+     × libera geração após trocar modo com pedido em voo 1404ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/RevisaoConteudoB2Independente.test.jsx > Revisão independente B2.1 — operação invalidada > libera geração após trocar modo com pedido em voo
+Error: expect(element).not.toBeDisabled()
+
+Received element is disabled:
+  <button
+  class="w-full sm:w-auto px-8 py-3.5 bg-[#6315d9] hover:bg-[#5411b8] disabled:bg-[#6315d9]/60 text-white rounded-2xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+  disabled=""
+  id="btn-submeter-geracao"
+  type="submit"
+/>
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"arte-pagina min-h-screen text-[#25104a]"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-barra-roxa sticky top-0 z-40 print:hidden"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-3"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"p-2 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 hover:bg-[#f3edff] text-white hover:text-[#5411b8] transition-colors"[39m
+                [33mhref[39m=[32m"/"[39m
+                [33mtitle[39m=[32m"Voltar ao Painel Principal"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"18"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"18"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m12 19-7-7 7-7"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M19 12H5"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</a>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-2"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"w-9 h-9 rounded-xl bg-[#f3edff] border border-[#e7dbfd] text-[#6315d9] flex items-center justify-center shadow-xs"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-heart-handshake"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"20"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"20"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</div>[39m
+                [36m<div>[39m
+                  [36m<h1[39m
+                    [33mclass[39m=[32m"arte-titulo-cartaz text-base sm:text-lg leading-tight"[39m
+                  [36m>[39m
+                    [0mAtividades Adaptadas & Educação Inclusiva[0m
+                  [36m</h1>[39m
+                  [36m<p[39m
+                    [33mclass[39m=[32m"text-[11px] text-white/90"[39m
+                  [36m>[39m
+                    [0mDesenho Universal para a Aprendizagem (DUA) • LBI nº 13.146/2015[0m
+                  [36m</p>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+                [33mid[39m=[32m"btn-abrir-banco-atividades"[39m
+                [33mtitle[39m=[32m"Acessar o Banco de Atividades salvas e reaproveitar para novos alunos"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-folder-open text-[#6315d9]"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"15"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"15"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"hidden sm:inline"[39m
+                [36m>[39m
+                  [0mBanco de[0m
+                [36m</span>[39m
+                [0m Atividades[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+                [33mid[39m=[32m"btn-abrir-banco-pei"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-users"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"15"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+       ...
+ ❯ ../tests/unit/components/RevisaoConteudoB2Independente.test.jsx:161:89
+    159|     fireEvent.click(view.container.querySelector('#tab-modo-criar'));
+    160|     concluir();
+    161|     await waitFor(()=>expect(view.container.querySelector('#btn-submet…
+       |                                                                                         ^
+    162|   });
+    163|   it('libera geração na nova conta após descartar resposta da conta an…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  16:41:43
+   Duration  3.31s (transform 404ms, setup 138ms, import 824ms, tests 1.75s, environment 458ms)
+

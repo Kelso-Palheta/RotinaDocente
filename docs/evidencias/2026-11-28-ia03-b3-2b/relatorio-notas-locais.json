@@ -1,0 +1,128 @@
+{
+  "geradoEm": "2026-11-29T02:32:17.520Z",
+  "chromeExecutable": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "planilhaSintetica": {
+    "abasEncontradas": [
+      "Resumo Geral",
+      "Simulado 3B"
+    ],
+    "selecaoInicial": {
+      "abaInicial": null,
+      "colNomeInicial": null,
+      "colNotaInicial": null
+    },
+    "bloqueioFormulaTotal": {
+      "situacaoFormula": "formula_nao_revisada",
+      "avisoColunaTotal": "A coluna \"Total\" parece representar total, média, atividade ou recuperação. Confirme antes de aplicar."
+    },
+    "candidatosMapeados": [
+      {
+        "nome": "ANA CLARA MENDES",
+        "notaBruta": "7,5",
+        "situacao": "pronto"
+      },
+      {
+        "nome": "BRUNO OLIVEIRA SANTOS",
+        "notaBruta": 0,
+        "situacao": "pronto"
+      },
+      {
+        "nome": "CARLA BEATRIZ ROCHA",
+        "notaBruta": "",
+        "situacao": "nota_invalida"
+      },
+      {
+        "nome": "DANIEL COSTA LIMA",
+        "notaBruta": 9,
+        "situacao": "nota_existente"
+      }
+    ],
+    "payloadPlanilha": [
+      {
+        "nome": "ANA CLARA MENDES",
+        "nota": "7,5"
+      },
+      {
+        "nome": "BRUNO OLIVEIRA SANTOS",
+        "nota": 0
+      }
+    ],
+    "notasFinaisPlanilha": {
+      "a4": {
+        "simulado": 0
+      },
+      "a1": {
+        "simulado": 7.5
+      },
+      "a2": {
+        "simulado": 0
+      }
+    }
+  },
+  "ocrLocalReal": {
+    "textoExtraido": "ESCOLA MODELO SINTETICA - SIMULADO 3 BIMESTRE\nTURMA: 901 FICTICIA\n\n1. ANA CLARA MENDES 7,5\n\n2. BRUNO OLIVEIRA SANTOS 0,0\n\n3. CARLA BEATRIZ ROCHA 8,25",
+    "candidatos": [
+      {
+        "nome": "ANA CLARA MENDES",
+        "notaBruta": "7,5",
+        "situacao": "pronto"
+      },
+      {
+        "nome": "BRUNO OLIVEIRA SANTOS",
+        "notaBruta": "0,0",
+        "situacao": "pronto"
+      },
+      {
+        "nome": "CARLA BEATRIZ ROCHA",
+        "notaBruta": "8,25",
+        "situacao": "pronto"
+      }
+    ],
+    "payloadOcr": [
+      {
+        "nome": "ANA CLARA MENDES",
+        "nota": "7,5"
+      },
+      {
+        "nome": "BRUNO OLIVEIRA SANTOS",
+        "nota": "0,0"
+      },
+      {
+        "nome": "CARLA BEATRIZ ROCHA",
+        "nota": "8,25"
+      }
+    ],
+    "notasFinaisOcr": {
+      "a4": {
+        "simulado": 0
+      },
+      "a1": {
+        "simulado": 7.5
+      },
+      "a2": {
+        "simulado": 0
+      },
+      "a3": {
+        "simulado": 8.25
+      }
+    }
+  },
+  "totalRequisicoesCapturadas": 13,
+  "requisicoesExternasEstaticas": [
+    {
+      "url": "https://cdn.jsdelivr.net/npm/tesseract.js-core@v7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js",
+      "method": "GET",
+      "hasPostData": false,
+      "type": "Other",
+      "sessionId": "69F0748F9DFD7A8E50F34D1420A25E12"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz",
+      "method": "GET",
+      "hasPostData": false,
+      "type": "Fetch",
+      "sessionId": "69F0748F9DFD7A8E50F34D1420A25E12"
+    }
+  ],
+  "violacoesRede": []
+}

@@ -1,0 +1,248 @@
+INTELIGÊNCIA ARTIFICIAL COM INTENCIONALIDADE PEDAGÓGICA
+ Biblioteca de 100 Prompts
+ para Professores
+ Guia prático para obter respostas mais úteis da inteligência artificial e
+ transformar ideias em recursos pedagógicos aplicáveis.
+ COMUNIDADE PROFESSOR PRO
+
+Biblioteca de 100 Prompts para Professores
+02
+Bem-vindo à sua biblioteca de criação
+Este guia foi desenvolvido para acompanhar uma coleção de 100 comandos profissionais. O objetivo
+não é fazer com que a inteligência artificial decida pelo professor, mas oferecer um ponto de partida
+claro para planejar, adaptar, avaliar e criar com mais agilidade.
+O princípio central
+A qualidade da resposta depende da qualidade do contexto. Um bom prompt informa à ferramenta o que
+precisa ser feito, para quem, com qual objetivo, em quanto tempo e sob quais condições.
+• Escolha um problema real da sua semana.
+• Use apenas um prompt por vez.
+• Substitua todos os campos entre colchetes.
+• Revise a resposta com seu conhecimento da turma.
+• Salve a versão que funcionou para reutilizá-la.
+
+Biblioteca de 100 Prompts para Professores
+03
+O que é um prompt?
+Prompt é a instrução fornecida a uma ferramenta de inteligência artificial. Pode ser uma pergunta,
+uma tarefa ou um conjunto de orientações. Quanto mais completa for a instrução, maior a chance de a
+resposta ser específica, viável e alinhada à realidade escolar.
+Pedido genérico
+“Crie uma atividade sobre o sistema solar.”
+Pedido contextualizado
+“Crie uma atividade gamificada de 40 minutos sobre planetas rochosos e gasosos para estudantes de 9
+anos. Organize em três missões, use apenas papel e quadro, inclua critérios de sucesso e uma adaptação de
+leitura.”
+No segundo exemplo, a ferramenta conhece público, objetivo, tempo, formato, recursos e restrições.
+Essa diferença evita propostas bonitas, porém inviáveis.
+
+Biblioteca de 100 Prompts para Professores
+04
+Método CLASSE
+Use o método CLASSE sempre que quiser personalizar um comando da biblioteca.
+C — Contexto
+Disciplina, conteúdo, realidade da turma,
+momento da sequência e ambiente.
+L — Logro de aprendizagem
+O que os estudantes deverão compreender,
+praticar ou produzir.
+A — Audiência
+Idade, ano/série, conhecimentos prévios e
+necessidades relevantes.
+S — Saída esperada
+O formato exato: sequência, quiz, rubrica,
+cartões, missão ou roteiro.
+S — Situação e suporte
+Tempo, recursos, quantidade de estudantes,
+organização e apoios.
+E — Especificações
+Nível de dificuldade, critérios, linguagem,
+avaliação e adaptações.
+
+Biblioteca de 100 Prompts para Professores
+05
+CLASSE na prática
+Antes de enviar um prompt, faça uma leitura rápida e confirme se os seis elementos aparecem.
+Exemplo pronto
+Contexto: Matemática, frações equivalentes, turma de 30 estudantes.
+Logro: reconhecer e justificar equivalências.
+Audiência: 5º ano, conhecimento inicial de fração.
+Saída: missão em três etapas.
+Situação e suporte: 50 minutos, papel e quadro.
+Especificações: trabalho em equipes, critérios de sucesso e adaptação para dificuldade de leitura.
+• Não é necessário preencher tudo com longos parágrafos.
+• Uma informação concreta vale mais que muitos adjetivos.
+• Se algo for indispensável, escreva como condição explícita.
+• Se houver risco de erro factual, peça fontes e faça a conferência.
+
+Biblioteca de 100 Prompts para Professores
+06
+Como usar um prompt da biblioteca
+O processo completo pode levar poucos minutos quando você parte de uma necessidade clara.
+1. Escolha
+Abra a categoria ligada ao problema que você
+precisa resolver.
+2. Personalize
+Troque os campos entre colchetes por
+informações reais da sua aula.
+3. Envie
+Cole o comando no ChatGPT, Gemini ou outra
+ferramenta.
+4. Converse
+Peça simplificação, nova versão, redução de
+tempo ou adaptação.
+5. Revise
+Verifique conteúdo, idade, tempo, inclusão e
+viabilidade.
+6. Aplique
+Prepare somente os materiais necessários e
+observe evidências.
+
+Biblioteca de 100 Prompts para Professores
+07
+As 10 categorias
+A biblioteca foi organizada para que o professor encontre rapidamente o tipo de ajuda de que precisa.
+Planejamento inteligente
+Sequências, unidades, aulas breves, objetivos,
+projetos e recuperação.
+Gamificação
+Pontos, níveis, insígnias, cooperação, progressão
+e regras.
+Missões e desafios
+Investigações, escape rooms, resgates e
+aplicação real.
+Narrativas e universos
+Cenários, conflitos e histórias conectadas ao
+currículo.
+Personagens e avatares
+Mentores, papéis, mascotes, especialistas e
+evolução.
+Quizzes e perguntas
+Diagnóstico, revisão, pistas, argumentos e
+feedback.
+Avaliação e feedback
+Rubricas, checklists, autoavaliação e evidências.
+Inclusão e adaptação
+Acessibilidade, participação, atenção e apoio
+visual.
+Recursos e materiais
+Cartões, tabuleiros, fichas, slides e estações.
+Criatividade docente
+Aberturas, movimento, escolhas, analogias e
+fechamentos.
+
+Biblioteca de 100 Prompts para Professores
+08
+A conversa depois do primeiro
+resultado
+A primeira resposta da IA é um rascunho colaborativo. Use comandos curtos para refinar o que
+recebeu.
+Torne viável
+“Reduza a proposta para 30 minutos e use
+somente quadro e caderno.”
+Ajuste o nível
+“Simplifique a linguagem sem reduzir o objetivo
+de aprendizagem.”
+Inclua
+“Ofereça três formas de participação com os
+mesmos critérios.”
+Aprofunde
+“Inclua um desafio adicional que exija
+justificativa e transferência.”
+Organize
+“Transforme a resposta em tabela com
+preparação, execução e avaliação.”
+Revise
+“Aponte possíveis erros, riscos ou informações
+que exigem conferência.”
+
+Biblioteca de 100 Prompts para Professores
+09
+Revisão pedagógica obrigatória
+A ferramenta não conhece a turma até receber contexto e pode produzir informações incorretas. A
+decisão final continua sendo do professor.
+• Exatidão: confira conceitos, cálculos, datas, referências e respostas.
+• Adequação: ajuste vocabulário, quantidade de etapas e nível de abstração.
+• Tempo: confirme se a proposta cabe no período real, incluindo organização e transições.
+• Recursos: substitua materiais caros, digitais ou difíceis de obter.
+• Inclusão: preserve o objetivo e ofereça acesso, apoio e formas diversas de resposta.
+• Privacidade: não compartilhe nomes, diagnósticos, notas, imagens ou dados pessoais.
+Regra de ouro
+Nunca aplique automaticamente um material gerado por IA. Leia, confira, adapte e assuma a autoria
+pedagógica da versão final.
+
+Biblioteca de 100 Prompts para Professores
+10
+Erros frequentes e como corrigir
+Pedido amplo demais
+Acrescente objetivo, idade, duração, recursos e
+formato.
+Muitos pedidos juntos
+Divida o trabalho em etapas e valide uma saída
+por vez.
+Aceitar a primeira versão
+Converse com a ferramenta e solicite ajustes
+específicos.
+Narrativa sem conteúdo
+Exija conexão explícita entre mecânica e
+aprendizagem.
+Atividade inviável
+Informe tamanho da turma, espaço, tempo e
+recursos reais.
+Dados de estudantes
+Use descrições anônimas de barreiras e
+necessidades.
+
+Biblioteca de 100 Prompts para Professores
+11
+Modelo de personalização rápida
+Copie este roteiro antes de usar qualquer prompt quando quiser uma resposta mais precisa.
+Meu contexto
+Tema: _______________________________
+Objetivo: _____________________________
+Idade/ano: ___________________________
+Tempo: ______________________________
+Quantidade: __________________________
+Recursos: ____________________________
+Barreiras e apoios: ____________________
+Formato desejado: _____________________
+
+Biblioteca de 100 Prompts para Professores
+12
+Checklist antes de aplicar
+Conferência final
+☐ O objetivo de aprendizagem está explícito?
+☐ Cada etapa contribui para esse objetivo?
+☐ A linguagem combina com a faixa etária?
+☐ O tempo inclui organização, transições e fechamento?
+☐ Os materiais estão realmente disponíveis?
+☐ Há critérios observáveis de aprendizagem?
+☐ As adaptações preservam a meta pedagógica?
+☐ As informações foram conferidas?
+☐ Nenhum dado pessoal foi compartilhado?
+☐ Eu faria esta atividade com a minha turma real?
+
+Biblioteca de 100 Prompts para Professores
+13
+Plano de uso em sete passos
+• Abra a biblioteca e escolha uma categoria.
+• Selecione o prompt relacionado a uma necessidade concreta.
+• Substitua todos os campos entre colchetes.
+• Acrescente informações sobre turma, tempo e recursos.
+• Envie o comando à ferramenta de inteligência artificial.
+• Revise a resposta e solicite os ajustes necessários.
+• Salve a versão que funcionou para reutilizar e melhorar.
+ A inteligência artificial não substitui o professor. Ela reduz o
+tempo diante da página em branco e amplia possibilidades; o
+ critério, a sensibilidade e a responsabilidade pedagógica
+ continuam sendo humanos.
+
+Biblioteca de 100 Prompts para Professores
+14
+Comece por uma necessidade real
+Não tente utilizar os 100 prompts de uma só vez. Escolha um desafio da próxima aula, faça um
+pequeno teste e observe o resultado.
+Seu primeiro compromisso
+Nesta semana, escolha um prompt, personalize com o método CLASSE, revise a resposta e aplique uma
+versão pequena. Depois registre: o que funcionou, o que precisou ser alterado e o que você reutilizaria.
+ Uma boa instrução organiza a tecnologia.
+Uma boa intenção pedagógica organiza a aprendizagem.

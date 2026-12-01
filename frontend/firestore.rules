@@ -15,8 +15,14 @@ service cloud.firestore {
     match /professores/{userId} {
       allow read, write: if isOwner(userId);
 
-      match /{document=**} {
-        allow read, write: if isOwner(userId);
+      match /{colecao}/{documento}/{restante=**} {
+        allow read, write: if isOwner(userId) && colecao != 'acessosAluno';
+      }
+
+      // Índice do registro global: manutenção exclusiva pelo BFF/Admin.
+      match /acessosAluno/{loginKey} {
+        allow read: if isOwner(userId);
+        allow write: if false;
       }
 
       // Correções de redação: apenas o professor dono pode ler e escrever diretamente
@@ -44,28 +50,25 @@ service cloud.firestore {
     }
     match /entregas/{entregaId} {
       allow read: if isAuth() && ((('professorId' in resource.data) && resource.data.professorId == request.auth.uid) || ownsActivity(resource.data.activityId));
-      allow create: if isAuth() && ownsActivity(request.resource.data.activityId) && request.resource.data.professorId == request.auth.uid;
+      allow create: if isAuth() && ('professorId' in request.resource.data) && ownsActivity(request.resource.data.activityId) && request.resource.data.professorId == request.auth.uid;
       allow update: if ownsActivity(resource.data.activityId) && request.resource.data.activityId == resource.data.activityId;
       allow delete: if ownsActivity(resource.data.activityId);
     }
 
-    // 4. Base de Alunos e Vínculos: gerenciados exclusivamente por professores autenticados
+    // Identidade compartilhada: somente BFF/Admin após prova no Diário privado.
     match /alunoLogin/{loginKey} {
-      allow read, write: if isAuth();
+      allow read, write: if false;
 
       match /vinculos/{profId} {
-        allow read, write: if isAuth() && request.auth.uid == profId;
+        allow read, delete: if isOwner(profId);
+        allow create, update: if false;
       }
     }
 
-    // Regra para permitir que o professor limpe/gerencie seus vínculos (Collection Group)
-    match /{path=**}/vinculos/{profId} {
-      allow read, write: if isAuth() && request.auth.uid == profId;
-    }
-
-    // 5. Notas dos Alunos: gerenciadas exclusivamente por professores autenticados (alunos consultam via BFF)
+    // Legado preservado para leitura compatível exclusivamente pelo BFF/Admin.
+    // Novas notas ficam em professores/{uid}/notasAluno, sob a regra isOwner.
     match /notasAluno/{recordId} {
-      allow read, write: if isAuth();
+      allow read, write: if false;
     }
 
     // 6. Horário Escolar: leitura e escrita pelo próprio professor autenticado (RN-24)

@@ -1,19 +1,41 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Copy } from 'lucide-react';
 
 const MENSAGEM_ERRO = 'Não foi possível copiar. Selecione o texto manualmente.';
+const MENSAGEM_SESSAO_OBSOLETA =
+  'A sessão docente mudou. Recarregue o contexto antes de copiar.';
 
 /**
- * Copia somente o conteúdo da resposta em que o botão está inserido.
+ * Copia somente o conteúdo da resposta em que o botão está inserido, validando
+ * antes do clipboard que a instância proprietária segue ativa.
  * O estado é local para que confirmação e erro não vazem para outras mensagens.
  */
-export default function CopiarRespostaBotao({ conteudo }) {
+export default function CopiarRespostaBotao({
+  conteudo,
+  validarSessaoAtiva = () => true,
+}) {
   const [status, setStatus] = useState(null);
+  const montadoRef = useRef(true);
+  const operacaoRef = useRef(0);
+
+  useEffect(() => {
+    montadoRef.current = true;
+    return () => {
+      montadoRef.current = false;
+      operacaoRef.current += 1;
+    };
+  }, []);
 
   const copiar = async () => {
+    const opId = ++operacaoRef.current;
     setStatus(null);
+
+    if (typeof validarSessaoAtiva === 'function' && !validarSessaoAtiva()) {
+      setStatus('sessao_obsoleta');
+      return;
+    }
 
     if (typeof conteudo !== 'string' || conteudo.length === 0) {
       setStatus('erro');
@@ -31,8 +53,18 @@ export default function CopiarRespostaBotao({ conteudo }) {
 
     try {
       await navigator.clipboard.writeText(conteudo);
+      if (!montadoRef.current || operacaoRef.current !== opId) return;
+      if (typeof validarSessaoAtiva === 'function' && !validarSessaoAtiva()) {
+        setStatus(null);
+        return;
+      }
       setStatus('sucesso');
     } catch {
+      if (!montadoRef.current || operacaoRef.current !== opId) return;
+      if (typeof validarSessaoAtiva === 'function' && !validarSessaoAtiva()) {
+        setStatus(null);
+        return;
+      }
       setStatus('erro');
     }
   };
@@ -99,7 +131,7 @@ export default function CopiarRespostaBotao({ conteudo }) {
         </span>
       )}
 
-      {status === 'erro' && (
+      {(status === 'erro' || status === 'sessao_obsoleta') && (
         <span
           role="alert"
           style={{
@@ -111,7 +143,7 @@ export default function CopiarRespostaBotao({ conteudo }) {
             overflowWrap: 'anywhere',
           }}
         >
-          {MENSAGEM_ERRO}
+          {status === 'sessao_obsoleta' ? MENSAGEM_SESSAO_OBSOLETA : MENSAGEM_ERRO}
         </span>
       )}
     </div>

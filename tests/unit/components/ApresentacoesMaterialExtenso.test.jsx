@@ -1,0 +1,28 @@
+import React from 'react';
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
+import {EstudioApresentacoesConteudo} from '@/components/apresentacoes/EstudioApresentacoesConteudo';
+const {extrair}=vi.hoisted(()=>({extrair:vi.fn()}));
+vi.mock('@/infraestrutura/documentos/extracaoVisual',()=>({extrairArquivoPDF:extrair}));
+vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({provider:'gemini',temChave:true,getAIHeaders:()=>({'x-user-ai-key':'teste','x-user-ai-provider':'gemini'})})}));
+vi.mock('@/components/ai/ModalConectarIA',()=>({ModalConectarIA:()=>null}));
+vi.mock('@/components/aula-gamificada/api',()=>({listarPlanos:async()=>({planos:[]}),obterPlano:vi.fn()}));
+vi.mock('@/components/apresentacoes/SlideVisual',()=>({default:()=>null}));
+const token=async()=> 'token',repo={listar:async()=>[]};
+afterEach(()=>{cleanup();vi.restoreAllMocks();extrair.mockReset();});
+it('abre PDF extenso, preserva edições por parte e envia somente a escolhida',async()=>{
+ const texto='PRIMEIRA PARTE\n'+('A'.repeat(23980))+'\nSEGUNDA PARTE\n'+('B'.repeat(10000));extrair.mockResolvedValue(texto);
+ const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({message:'Pedido sintético encerrado.'}),{status:503}));
+ render(<EstudioApresentacoesConteudo uid="docente" obterToken={token} repositorio={repo}/>);
+ fireEvent.change(screen.getByLabelText('Anexar PDF, DOCX ou TXT'),{target:{files:[new File(['PDF'],'extenso.pdf',{type:'application/pdf'})]}});
+ const seletor=await screen.findByLabelText('Parte do material');expect(seletor.options.length).toBe(2);expect(screen.queryByText(/Material excede/)).not.toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText('Texto do material'),{target:{value:'Edição da primeira parte'}});
+ fireEvent.click(screen.getByLabelText(/Revisei o texto/));fireEvent.change(seletor,{target:{value:'1'}});
+ expect(screen.getByLabelText(/Revisei o texto/)).not.toBeChecked();expect(screen.getByLabelText('Texto do material').value).toContain('SEGUNDA PARTE');
+ fireEvent.change(seletor,{target:{value:'0'}});expect(screen.getByLabelText('Texto do material')).toHaveValue('Edição da primeira parte');
+ fireEvent.change(seletor,{target:{value:'1'}});const escolhido=screen.getByLabelText('Texto do material').value;
+ fireEvent.change(screen.getByLabelText('Tema da apresentação'),{target:{value:'Representatividade Negra'}});fireEvent.click(screen.getByLabelText(/Minha chave pertence/));
+ fireEvent.click(screen.getByLabelText(/Revisei o texto/));fireEvent.click(screen.getByRole('button',{name:'Gerar rascunho com Gemini'}));
+ await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));const body=JSON.parse(fetch.mock.calls[0][1].body);expect(body.material).toBe(escolhido);expect(body.material.length).toBeLessThanOrEqual(24000);expect(JSON.stringify(body)).not.toContain('Edição da primeira parte');
+ await screen.findByText('Pedido sintético encerrado.');
+});

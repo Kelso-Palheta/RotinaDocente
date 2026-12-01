@@ -1,9 +1,14 @@
 import {it,expect,vi,beforeEach} from 'vitest';
+const verificarTokenDocente=async(token,checkRevoked)=>{if(token==='token-docente-teste'&&checkRevoked===true)return {uid:'prof-rn73',email:'prof@escola.test'};throw new Error('INVALID_TOKEN');};
+vi.mock('@/lib/firebase-admin',()=>({getAdminApp:()=>({})}));
+vi.mock('firebase-admin/auth',()=>({getAuth:()=>({verifyIdToken:verificarTokenDocente})}));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js',()=>({getAuth:()=>({verifyIdToken:verificarTokenDocente})}));
 const m=vi.hoisted(()=>({result:'{"c1":160}',generate:vi.fn(),config:{provider:'gemini',apiKey:'fake',model:'gemini'}}));
 vi.mock('@/lib/redacao/ai-provider',()=>({generateCorrection:async payload=>{m.generate(payload);return m.result;}}));
 vi.mock('@/lib/ai-provider-central',()=>({extractUserAIConfigFromHeaders:()=>m.config}));
 import {POST} from '@/app/api/corrigir/route';
-const request=body=>new Request('http://localhost/api/corrigir',{method:'POST',body:JSON.stringify({text:'Texto de teste',...body})});
+import {comRevisaoRedacao} from '../fixtures/revisaoRotasEstritasB33';
+const request=body=>{const merged={text:'Texto de teste',...body};const valido=typeof merged.text==='string'&&(merged.motivatorText===undefined||merged.motivatorText.length<=25000)&&(merged.depth===undefined||['basic','analyzed','deep'].includes(merged.depth))&&(merged.competencies===undefined||(Array.isArray(merged.competencies)?merged.competencies.length>0&&merged.competencies.every(v=>typeof v==='string'&&/^(c[1-5]|[1-5]|todas|completa)$/i.test(v)):typeof merged.competencies==='string'&&merged.competencies.split(/[,;\s]+/).filter(Boolean).every(v=>/^(c[1-5]|[1-5]|todas|completa)$/i.test(v))));return new Request('http://localhost/api/corrigir',{method:'POST',headers:{origin:'http://localhost',authorization:'Bearer token-docente-teste'},body:JSON.stringify(valido?comRevisaoRedacao(merged):merged)});};
 beforeEach(()=>m.generate.mockClear());
 it('RN73 rota recusa JSON incompleto com erro 422',async()=>{m.result='{"c1":160}';const response=await POST(request({}));expect(response.status).toBe(422);expect((await response.json()).error).toBe('INVALID_ENEM_SCORES');});
 it('RN73 rota valida parcial e mantém provedor escolhido',async()=>{m.result='{"c1":160,"c3":80,"total":null}';const response=await POST(request({competencies:'c1, c3'}));expect(response.status).toBe(200);expect((await response.json()).scores.total).toBeNull();expect(m.generate.mock.calls[0][0].userConfig.provider).toBe('gemini');});

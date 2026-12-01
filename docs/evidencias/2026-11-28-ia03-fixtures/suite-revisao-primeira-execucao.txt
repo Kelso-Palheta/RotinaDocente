@@ -1,0 +1,523 @@
+
+> simuladoapp-edu@0.1.0 test
+> vitest run --dir ../tests --passWithNoTests
+
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../tests/unit/components/planejamento/ImportacaoAnualModulo.test.jsx (2 tests | 1 failed) 2056ms
+   × rascunho importado exige salvar explicitamente e impede sair antes de decidir 1780ms
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/ControladorAudioJogo.jsx:39:12
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+    at recursivelyTraversePassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.play
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:118:5)
+    at HTMLAudioElement.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:148:60)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/ControladorAudioJogo.jsx:36:22
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+    at recursivelyTraversePassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/ControladorAudioJogo.jsx:39:12
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+    at recursivelyTraversePassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/ControladorAudioJogo.jsx:39:12
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13)
+    at recursivelyTraversePassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15439:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.play
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:118:5)
+    at HTMLAudioElement.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:148:60)
+    at MotorAudioJogo.sincronizarTrilha (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:273:43)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:149:23
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at MotorAudioJogo.pararMusica (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:231:28)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:431:10)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.play
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:118:5)
+    at HTMLAudioElement.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:148:60)
+    at MotorAudioJogo.sincronizarTrilha (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:273:43)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:149:23
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at MotorAudioJogo.pararMusica (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:231:28)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:431:10)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.play
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:118:5)
+    at HTMLAudioElement.play (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:148:60)
+    at MotorAudioJogo.sincronizarTrilha (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:273:43)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:149:23
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:25989:20)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListMount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13249:29)
+    at commitHookPassiveMountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13336:11)
+    at commitPassiveMountOnFiber (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:15484:13) undefined
+Error: Not implemented: HTMLMediaElement.prototype.pause
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:121:5)
+    at HTMLAudioElement.pause (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:162:34)
+    at MotorAudioJogo.pararMusica (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:231:28)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:431:10)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11) undefined
+Error: Not implemented: HTMLMediaElement.prototype.load
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at HTMLAudioElementImpl.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/nodes/HTMLMediaElement-impl.js:112:5)
+    at HTMLAudioElement.load (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/living/generated/HTMLMediaElement.js:111:34)
+    at MotorAudioJogo.destroy (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/motorAudioJogo.js:438:27)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/ProvedorAudiovisualSala.jsx:143:13
+    at Object.react_stack_bottom_frame (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26001:13)
+    at runWithFiberInDEV (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:874:13)
+    at commitHookEffectListUnmount (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13316:17)
+    at commitHookPassiveUnmountEffects (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:13347:11)
+    at commitPassiveUnmountEffectsInsideOfDeletedTree_begin (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:16264:13) undefined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/planejamento/ImportacaoAnualModulo.test.jsx > rascunho importado exige salvar explicitamente e impede sair antes de decidir
+TestingLibraryElementError: Unable to find role="button" and name "Abrir planejamento: Anual importado"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen p-4 text-[#25104A] sm:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"print:hidden"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mb-5 flex flex-wrap justify-between gap-3"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0m← Hub[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mCriar jogo avulso ↗[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"arte-banner-festival rounded-3xl p-6 text-white sm:p-9"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"arte-selo"[39m
+            [36m>[39m
+              [0mORGANIZAÇÃO PEDAGÓGICA[0m
+            [36m</span>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"mt-4 text-4xl font-black sm:text-5xl"[39m
+            [36m>[39m
+              [0mPlanejamento[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mt-3 max-w-3xl text-lg"[39m
+            [36m>[39m
+              [0mEscolha o que quer organizar: a disciplina inteira em períodos ou um conteúdo específico na duração que precisar. O anual é a base: selecione seus conteúdos nos planos menores. Inclua um jogo quando fizer sentido.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Áreas do Planejamento"[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mInício[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMeus planejamentos[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mBiblioteca de modelos[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mImportar anual[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mDerivar plano de conteúdo[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEstúdio Pedagógico ↗[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mApresentações ↗[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"true"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEditor atual[0m
+          [36m</button>[39m
+        [36m</nav>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl bg-amber-50 p-4 print:hidden"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m>[39m
+          [0mSalve ou descarte as alterações no editor antes de mudar de área.[0m
+        [36m</p>[39m
+        [36m<div>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Planejar aula regular"[39m
+            [33mclass[39m=[32m"space-y-5 text-[#25104A] print:hidden"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"rounded-3xl bg-[#25104A] p-6 text-white"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-xs font-black uppercase tracking-widest text-[#FFE500]"[39m
+              [36m>[39m
+                [0mCONTEÚDOS → PERÍODOS → AVALIAÇÃO[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"mt-2 text-3xl font-black"[39m
+              [36m>[39m
+                [0mPlanejamento da disciplina[0m
+              [36m</h2>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mt-2"[39m
+              [36m>[39m
+                [0mDistribua vários conteúdos ao longo do ano, do semestre ou do bimestre. Cada etapa representa um período, não um único tema.[0m
+              [36m</p>[39m
+            [36m</header>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"rounded-xl bg-green-50 p-3 font-bold"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mPlanejamento salvo na nuvem.[0m
+            [36m</p>[39m
+            [36m<form[39m
+              [33mclass[39m=[32m"space-y-5 rounded-3xl border-2 border-[#E2D9F7] bg-white p-5 sm:p-7"[39m
+            [36m>[39m
+              [36m<fieldset[39m
+                [33mclass[39m=[32m"space-y-5"[39m
+              [36m>[39m
+                [36m<legend[39m
+                  [33mclass[39m=[32m"mb-3 text-xl font-blac...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen p-4 text-[#25104A] sm:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto max-w-7xl space-y-6"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"print:hidden"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mb-5 flex flex-wrap justify-between gap-3"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0m← Hub[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mCriar jogo avulso ↗[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"arte-banner-festival rounded-3xl p-6 text-white sm:p-9"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"arte-selo"[39m
+            [36m>[39m
+              [0mORGANIZAÇÃO PEDAGÓGICA[0m
+            [36m</span>[39m
+            [36m<h1[39m
+              [33mclass[39m=[32m"mt-4 text-4xl font-black sm:text-5xl"[39m
+            [36m>[39m
+              [0mPlanejamento[0m
+            [36m</h1>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mt-3 max-w-3xl text-lg"[39m
+            [36m>[39m
+              [0mEscolha o que quer organizar: a disciplina inteira em períodos ou um conteúdo específico na duração que precisar. O anual é a base: selecione seus conteúdos nos planos menores. Inclua um jogo quando fizer sentido.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Áreas do Planejamento"[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-3 print:hidden"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mInício[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMeus planejamentos[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mBiblioteca de modelos[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mImportar anual[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40 "[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mDerivar plano de conteúdo[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEstúdio Pedagógico ↗[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mApresentações ↗[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-pressed[39m=[32m"true"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mEditor atual[0m
+          [36m</button>[39m
+        [36m</nav>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl bg-amber-50 p-4 print:hidden"[39m
+          [33mrole[39m=[32m"status"[39m
+        [36m>[39m
+          [0mSalve ou descarte as alterações no editor antes de mudar de área.[0m
+        [36m</p>[39m
+        [36m<div>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Planejar aula regular"[39m
+            [33mclass[39m=[32m"space-y-5 text-[#25104A] print:hidden"[39m
+          [36m>[39m
+            [36m<header[39m
+              [33mclass[39m=[32m"rounded-3xl bg-[#25104A] p-6 text-white"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-xs font-black uppercase tracking-widest text-[#FFE500]"[39m
+              [36m>[39m
+                [0mCONTEÚDOS → PERÍODOS → AVALIAÇÃO[0m
+              [36m</span>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"mt-2 text-3xl font-black"[39m
+              [36m>[39m
+                [0mPlanejamento da disciplina[0m
+              [36m</h2>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mt-2"[39m
+              [36m>[39m
+                [0mDistribua vários conteúdos ao longo do ano, do semestre ou do bimestre. Cada etapa representa um período, não um único tema.[0m
+              [36m</p>[39m
+            [36m</header>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"rounded-xl bg-green-50 p-3 font-bold"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mPlanejamento salvo na nuvem.[0m
+            [36m</p>[39m
+            [36m<form[39m
+              [33mclass[39m=[32m"space-y-5 rounded-3xl border-2 border-[#E2D9F7] bg-white p-5 sm:p-7"[39m
+            [36m>[39m
+              [36m<fieldset[39m
+                [33mclass[39m=[32m"space-y-5"[39m
+              [36m>[39m
+                [36m<legend[39m
+                  [33mclass[39m=[32m"mb-3 text-xl font-blac...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/planejamento/ImportacaoAnualModulo.test.jsx:19:87
+     17|  fireEvent.click(screen.getByRole('button',{name:'Meus planejamentos'}…
+     18|  fireEvent.click(screen.getByRole('button',{name:'Salvar planejamento'…
+     19|  fireEvent.click(screen.getByRole('button',{name:'Meus planejamentos'}…
+       |                                                                                       ^
+     20| });
+     21| it('descarte explícito de rascunho importado retorna ao início sem sal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 524 passed | 5 skipped (530)
+      Tests  1 failed | 2463 passed | 11 skipped (2475)
+   Start at  10:24:46
+   Duration  112.94s (transform 21.89s, setup 56.60s, import 172.39s, tests 166.96s, environment 228.92s)
+

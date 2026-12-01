@@ -171,3 +171,11 @@ Novo módulo para aulão de Arte/ENEM com login do Portal, conteúdo preparatór
 ### Manutenção de inicialização e lint (05/11/2026)
 
 Eliminar os erros existentes de lint nos sete componentes identificados, sem mudar regras do linter, estrutura visual, permissões, fórmulas de notas ou testes recebidos. Inicialização do navegador deve ser compatível com renderização no servidor; formulários conservam seus resets por contexto e o rascunho PEI ao reabrir. Carregamentos assíncronos não devem aplicar respostas depois que seu contexto deixa de ser válido.
+
+## Assistência revisável no planejamento — piloto aprovado (27/11/2026)
+
+Plano regular de conteúdo de uma aula recebe painel para objetivo, orientação de etapa e avaliação. Professor confere recorte, compara sugestão e aceita no rascunho; salvar continua ação separada. Plano anual e registros oficiais nunca são alterados pela assistência. Base implementada localmente e testada com respostas simuladas; geração real permanece indisponível pelo gate contratual IA-03. Expansão para outros formatos/módulos exige novos critérios e testes.
+
+
+## Jogos avaliativos acessíveis no Portal do Aluno — 30/11/2026
+Jogos avaliativos integram Atividades e Tarefas, com as mesmas abas Pendentes, Realizadas e Encerradas. Professor escolhe aplicação ao vivo ou remota individual com prazo. Remoto reutiliza sete modalidades individuais; Equipes, Tabuleiro e respostas abertas mantêm condução ao vivo. Reiniciar gera nova aplicação com questões congeladas e progresso zerado; excluir da lista arquiva sem apagar notas/histórico. Contrato: `JOGOS_ATIVIDADES_CICLO_SPEC.md`.

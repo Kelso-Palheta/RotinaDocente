@@ -1,0 +1,44 @@
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b-correcao-destino-ausente/baseline/AgentesHistoricoRevisao.test.jsx	2026-11-29 22:33:42
++++ tests/unit/components/agentes/AgentesHistoricoRevisao.test.jsx	2026-11-29 22:34:49
+@@ -1,7 +1,7 @@
+ import { act, renderHook } from '@testing-library/react';
+ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+ vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
++vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ 
+ const mensagem = texto => ({ role: 'user', content: texto });
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b-correcao-destino-ausente/baseline/AgentesHistoricoRobustez.test.jsx	2026-11-29 22:33:42
++++ tests/unit/components/agentes/AgentesHistoricoRobustez.test.jsx	2026-11-29 22:34:51
+@@ -2,7 +2,7 @@
+ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+ 
+ vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
++vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ 
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b-correcao-destino-ausente/baseline/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 22:33:42
++++ tests/unit/components/agentes/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 22:34:52
+@@ -2,7 +2,7 @@
+ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+ 
+ vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
++vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ 
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b-correcao-destino-ausente/baseline/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 22:33:42
++++ tests/unit/components/agentes/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 22:34:54
+@@ -3,7 +3,7 @@
+ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+ 
+ vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
++vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
+ 
+ import { useAgentChat } from '@/hooks/agentes/useAgentChat';
+ import ChatWindow from '@/components/agentes/ChatWindow';

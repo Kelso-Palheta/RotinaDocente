@@ -1,0 +1,14 @@
+{
+  "data": "2026-11-26",
+  "proposta_sha256": "8588637a8f81565b9e8f0150e6339f940fa3f33cede0a0084d9937e946ac189d",
+  "fontes_js_ts_parseadas": 461,
+  "falhas_js_ts": [],
+  "ocorrencias_jsx": 484,
+  "arquivos_com_controles_jsx": 88,
+  "formularios_jsx": 25,
+  "chamadas_fetch_ai_telemetria": 64,
+  "ocorrencias_html_estatico": 28,
+  "metadados_backend": 153,
+  "falhas_python": [],
+  "aviso": "Cobertura estática não demonstra cobertura funcional de IA. Não soma campos únicos em runtime."
+}

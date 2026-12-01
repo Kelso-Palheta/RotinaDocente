@@ -1,0 +1,31 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-em-andamento.test.jsx (1 test | 1 failed) 134ms
+   × aceitar durante carregamento da fila não deixa o painel preso em Consultando 132ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-em-andamento.test.jsx > aceitar durante carregamento da fila não deixa o painel preso em Consultando
+Error: expect(element).not.toHaveTextContent()
+
+Expected element not to have text content:
+  Aguardando sugestão
+Received:
+  Aguardando sugestão. Seu texto será preservado.
+ ❯ ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-em-andamento.test.jsx:22:41
+     20|  fireEvent.click(screen.getByRole('button',{name:/aplicar no rascunho/…
+     21|  await act(async()=>resolverSegunda({ok:true,json:async()=>({sugestao:…
+     22|  expect(screen.getByRole('status')).not.toHaveTextContent('Aguardando …
+       |                                         ^
+     23|  expect(screen.queryByRole('button',{name:'Consultando...'})).toBeNull…
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  19:23:55
+   Duration  1.43s (transform 90ms, setup 174ms, import 123ms, tests 134ms, environment 856ms)
+

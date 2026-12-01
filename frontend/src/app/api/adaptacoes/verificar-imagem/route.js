@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import {
   callAIRaw,
   extractUserAIConfigFromHeaders,
@@ -8,34 +7,52 @@ import {
   erroImagem,
 } from "@/infraestrutura/adaptacoes/validarImagemServidor";
 import { extrairJsonIA } from "@/utils/extrairJsonIA";
+import {
+  autenticarDocenteIA,
+  respostaJsonPrivadaIA,
+} from "@/infraestrutura/ai/acessoDocenteIA";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) return auth.resposta;
+
   try {
     const userConfig = extractUserAIConfigFromHeaders(request.headers);
     if (!userConfig?.apiKey)
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         {
           error: "AI_KEY_REQUIRED",
           message:
             "Você precisa conectar sua chave de IA para utilizar este recurso.",
         },
-        { status: 400 },
+        400,
       );
     if (userConfig.provider !== "gemini")
       throw erroImagem(
         "A verificação visual exige sua chave Google Gemini.",
         400,
       );
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      throw erroImagem("Requisição inválida.", 400);
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw erroImagem("Requisição inválida.", 400);
+    }
+
     const {
       imagemUrl,
       enunciado,
       planoVisual,
       descricaoApoio,
       referenciaOriginal,
-    } = await request.json();
+    } = body;
     if (
       typeof enunciado !== "string" ||
       !enunciado.trim() ||
@@ -129,20 +146,25 @@ export async function POST(request) {
         "A IA retornou um parecer inválido. A imagem continua pendente.",
         502,
       );
-    return NextResponse.json({
-      status: "pendente",
-      parecer: parecer.problemas.length ? "revisar" : parecer.parecer,
-      problemas: parecer.problemas.slice(0, 30).map((p) => p.slice(0, 1000)),
-      descricaoObservada: parecer.descricaoObservada.slice(0, 5000),
-    });
-  } catch (error) {
-    return NextResponse.json(
+    return respostaJsonPrivadaIA(
       {
-        error: error.seguro
+        status: "pendente",
+        parecer: parecer.problemas.length ? "revisar" : parecer.parecer,
+        problemas: parecer.problemas.slice(0, 30).map((p) => p.slice(0, 1000)),
+        descricaoObservada: parecer.descricaoObservada.slice(0, 5000),
+      },
+      200,
+    );
+  } catch (error) {
+    const status = error?.status || 502;
+    console.error("[/api/adaptacoes/verificar-imagem] Falha na verificação:", status);
+    return respostaJsonPrivadaIA(
+      {
+        error: error?.seguro
           ? error.message
           : "Falha na verificação visual. A imagem continua pendente.",
       },
-      { status: error.status || 502 },
+      status,
     );
   }
 }

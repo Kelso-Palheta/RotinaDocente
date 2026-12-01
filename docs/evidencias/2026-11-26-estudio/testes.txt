@@ -1,0 +1,5 @@
+Comando: npx vitest run --dir ../tests --maxWorkers=3
+ Test Files  473 passed | 4 skipped (477)
+      Tests  2217 passed | 10 skipped (2227)
+   Start at  08:52:27
+   Duration  138.96s (transform 10.33s, setup 38.95s, import 83.21s, tests 85.74s, environment 120.26s)

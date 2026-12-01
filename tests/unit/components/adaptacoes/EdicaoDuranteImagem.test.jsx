@@ -1,6 +1,7 @@
 import React from 'react';
 import {render,screen,fireEvent,waitFor,act,cleanup} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 import {EditorVisualQuestao} from '@/components/adaptacoes/EditorVisualQuestao';
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('descarta imagem atrasada se o enunciado mudou enquanto gerava',async()=>{

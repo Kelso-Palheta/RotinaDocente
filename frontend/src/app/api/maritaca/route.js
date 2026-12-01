@@ -1,59 +1,105 @@
-import { NextResponse } from 'next/server';
 import { callAIRaw, extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import { validarPayloadIA } from '@/dominio/atividades/orcamentoPayloadIA';
+import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
+
+const MENSAGENS_FALHA_PROVEDOR = {
+  400: 'O provedor de IA recusou os parâmetros enviados.',
+  401: 'Chave de API inválida ou recusada pelo provedor de IA.',
+  403: 'Acesso negado pelo provedor de IA para a chave ou modelo selecionado.',
+  404: 'Modelo de IA não encontrado no provedor selecionado.',
+  422: 'O provedor de IA não pôde processar o conteúdo enviado.',
+  429: 'Limite de requisições ou saldo excedido no provedor de IA.',
+  502: 'O provedor de IA retornou uma resposta incompleta ou truncada. Tente novamente.',
+  503: 'O provedor de IA está temporariamente indisponível. Tente novamente.',
+};
 
 /**
- * Gateway de IA unificado (BYOK Obrigatório).
- * RN-27 & RN-29: Requer obrigatoriamente a chave de IA do professor.
+ * Gateway de IA unificado (BYOK + Sessão Docente Obrigatórios).
  */
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) {
+    return auth.resposta;
+  }
+
+  let providerLog = 'desconhecido';
   try {
     const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
         },
-        { status: 400 }
+        400
       );
     }
 
-    const body = await request.json();
-
-    if (!body || typeof body !== 'object') {
-      return NextResponse.json({ error: 'Payload JSON inválido.' }, { status: 400 });
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return respostaJsonPrivadaIA({ error: 'Payload JSON inválido.' }, 400);
     }
 
-    // Orçamento de payload declarado por campo (RN-77). Substitui o teto único de
-    // 50 KB, que nenhuma imagem de questão consegue respeitar (~40 KB → ~64 KB em base64).
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return respostaJsonPrivadaIA({ error: 'Payload JSON inválido.' }, 400);
+    }
+
+    // Orçamento de payload declarado por campo (RN-77).
     const validacao = validarPayloadIA(body);
     if (!validacao.ok) {
-      return NextResponse.json({ error: validacao.erro }, { status: 400 });
+      return respostaJsonPrivadaIA({ error: validacao.erro }, 400);
     }
 
-    // Valida se possui messages ou prompt
     if (!body.messages && !body.prompt && !body.contents) {
-      return NextResponse.json({ error: 'Formato de requisição de IA inválido (messages ou prompt obrigatório).' }, { status: 400 });
+      return respostaJsonPrivadaIA(
+        { error: 'Formato de requisição de IA inválido (messages ou prompt obrigatório).' },
+        400
+      );
     }
 
     const { data, status, ok } = await callAIRaw(body, userConfig);
 
     if (!ok) {
-      console.error(`[/api/maritaca → ${userConfig.provider}] Erro ${status}:`, data);
-      return NextResponse.json({ error: data }, { status });
-    }
+      const codigoBruto = Number(status) || 502;
+      const mensagemPublica =
+        MENSAGENS_FALHA_PROVEDOR[codigoBruto] ||
+        'Não foi possível obter resposta do provedor de IA no momento.';
+      const statusSaida =
+        codigoBruto === 401 || codigoBruto === 403
+          ? 400
+          : [400, 404, 422, 429, 502, 503].includes(codigoBruto)
+            ? codigoBruto
+            : 502;
 
-    return NextResponse.json(data);
-  } catch (error) {
-    if (error.code === 'AI_KEY_REQUIRED') {
-      return NextResponse.json(
-        { error: 'AI_KEY_REQUIRED', message: error.message },
-        { status: 400 }
+      console.error('[/api/maritaca] Falha no provedor de IA:', {
+        provider: providerLog,
+        upstreamStatus: codigoBruto,
+      });
+      return respostaJsonPrivadaIA(
+        { error: mensagemPublica, message: mensagemPublica },
+        statusSaida
       );
     }
-    console.error('[/api/maritaca] Erro inesperado:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+
+    return respostaJsonPrivadaIA(data, 200);
+  } catch (error) {
+    if (error?.code === 'AI_KEY_REQUIRED') {
+      return respostaJsonPrivadaIA(
+        {
+          error: 'AI_KEY_REQUIRED',
+          message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
+        },
+        400
+      );
+    }
+    console.error('[/api/maritaca] Erro inesperado no gateway:', { provider: providerLog });
+    return respostaJsonPrivadaIA(
+      { error: 'Não foi possível processar a requisição de IA no momento.' },
+      500
+    );
   }
 }

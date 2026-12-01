@@ -1,0 +1,16 @@
+{
+  "arquivos": [
+    "Arte urbana a cidade como linguagem.docx",
+    "Arte urbana a cidade como linguagem.json",
+    "Arte urbana a cidade como linguagem.pdf",
+    "Arte urbana a cidade como linguagem.png",
+    "Arte urbana a cidade como linguagem.pptx"
+  ],
+  "errors": [],
+  "canvas": true,
+  "notaExposta": false,
+  "overflow": false,
+  "geminiRequests": [],
+  "persistencia": "IndexedDB real: salvo v2, reload e reabertura",
+  "observacao": "UI real com conta/plano sintéticos. Sem chamada real Gemini, sem Storage, sem publicação."
+}

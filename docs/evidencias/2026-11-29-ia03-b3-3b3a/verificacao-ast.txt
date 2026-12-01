@@ -1,0 +1,10 @@
+# Verificação AST das Asserções Preservadas (4 Testes Autorizados — IA-03 B3.3b3a)
+
+Normalização virtual aplicada SOMENTE aos 3 literais de chave autorizados (`firebase:prof-teste` v2 -> global).
+
+- [OK] tests/unit/components/agentes/AgentesHistoricoRevisao.test.jsx: 7/7 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoRobustez.test.jsx: 26/26 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoRevisaoIndependente.test.jsx: 1/1 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoDesmontagemRetry.test.jsx: 13/13 asserções AST idênticas (0 inversões)
+
+Total: 47/47 cadeias expect(...) preservadas (0 inversões).

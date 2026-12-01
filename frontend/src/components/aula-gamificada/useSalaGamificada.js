@@ -1,11 +1,31 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { entrarSala, enviarComandoSala, enviarRespostaSala, gerarRequestId, obterEstadoSala } from './api';
+import { avancarAtividadeRemota, entrarSala, enviarComandoSala, enviarRespostaSala, gerarRequestId, obterEstadoSala } from './api';
 import { converterTimestampMs, normalizarEstadoSala, resolverRequestIdOperacao } from './constantes';
 
-const INTERVALO_BASE_MS = 2500;
+const INTERVALO_BASE_MS = 5000;
 const INTERVALO_MAX_BACKOFF_MS = 16000;
+const COOLDOWN_COTA_PADRAO_MS = 60000;
+const COOLDOWN_COTA_MAX_MS = 300000;
+
+function ehErroCota(erro) {
+  return Boolean(
+    erro?.quotaExceeded ||
+      erro?.code === 'SERVICE_QUOTA_EXCEEDED' ||
+      erro?.payload?.error === 'SERVICE_QUOTA_EXCEEDED'
+  );
+}
+
+function obterCooldownCotaMs(erro) {
+  const seg = Number(erro?.retryAfterSeconds);
+  const ms = Number.isFinite(seg) && seg > 0 ? seg * 1000 : COOLDOWN_COTA_PADRAO_MS;
+  return Math.min(COOLDOWN_COTA_MAX_MS, Math.max(COOLDOWN_COTA_PADRAO_MS, ms));
+}
+
+function abaOculta() {
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+}
 
 function criarRelogioServidor({ agoraMs, prazoMs, ativo }) {
   const inicioLocal = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -87,13 +107,18 @@ export function useSalaGamificada({
   const [conexao, setConexao] = useState(() => (ativo && codigo ? 'conectando' : 'desconectado'));
   const [erro, setErro] = useState(null);
   const [ocupado, setOcupado] = useState(false);
-  const [cicloReconexao, setCicloReconexao] = useState(0);
 
   const estadoRef = useRef(null);
   const cartasBaseRef = useRef(null);
   const contextoRef = useRef(chaveContexto);
   const montadoRef = useRef(true);
   const operacaoComandoRef = useRef(null);
+  const acoesSalaRef = useRef({
+    acionarReconexao: null,
+    registrarCota: null,
+    obterVersaoCota: null,
+    emCooldownCota: null,
+  });
 
   const estado = estadoComContexto.chave === chaveContexto ? estadoComContexto.valor : null;
 
@@ -120,6 +145,12 @@ export function useSalaGamificada({
     estadoRef.current = null;
     cartasBaseRef.current = null;
     operacaoComandoRef.current = null;
+    acoesSalaRef.current = {
+      acionarReconexao: null,
+      registrarCota: null,
+      obterVersaoCota: null,
+      emCooldownCota: null,
+    };
 
     if (!ativo || !codigo) return () => { montadoRef.current = false; };
 
@@ -129,7 +160,13 @@ export function useSalaGamificada({
     let emVoo = false;
     let timer = null;
     let abortAtual = null;
+    let cooldownAteMs = 0;
+    let versaoCota = 0;
     const requestIdEntrar = gerarRequestId(`entrar_${codigo}`);
+
+    const obterVersaoCota = () => versaoCota;
+    const emCooldownCota = () =>
+      montado && contextoRef.current === chaveContexto && cooldownAteMs > Date.now();
 
     const limparTimer = () => {
       if (timer) {
@@ -138,8 +175,51 @@ export function useSalaGamificada({
       }
     };
 
+    const agendarCiclo = (atrasoMs) => {
+      limparTimer();
+      if (
+        !montado ||
+        contextoRef.current !== chaveContexto ||
+        estadoRef.current?.fase === 'encerrada' ||
+        abaOculta()
+      ) {
+        return;
+      }
+      const restanteCota = Math.max(0, cooldownAteMs - Date.now());
+      const atrasoEfetivo = Math.max(atrasoMs, restanteCota);
+      timer = setTimeout(() => {
+        timer = null;
+        executarCiclo();
+      }, atrasoEfetivo);
+    };
+
+    const registrarCota = (e) => {
+      if (!montado || contextoRef.current !== chaveContexto) return;
+      versaoCota += 1;
+      const cooldownMs = obterCooldownCotaMs(e);
+      const agora = Date.now();
+      const prazoAnterior = cooldownAteMs;
+      const novoPrazo = Math.max(prazoAnterior, agora + cooldownMs);
+      cooldownAteMs = novoPrazo;
+      setConexao('indisponivel');
+      const restante = Math.max(0, novoPrazo - agora);
+      if (novoPrazo > prazoAnterior || !timer) {
+        agendarCiclo(restante);
+      }
+    };
+
     const executarCiclo = async () => {
-      if (!montado || emVoo || contextoRef.current !== chaveContexto) return;
+      if (!montado || emVoo || contextoRef.current !== chaveContexto || abaOculta()) return;
+      const restanteCotaInicio = Math.max(0, cooldownAteMs - Date.now());
+      if (restanteCotaInicio > 0) {
+        setConexao('indisponivel');
+        if (!timer) {
+          agendarCiclo(restanteCotaInicio);
+        }
+        return;
+      }
+
+      const versaoCotaInicio = versaoCota;
       emVoo = true;
       const controller = new AbortController();
       abortAtual = controller;
@@ -165,52 +245,133 @@ export function useSalaGamificada({
 
         const bruto = dados?.estado || dados;
         aplicarEstadoBruto(bruto, chaveContexto);
+
+        const restanteCotaAtual = Math.max(0, cooldownAteMs - Date.now());
+        if (versaoCota !== versaoCotaInicio || restanteCotaAtual > 0) {
+          setConexao('indisponivel');
+          if (!timer && !abaOculta()) {
+            agendarCiclo(restanteCotaAtual);
+          }
+          return;
+        }
+
         falhas = 0;
+        cooldownAteMs = 0;
         setConexao('conectado');
         setErro(null);
 
-        if (estadoRef.current?.fase !== 'encerrada') {
-          limparTimer();
-          timer = setTimeout(executarCiclo, intervaloMs);
-        }
+        if (papel !== 'aluno' || bruto?.sala?.modoAplicacao !== 'remota') agendarCiclo(intervaloMs);
       } catch (e) {
         if (!montado || controller.signal.aborted || e?.name === 'AbortError' || contextoRef.current !== chaveContexto) {
           return;
         }
 
-        falhas += 1;
-        setErro(e?.message || 'Conexão instável com a sala.');
-
         if (e?.status === 401 || e?.status === 403 || e?.status === 404) {
+          setErro(e?.message || 'Conexão instável com a sala.');
           setConexao('desconectado');
+          limparTimer();
+        } else if (ehErroCota(e)) {
+          setErro(e?.message || 'Conexão instável com a sala.');
+          registrarCota(e);
         } else {
+          const restanteCotaAtual = Math.max(0, cooldownAteMs - Date.now());
+          if (versaoCota !== versaoCotaInicio || restanteCotaAtual > 0) {
+            setConexao('indisponivel');
+            if (!timer && !abaOculta()) {
+              agendarCiclo(restanteCotaAtual);
+            }
+            return;
+          }
+          falhas += 1;
+          setErro(e?.message || 'Conexão instável com a sala.');
           setConexao('reconectando');
           const atraso = Math.min(
             INTERVALO_MAX_BACKOFF_MS,
             intervaloMs * Math.pow(2, Math.min(falhas, 4))
           );
-          limparTimer();
-          timer = setTimeout(executarCiclo, atraso);
+          agendarCiclo(atraso);
         }
       } finally {
         emVoo = false;
       }
     };
 
-    executarCiclo();
+    const acionarReconexao = () => {
+      if (
+        !montado ||
+        contextoRef.current !== chaveContexto ||
+        emVoo ||
+        estadoRef.current?.fase === 'encerrada'
+      ) {
+        return;
+      }
+      const restanteCota = Math.max(0, cooldownAteMs - Date.now());
+      if (restanteCota > 0) {
+        setConexao('indisponivel');
+        if (!timer && !abaOculta()) {
+          agendarCiclo(restanteCota);
+        }
+        return;
+      }
+      limparTimer();
+      falhas = 0;
+      setErro(null);
+      setConexao('conectando');
+      executarCiclo();
+    };
+
+    const aoMudarVisibilidade = () => {
+      if (!montado || contextoRef.current !== chaveContexto) return;
+      if (abaOculta()) {
+        limparTimer();
+        return;
+      }
+      if (estadoRef.current?.fase === 'encerrada' || emVoo) return;
+      const restanteCota = Math.max(0, cooldownAteMs - Date.now());
+      if (restanteCota > 0) {
+        setConexao('indisponivel');
+        if (!timer) {
+          agendarCiclo(restanteCota);
+        }
+        return;
+      }
+      limparTimer();
+      executarCiclo();
+    };
+
+    acoesSalaRef.current = {
+      acionarReconexao,
+      registrarCota,
+      obterVersaoCota,
+      emCooldownCota,
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', aoMudarVisibilidade);
+    }
+
+    if (!abaOculta()) {
+      executarCiclo();
+    }
 
     return () => {
       montado = false;
       montadoRef.current = false;
+      acoesSalaRef.current = {
+        acionarReconexao: null,
+        registrarCota: null,
+        obterVersaoCota: null,
+        emCooldownCota: null,
+      };
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', aoMudarVisibilidade);
+      }
       limparTimer();
       abortAtual?.abort();
     };
-  }, [ativo, codigo, papel, obterToken, intervaloMs, cicloReconexao, chaveContexto, aplicarEstadoBruto]);
+  }, [ativo, codigo, papel, obterToken, intervaloMs, chaveContexto, aplicarEstadoBruto]);
 
   const reconectar = useCallback(() => {
-    setErro(null);
-    setConexao('conectando');
-    setCicloReconexao((n) => n + 1);
+    acoesSalaRef.current.acionarReconexao?.();
   }, []);
 
   const enviarComando = useCallback(
@@ -232,10 +393,14 @@ export function useSalaGamificada({
         requestIdExterno ||
         resolverRequestIdOperacao(operacaoComandoRef, assinatura, () => gerarRequestId(`cmd_${acao}`));
 
+      const versaoCotaInicio = acoesSalaRef.current.obterVersaoCota?.() ?? 0;
       setOcupado(true);
-      setErro(null);
+      if (!acoesSalaRef.current.emCooldownCota?.()) {
+        setErro(null);
+      }
       try {
-        const dados = await enviarComandoSala({
+        const executarComando = papel === 'aluno' && acao === 'avancar_remoto' ? avancarAtividadeRemota : enviarComandoSala;
+        const dados = await executarComando({
           codigo,
           acao,
           expectedRevision,
@@ -252,7 +417,15 @@ export function useSalaGamificada({
         return dados?.estado || null;
       } catch (e) {
         if (montadoRef.current && contextoRef.current === chaveSnapshot) {
-          setErro(e?.message || 'Não foi possível executar o comando.');
+          if (ehErroCota(e)) {
+            setErro(e?.message || 'Não foi possível executar o comando.');
+            acoesSalaRef.current.registrarCota?.(e);
+          } else if (
+            (acoesSalaRef.current.obterVersaoCota?.() ?? 0) === versaoCotaInicio &&
+            !acoesSalaRef.current.emCooldownCota?.()
+          ) {
+            setErro(e?.message || 'Não foi possível executar o comando.');
+          }
         }
         throw e;
       } finally {
@@ -261,7 +434,7 @@ export function useSalaGamificada({
         }
       }
     },
-    [codigo, obterToken, aplicarEstadoBruto]
+    [codigo, obterToken, papel, aplicarEstadoBruto]
   );
 
   const enviarResposta = useCallback(
@@ -270,8 +443,11 @@ export function useSalaGamificada({
       const chaveSnapshot = contextoRef.current;
       const atual = estadoRef.current;
       const rodadaEnviada = atual?.rodada ?? 1;
+      const versaoCotaInicio = acoesSalaRef.current.obterVersaoCota?.() ?? 0;
       setOcupado(true);
-      setErro(null);
+      if (!acoesSalaRef.current.emCooldownCota?.()) {
+        setErro(null);
+      }
       try {
         const dados = await enviarRespostaSala({
           codigo,
@@ -321,7 +497,15 @@ export function useSalaGamificada({
         const aindaMesmaRodada =
           estadoRef.current?.rodada == null || Number(estadoRef.current.rodada) === Number(rodadaEnviada);
         if (montadoRef.current && contextoRef.current === chaveSnapshot && aindaMesmaRodada) {
-          setErro(e?.message || 'Não foi possível enviar sua resposta.');
+          if (ehErroCota(e)) {
+            setErro(e?.message || 'Não foi possível enviar sua resposta.');
+            acoesSalaRef.current.registrarCota?.(e);
+          } else if (
+            (acoesSalaRef.current.obterVersaoCota?.() ?? 0) === versaoCotaInicio &&
+            !acoesSalaRef.current.emCooldownCota?.()
+          ) {
+            setErro(e?.message || 'Não foi possível enviar sua resposta.');
+          }
         }
         throw e;
       } finally {

@@ -1,0 +1,54 @@
+frontend/src/aplicacao/ai/orquestradorOCRRevisado.js:9: *  - Enviar 1 chamada /api/extrair por página pendente (sem retry automático oculto)
+frontend/src/aplicacao/ai/orquestradorOCRRevisado.js:52:    endpoint = '/api/extrair',
+frontend/src/app/redacao/page.js:352:        const response=await fetch('/api/corrigir',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(corpoExterno)});
+frontend/src/app/api/adaptacoes/extrair-documento/route.js:2:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/app/api/adaptacoes/extrair-documento/route.js:6: * POST /api/adaptacoes/extrair-documento
+frontend/src/app/api/extrair/route.js:2: * Rota HTTP POST /api/extrair
+frontend/src/app/api/extrair/route.js:7:import { criarHandlerExtrair } from '@/infraestrutura/ai/handlerExtrairOCR';
+frontend/src/app/api/extrair/route.js:9:export const POST = criarHandlerExtrair({ exigirRevisaoArquivo: false });
+frontend/src/app/api/corrigir/route.js:1:import { criarHandlerCorrigir } from '@/infraestrutura/ai/handlersGeracaoRevisadaIA';
+frontend/src/app/api/corrigir/route.js:5:// Bloqueio documentado B2.2: POST /api/corrigir possui contrato RN-73 de imageBase64 direto
+frontend/src/app/api/corrigir/route.js:9:export const POST = criarHandlerCorrigir({ exigirRevisaoConteudo: false });
+frontend/src/utils/atividades/documentExtractor.js:2:import { extrairArquivoPDF, extrairImagemDocumento } from '@/infraestrutura/documentos/extracaoVisual';
+frontend/src/utils/atividades/docxExtractor.js:1:import { extractTextFromDocx as extractDocxNative } from './documentExtractor';
+frontend/src/utils/atividades/visionExtractor.js:5: * RN-47: Transcrição de redação manuscrita via modelo de visão (rota /api/extrair).
+frontend/src/utils/atividades/visionExtractor.js:15: * Envia a imagem da redação para a rota /api/extrair e devolve o texto transcrito.
+frontend/src/utils/atividades/visionExtractor.js:36:  const res = await fetch('/api/extrair', {
+frontend/src/utils/diario/importarSimuladoIA.js:3:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/utils/diario/importIA.js:4:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/infraestrutura/documentos/extracaoVisual.js:3:import { extractTextFromImageVision } from '@/utils/atividades/visionExtractor';
+frontend/src/infraestrutura/documentos/leitorDocumentoLocalOCR.js:5: * Nunca importa headers/provedores de IA, nunca chama /api/extrair ou /api/maritaca
+frontend/src/infraestrutura/documentos/preparacaoLocalArquivo.js:6: * sem chamar fetch, /api/extrair ou obterHeadersAutenticadosIA:
+frontend/src/infraestrutura/documentos/preparacaoLocalArquivo.js:7: *  - DOCX / DOC / TXT / MD -> extração local via documentExtractor ({ allowImages: false })
+frontend/src/infraestrutura/documentos/preparacaoLocalArquivo.js:306:    (await import('@/utils/atividades/documentExtractor')).extractTextFromDocument;
+frontend/src/infraestrutura/ai/handlersGeracaoRevisadaIA.js:7:import { generateCorrection } from '@/lib/redacao/ai-provider';
+frontend/src/infraestrutura/ai/handlersGeracaoRevisadaIA.js:40:export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
+frontend/src/infraestrutura/ai/handlersGeracaoRevisadaIA.js:174:      const result = await generateCorrection(payloadCorrecao);
+frontend/src/infraestrutura/ai/handlersGeracaoRevisadaIA.js:198:      console.error('[/api/corrigir] Falha ao processar correção:', { provider: providerLog });
+frontend/src/infraestrutura/ai/handlerExtrairOCR.js:2: * Infraestrutura — IA-03 B2.2: Handler HTTP para /api/extrair com validação de revisão local
+frontend/src/infraestrutura/ai/handlerExtrairOCR.js:20:export function criarHandlerExtrair({
+frontend/src/infraestrutura/ai/handlerExtrairOCR.js:147:      console.error('[/api/extrair] Falha na extração de imagem:', {
+frontend/src/components/apresentacoes/EstudioApresentacoesConteudo.jsx:46:     const {extrairArquivoPDF}=await import('@/infraestrutura/documentos/extracaoVisual');
+frontend/src/components/apresentacoes/EstudioApresentacoesConteudo.jsx:49:     const {extractTextFromDocx}=await import('@/utils/atividades/documentExtractor');text=await extractTextFromDocx(file);
+frontend/src/lib/redacao/ai-provider.js:11:export async function generateCorrection(payload) {
+frontend/src/app/api/adaptacoes/extrair-documento/route.js:2:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/app/api/adaptacoes/extrair-documento/route.js:28:    const resultado = await extractTextFromDocument(file);
+frontend/src/utils/atividades/documentExtractor.js:2:import { extrairArquivoPDF, extrairImagemDocumento } from '@/infraestrutura/documentos/extracaoVisual';
+frontend/src/utils/atividades/documentExtractor.js:118:    return await extrairArquivoPDF(file);
+frontend/src/utils/atividades/documentExtractor.js:134:export async function extractTextFromDocument(file, options = {}) {
+frontend/src/utils/atividades/documentExtractor.js:171:    texto = await extrairImagemDocumento(file, options);
+frontend/src/utils/atividades/visionExtractor.js:20:export async function extractTextFromImageVision(imageBase64, options = {}) {
+frontend/src/utils/atividades/visionExtractor.js:120:        await extractTextFromImageVision(String(dataUrl).split(',')[1] || '', {
+frontend/src/utils/diario/importarSimuladoIA.js:3:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/utils/diario/importarSimuladoIA.js:22:    const { texto } = await extractTextFromDocument(arquivo, { allowImages: true });
+frontend/src/utils/diario/importIA.js:4:import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
+frontend/src/utils/diario/importIA.js:25:    ? await extractTextFromDocument(arquivo, { allowImages: true })
+frontend/src/utils/diario/importIA.js:26:    : await extractTextFromDocument(arquivo);
+frontend/src/infraestrutura/documentos/extracaoVisual.js:3:import { extractTextFromImageVision } from '@/utils/atividades/visionExtractor';
+frontend/src/infraestrutura/documentos/extracaoVisual.js:21:  return extractTextFromImageVision(match[2], {
+frontend/src/infraestrutura/documentos/extracaoVisual.js:80:export async function extrairArquivoPDF(file, options = {}) {
+frontend/src/infraestrutura/documentos/extracaoVisual.js:96:export async function extrairImagemDocumento(file, options = {}) {
+frontend/src/infraestrutura/documentos/preparacaoLocalArquivo.js:305:    dependencias.extractTextFromDocument ||
+frontend/src/infraestrutura/documentos/preparacaoLocalArquivo.js:306:    (await import('@/utils/atividades/documentExtractor')).extractTextFromDocument;
+frontend/src/components/apresentacoes/EstudioApresentacoesConteudo.jsx:46:     const {extrairArquivoPDF}=await import('@/infraestrutura/documentos/extracaoVisual');
+frontend/src/components/apresentacoes/EstudioApresentacoesConteudo.jsx:47:     try{text=await extrairArquivoPDF(file,{headers:{}});}catch(e){if(e.message?.includes('AI_KEY_REQUIRED'))throw Error('PDF escaneado: cole a transcrição manualmente. Nenhuma chamada de visão foi feita.');throw e;}

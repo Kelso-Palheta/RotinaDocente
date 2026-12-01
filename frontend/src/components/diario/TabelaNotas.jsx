@@ -12,8 +12,7 @@ import { generateFichaAluno360PDF } from '@/lib/diario/fichaAlunoExport';
 import { carregarHistoricoFeedbackAluno } from '@/infraestrutura/atividades/historicoFeedback';
 import { validarCriterios, lerNumeroNota, prepararColagemSimulado } from '@/dominio/diario/criterios';
 import { prepararImportacaoSimulado } from '@/dominio/diario/importacaoSimulado';
-import { db } from '@/lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { useAcessosPrivados } from '@/hooks/diario/useAcessosPrivados';
 
 const AddAlunoForm = ({ onAdd }) => {
   const [nome, setNome] = useState('');
@@ -133,7 +132,7 @@ export const TabelaNotas = ({
   const [nivelDraft, setNivelDraft] = useState(1);
   const [hiperfocoDraft, setHiperfocoDraft] = useState('');
   const [observacoesDraft, setObservacoesDraft] = useState('');
-  const [loginsArmazenados, setLoginsArmazenados] = useState({});
+  const loginsArmazenados = useAcessosPrivados(user?.uid, turma?.id, turma?.alunos);
 
   const [historicoFicha, setHistoricoFicha] = useState([]);
   const [carregandoHistorico, setCarregandoHistorico] = useState(false);
@@ -176,33 +175,6 @@ export const TabelaNotas = ({
   };
 
 
-  // RN-45 — exibidor canônico: busca os logins ARMAZENADOS no Firestore por nome,
-  // para exibir exatamente o que a rota de login aceita (inclusive legados).
-  useEffect(() => {
-    let cancelado = false;
-    const carregarLogins = async () => {
-      const nomes = [...new Set((turma?.alunos || []).map((al) => al.nome).filter(Boolean))];
-      if (nomes.length === 0) {
-        if (!cancelado) setLoginsArmazenados({});
-        return;
-      }
-      const mapa = {};
-      for (let i = 0; i < nomes.length; i += 30) {
-        const lote = nomes.slice(i, i + 30);
-        const snap = await getDocs(query(collection(db, 'alunoLogin'), where('nome', 'in', lote)));
-        snap.forEach((d) => {
-          const v = d.data();
-          if (v?.nome && v?.login) {
-            if (!mapa[v.nome]) mapa[v.nome] = [];
-            mapa[v.nome].push(v.login);
-          }
-        });
-      }
-      if (!cancelado) setLoginsArmazenados(mapa);
-    };
-    carregarLogins().catch(() => { /* offline/erro: exibe o login canônico calculado */ });
-    return () => { cancelado = true; };
-  }, [turma?.alunos]);
 
   const bData = turma.bimestres[String(bimestre)] || { atividades: [], notas: {}, config: {} };
   const { atividades, notas, config = {} } = bData;

@@ -1,0 +1,49 @@
+'use client';
+import React,{useEffect,useRef,useState} from 'react';
+import {criarModelo,normalizarCena} from '@/dominio/recursos-visuais/cena';
+import {listarPlanos} from '@/components/aula-gamificada/api';
+import {recursosApi} from './api';
+import EditorVisual from './EditorVisual';
+const botao='min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40';
+const principal='min-h-11 rounded-xl bg-[#6315D9] px-5 py-3 font-black text-white disabled:opacity-40';
+const modelos=[['branco','Quadro em branco','Desenhe e explique livremente.'],['mapa','Mapa conceitual','Conecte conceitos e relações.'],['sequencia','Sequência didática','Organize etapas da aprendizagem.'],['fluxograma','Fluxograma','Mostre processos e decisões.']];
+const idNovo=()=>crypto.randomUUID();
+const assinatura=c=>JSON.stringify({elements:c.elements,files:c.files,fundo:c.appState?.viewBackgroundColor});
+export function EstudioConteudo({uid,obterToken}){
+ const router={push:url=>window.location.assign(url)},vivo=useRef(true),draft=useRef(null),baseline=useRef(''),inicializou=useRef(false),pendente=useRef(null);
+ const [recursos,setRecursos]=useState([]),[planos,setPlanos]=useState([]),[editor,setEditor]=useState(null),[titulo,setTitulo]=useState(''),[planoId,setPlano]=useState(''),[sujo,setSujo]=useState(false),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState(''),[aviso,setAviso]=useState(''),[carregando,setCarregando]=useState(true),[confirmar,setConfirmar]=useState(null);
+ useEffect(()=>{vivo.current=true;const abort=new AbortController();Promise.all([recursosApi(obterToken,{signal:abort.signal}),listarPlanos({obterToken,signal:abort.signal})]).then(([r,p])=>{if(!abort.signal.aborted){setRecursos(r.recursos);setPlanos(p.planos||[]);}}).catch(e=>{if(!abort.signal.aborted)setErro(e.message);}).finally(()=>{if(!abort.signal.aborted)setCarregando(false);});return()=>{vivo.current=false;abort.abort();};},[uid,obterToken]);
+ useEffect(()=>{if(!sujo)return;const fn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',fn);return()=>window.removeEventListener('beforeunload',fn);},[sujo]);
+ const guardarSaida=fn=>{if(sujo){setConfirmar(()=>fn);return;}fn();};
+ const montar=r=>{draft.current=r.cena;inicializou.current=false;baseline.current=assinatura(r.cena);pendente.current=null;setEditor({...r,chave:idNovo()});setTitulo(r.titulo);setPlano(r.planoId||'');setSujo(!r.revision);setErro('');setAviso('');};
+ const novo=tipo=>guardarSaida(()=>montar({id:idNovo(),titulo:modelos.find(m=>m[0]===tipo)[1],revision:0,cena:criarModelo(tipo)}));
+ const abrir=async(id,copia=false)=>{setOcupado(true);setErro('');try{const {recurso}=await recursosApi(obterToken,{id});if(!vivo.current)return;montar(copia?{...recurso,id:idNovo(),revision:0,titulo:`Cópia de ${recurso.titulo}`.slice(0,120)}:recurso);}catch(e){if(vivo.current)setErro(e.message);}finally{if(vivo.current)setOcupado(false);}};
+ const mudarCena=c=>{draft.current=c;try{const sig=assinatura(normalizarCena(c));if(!inicializou.current){baseline.current=sig;inicializou.current=true;}else if(sig!==baseline.current)setSujo(true);}catch{setSujo(true);}};
+ const salvar=async()=>{if(!editor||ocupado)return;setOcupado(true);setErro('');setAviso('');
+  try{const cena=normalizarCena(draft.current),sig=assinatura(cena),dados={acao:'salvar',id:editor.id,titulo,planoId,cena,expectedRevision:editor.revision};const json=JSON.stringify(dados);
+   if(!pendente.current||pendente.current.json!==json)pendente.current={json,body:{...dados,requestId:idNovo()}};
+   const {recurso}=await recursosApi(obterToken,{body:pendente.current.body});if(!vivo.current)return;
+   setEditor(e=>({...e,...recurso}));setRecursos(l=>[recurso,...l.filter(r=>r.id!==recurso.id)]);baseline.current=sig;pendente.current=null;setSujo(assinatura(normalizarCena(draft.current))!==sig);setAviso('Salvo na nuvem.');
+  }catch(e){if(vivo.current)setErro(e.message);}finally{if(vivo.current)setOcupado(false);}
+ };
+ const importar=async file=>{
+  if(!file)return;
+  try{
+   if(file.size>2_400_000)throw Error('Arquivo editável deve ter até 2,4 MB.');
+   const raw=JSON.parse(await file.text());
+   if(raw.type!=='excalidraw'||raw.version!==2)throw Error('Selecione um arquivo editável Excalidraw válido.');
+   const cena=normalizarCena(raw);
+   if(vivo.current)guardarSaida(()=>montar({id:idNovo(),titulo:file.name.replace(/\.(excalidraw|json)$/i,'').slice(0,120)||'Quadro importado',revision:0,cena}));
+  }catch(e){if(vivo.current)setErro(e.message||'Arquivo inválido.');}
+ };
+ const excluir=async r=>{setOcupado(true);setErro('');try{await recursosApi(obterToken,{body:{acao:'excluir',id:r.id,expectedRevision:r.revision}});if(vivo.current){setRecursos(l=>l.filter(v=>v.id!==r.id));if(editor?.id===r.id){setEditor(null);setSujo(false);}setConfirmar(null);}}catch(e){if(vivo.current)setErro(e.message);}finally{if(vivo.current)setOcupado(false);}};
+ return <main className="arte-pagina min-h-screen p-4 text-[#25104A] sm:p-8"><div className="mx-auto max-w-[1600px] space-y-6"><header className="space-y-4"><button className={botao} type="button" disabled={ocupado} onClick={()=>guardarSaida(()=>router.push('/planejamento'))}>← Planejamento</button> <button className={botao} type="button" disabled={ocupado} onClick={()=>guardarSaida(()=>router.push('/planejamento/apresentacoes'))}>Apresentações ↗</button><div className="arte-banner-festival rounded-3xl p-6 text-white sm:p-8"><span className="arte-selo">CRIAÇÃO VISUAL DO PROFESSOR</span><h1 className="mt-4 text-3xl font-black sm:text-5xl">Estúdio Pedagógico</h1><p className="mt-3 text-lg">Desenhe, conecte ideias e apresente à turma. Seus quadros ficam privados na sua conta.</p></div></header>
+ {erro&&<p role="alert" className="rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-800">{erro}</p>}
+ {confirmar&&<section role="dialog" aria-modal="true" aria-label="Confirmar ação" className="rounded-2xl border-2 border-[#6315D9] bg-white p-5"><p className="font-bold">Confirmar esta ação? Alterações não salvas serão descartadas; a exclusão de um quadro não pode ser desfeita.</p><div className="mt-3 flex gap-3"><button className={botao} disabled={ocupado} type="button" onClick={()=>setConfirmar(null)}>Cancelar</button><button className={principal} disabled={ocupado} type="button" onClick={()=>{const fn=confirmar;setConfirmar(null);fn();}}>Confirmar</button></div></section>}
+ <section aria-label="Modelos" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{modelos.map(([id,nome,descricao],i)=><button key={id} type="button" className="rounded-2xl border-t-4 border-[#00CFDF] bg-white p-5 text-left shadow-sm ring-1 ring-[#E2D9F7] disabled:opacity-40" disabled={ocupado||carregando} onClick={()=>novo(id)} aria-label={nome}><span className="text-sm font-black text-[#6315D9]">0{i+1}</span><span className="mt-2 block text-xl font-black">{nome}</span><span className="mt-2 block text-sm text-[#5B4B86]">{descricao}</span></button>)}</section>
+ <label className="inline-block font-bold">Importar quadro editável<input type="file" accept=".excalidraw,.json" className="ml-3 max-w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3" disabled={ocupado||carregando} onChange={e=>{importar(e.target.files?.[0]);e.target.value='';}}/></label>
+ {carregando&&<p role="status">Carregando seus quadros...</p>}
+ {editor&&<section className="space-y-4 rounded-3xl bg-white p-4 ring-1 ring-[#E2D9F7] sm:p-6"><div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"><label className="font-bold">Título do quadro<input className="mt-2 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] p-3" value={titulo} maxLength={120} disabled={ocupado} onChange={e=>{setTitulo(e.target.value);setSujo(true);}}/></label><label className="font-bold">Planejamento vinculado<select className="mt-2 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] p-3" disabled={ocupado} value={planoId} onChange={e=>{setPlano(e.target.value);setSujo(true);}}><option value="">Sem vínculo (quadro avulso)</option>{planoId&&!planos.some(p=>p.id===planoId)&&<option value={planoId}>Planejamento vinculado anteriormente</option>}{planos.map(p=><option key={p.id} value={p.id}>{p.titulo}</option>)}</select></label><button type="button" className={principal} disabled={ocupado||!titulo.trim()} onClick={salvar}>{ocupado?'Salvando...':'Salvar quadro'}</button></div><p role="status" className="font-bold text-[#6315D9]">{sujo?'Alterações não salvas':aviso||'Quadro salvo · versão '+editor.revision}</p><EditorVisual key={editor.chave} cena={editor.cena} onChange={mudarCena}/><p className="text-sm text-[#5B4B86]">Até 1000 elementos e 20 imagens estáticas PNG/JPG/WebP de até 500 KB; limite total 2,4 MB. Salvamento pelo botão, sem publicação para alunos.</p></section>}
+ <section aria-label="Meus quadros" className="space-y-4"><h2 className="text-2xl font-black">Meus quadros <span className="text-base">({recursos.length}/100)</span></h2>{!carregando&&!recursos.length&&<p>Escolha um modelo acima para criar seu primeiro quadro.</p>}<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{recursos.map(r=><article key={r.id} className="rounded-2xl border-2 border-[#E2D9F7] bg-white p-5"><h3 className="text-xl font-black">{r.titulo}</h3><p className="mt-2 text-sm text-[#5B4B86]">Versão {r.revision}{r.planoId?' · vinculado a planejamento':' · quadro avulso'}</p><div className="mt-4 flex flex-wrap gap-2"><button className={botao} type="button" disabled={ocupado} onClick={()=>guardarSaida(()=>abrir(r.id))}>Abrir</button><button className={botao} type="button" disabled={ocupado} onClick={()=>guardarSaida(()=>abrir(r.id,true))}>Duplicar</button><button className={botao} type="button" disabled={ocupado} onClick={()=>setConfirmar(()=>()=>excluir(r))}>Excluir</button></div></article>)}</div></section>
+ </div></main>;
+}

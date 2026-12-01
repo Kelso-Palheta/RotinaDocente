@@ -1,0 +1,10 @@
+{
+  "tests/unit/components/planejamento/ImportacaoAnualModulo.test.jsx": {
+    "presente_no_baseline": true,
+    "hash_igual_ao_baseline_da_auditoria": true
+  },
+  "frontend/src/components/planejamento/ModuloPlanejamento.jsx": {
+    "presente_no_baseline": true,
+    "hash_igual_ao_baseline_da_auditoria": true
+  }
+}

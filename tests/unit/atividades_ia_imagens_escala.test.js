@@ -1,5 +1,5 @@
 import {expect,it,vi,afterEach} from 'vitest';
-vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste'})}));
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste'}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 import {corrigirAtividade,gerarQuestoesComIA} from '@/utils/atividades/correcaoIA';
 afterEach(()=>vi.unstubAllGlobals());
 it('encaminha imagem base64 anexada à questão discursiva',async()=>{

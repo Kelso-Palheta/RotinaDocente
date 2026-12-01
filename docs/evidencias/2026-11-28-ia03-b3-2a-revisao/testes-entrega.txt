@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  22:53:52
+   Duration  1.27s (transform 220ms, setup 140ms, import 454ms, tests 345ms, environment 565ms)
+

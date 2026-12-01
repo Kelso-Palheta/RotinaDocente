@@ -2,12 +2,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ getDocument: vi.fn(), vision: vi.fn() }));
 vi.mock('@/utils/atividades/pdfExtractor', () => ({ getPdfjsLib: async () => ({ getDocument: mocks.getDocument }) }));
 vi.mock('@/utils/atividades/visionExtractor', () => ({ extractTextFromImageVision: mocks.vision }));
+import { api } from '@/lib/api-client';
+import { registrarContaDjangoIA, encerrarContaIA } from '@/infraestrutura/ai/sessaoClienteIA';
+import { AIConfigContaRepository } from '@/infraestrutura/ai/AIConfigContaRepository';
+import { AIConfig } from '@/dominio/ai/AIConfig';
 import { extrairArquivoPDF } from '@/infraestrutura/documentos/extracaoVisual';
 const texto = 'Conteúdo digital de Arte com mais de cinquenta caracteres para extração direta sem IA.';
 const file = { size: 100, arrayBuffer: async () => new ArrayBuffer(100) };
 let destroy;
-beforeEach(() => { vi.stubGlobal('window', {}); vi.clearAllMocks(); destroy = vi.fn(async () => {}); });
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.stubGlobal('window', {});
+  const mem = new Map();
+  vi.stubGlobal('sessionStorage', { getItem: k => mem.get(k) || null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) });
+  vi.spyOn(api, 'getTokens').mockReturnValue({ access: 'token-docente-teste', refresh: null });
+  registrarContaDjangoIA('prof-pdf-ciclo', 'token-docente-teste');
+  new AIConfigContaRepository().salvarLocal(new AIConfig({ provider: 'gemini', apiKey: 'sintetica', model: 'gemini-teste' }), 'django:prof-pdf-ciclo');
+  vi.clearAllMocks();
+  destroy = vi.fn(async () => {});
+});
+afterEach(() => { encerrarContaIA(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function carregar(text = texto) {
   // Contrato PDF.js 6: destroy pertence à tarefa, não a PDFDocumentProxy.
   const pdf = { numPages: 1, getPage: async () => ({ getTextContent: async () => ({ items: [{ str: text }] }) }) };

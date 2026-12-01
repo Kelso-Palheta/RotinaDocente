@@ -1,0 +1,113 @@
+--- docs/evidencias/2026-11-28-ia03-b3-3a/baseline/ia_ocr_revisado_b2_2.test.js
++++ tests/integration/ia_ocr_revisado_b2_2.test.js
+@@ -125,7 +125,7 @@
+     expect(mocks.extractTextOnly.mock.calls[0][0]).toBe(bitmapAchatado);
+   });
+ 
+-  it('POST padrão de /api/extrair mantém compatibilidade B3 sem revisaoArquivo, mas valida estritamente quando revisaoArquivo é enviado', async () => {
++  it('POST padrão de /api/extrair recusa pedido sem revisaoArquivo e valida estritamente quando revisaoArquivo é enviado', async () => {
+     const legadoB3 = await postExtrairPadrao(
+       criarRequisicaoJSON({
+         imageBase64: 'LEGADO_B3_BASE64',
+@@ -133,8 +133,8 @@
+         finalidade: 'documento',
+       }),
+     );
+-    expect(legadoB3.status).toBe(200);
+-    expect(mocks.extractTextOnly).toHaveBeenCalledTimes(1);
++    expect(legadoB3.status).toBe(400);
++    expect(mocks.extractTextOnly).toHaveBeenCalledTimes(0);
+ 
+     mocks.extractTextOnly.mockClear();
+     const pedido = construirPedidoOCRRevisado({
+--- docs/evidencias/2026-11-28-ia03-b3-3a/baseline/ia_rotas_autenticacao.test.js
++++ tests/integration/ia_rotas_autenticacao.test.js
+@@ -1,4 +1,5 @@
+ import { comRevisaoAdaptacoes } from '../fixtures/revisaoConteudoIA';
++import { comRevisaoRedacao, comRevisaoArquivoOCR } from '../fixtures/revisaoRotasEstritasB33';
+ /**
+  * Testes de Integração — Pacote A: Autenticação, Origem, Django Schema/64KB,
+  * Sanitização/no-store e Sucesso Realista nas 7 Rotas Legadas de IA.
+@@ -30,19 +31,19 @@
+ import { POST as postAiTest } from '@/app/api/ai/test/route';
+ import { POST as postCalendario } from '@/app/api/calendario/importar/route';
+ 
+-const PAYLOAD_CORRIGIR = {
++const PAYLOAD_CORRIGIR = comRevisaoRedacao({
+   text: 'A Constituição Federal de 1988 assegura o direito à educação e à cidadania plena no Brasil.',
+   essayTheme: 'Desafios da educação digital no Brasil',
+   depth: 'basic',
+   competencies: 'todas',
+-};
++});
+ const RESPOSTA_IA_CORRIGIR =
+   '```json\n{"c1":160,"c2":160,"c3":160,"c4":160,"c5":160,"total":800,"anulada":false}\n```\n### Avaliação pedagógica\nBom desenvolvimento argumentativo.';
+ 
+-const PAYLOAD_EXTRAIR = {
++const PAYLOAD_EXTRAIR = comRevisaoArquivoOCR({
+   imageBase64: 'aW1hZ2VtZGV0ZXN0ZQ==',
+   mediaType: 'image/png',
+-};
++});
+ 
+ const PAYLOAD_AGENTES = {
+   agentId: 'ensino-medio',
+--- docs/evidencias/2026-11-28-ia03-b3-3a/baseline/ia_minimizacao_redacao_b1.test.js
++++ tests/integration/ia_minimizacao_redacao_b1.test.js
+@@ -44,6 +44,7 @@
+ import { MASTER_ENEM_PROMPT } from '@/lib/redacao/constants';
+ import { generateCorrection } from '@/lib/redacao/ai-provider';
+ import { POST as postCorrigir } from '@/app/api/corrigir/route';
++import { comRevisaoRedacao } from '../fixtures/revisaoRotasEstritasB33';
+ 
+ const SENTINELAS_PROIBIDAS = [
+   'SENTINELA_NOME_CAROLINA_MENDES_901',
+@@ -75,7 +76,7 @@
+   return new Request('http://localhost:3000/api/corrigir', {
+     method: 'POST',
+     headers,
+-    body: JSON.stringify(body),
++    body: JSON.stringify(comRevisaoRedacao(body)),
+   });
+ }
+ 
+--- docs/evidencias/2026-11-28-ia03-b3-3a/baseline/redacao_extracao_imagem.test.js
++++ tests/integration/redacao_extracao_imagem.test.js
+@@ -26,6 +26,7 @@
+   getMediaTypeFromDataUrl,
+ } from '../../frontend/src/utils/atividades/visionExtractor';
+ import { extractTextOnly } from '../../frontend/src/lib/redacao/ai-provider';
++import { comRevisaoArquivoOCR } from '../fixtures/revisaoRotasEstritasB33';
+ 
+ const AUTH_HEADERS_DOCENTE = {
+   origin: 'http://localhost',
+@@ -229,7 +230,7 @@
+       const req = new Request('http://localhost/api/extrair', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE, ...AI_HEADERS },
+-        body: JSON.stringify({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh', mediaType: 'image/png' }),
++        body: JSON.stringify(comRevisaoArquivoOCR({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh', mediaType: 'image/png' })),
+       });
+ 
+       const res = await POST(req);
+@@ -258,7 +259,7 @@
+       const req = new Request('http://localhost/api/extrair', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE, ...AI_HEADERS },
+-        body: JSON.stringify({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh' }),
++        body: JSON.stringify(comRevisaoArquivoOCR({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh' })),
+       });
+ 
+       const res = await POST(req);
+--- docs/evidencias/2026-11-28-ia03-b3-3a/baseline/redacao_rn73_api.test.js
++++ tests/integration/redacao_rn73_api.test.js
+@@ -7,7 +7,8 @@
+ vi.mock('@/lib/redacao/ai-provider',()=>({generateCorrection:async payload=>{m.generate(payload);return m.result;}}));
+ vi.mock('@/lib/ai-provider-central',()=>({extractUserAIConfigFromHeaders:()=>m.config}));
+ import {POST} from '@/app/api/corrigir/route';
+-const request=body=>new Request('http://localhost/api/corrigir',{method:'POST',headers:{origin:'http://localhost',authorization:'Bearer token-docente-teste'},body:JSON.stringify({text:'Texto de teste',...body})});
++import {comRevisaoRedacao} from '../fixtures/revisaoRotasEstritasB33';
++const request=body=>{const merged={text:'Texto de teste',...body};const valido=typeof merged.text==='string'&&(merged.motivatorText===undefined||merged.motivatorText.length<=25000)&&(merged.depth===undefined||['basic','analyzed','deep'].includes(merged.depth))&&(merged.competencies===undefined||(Array.isArray(merged.competencies)?merged.competencies.length>0&&merged.competencies.every(v=>typeof v==='string'&&/^(c[1-5]|[1-5]|todas|completa)$/i.test(v)):typeof merged.competencies==='string'&&merged.competencies.split(/[,;\s]+/).filter(Boolean).every(v=>/^(c[1-5]|[1-5]|todas|completa)$/i.test(v))));return new Request('http://localhost/api/corrigir',{method:'POST',headers:{origin:'http://localhost',authorization:'Bearer token-docente-teste'},body:JSON.stringify(valido?comRevisaoRedacao(merged):merged)});};
+ beforeEach(()=>m.generate.mockClear());
+ it('RN73 rota recusa JSON incompleto com erro 422',async()=>{m.result='{"c1":160}';const response=await POST(request({}));expect(response.status).toBe(422);expect((await response.json()).error).toBe('INVALID_ENEM_SCORES');});
+ it('RN73 rota valida parcial e mantém provedor escolhido',async()=>{m.result='{"c1":160,"c3":80,"total":null}';const response=await POST(request({competencies:'c1, c3'}));expect(response.status).toBe(200);expect((await response.json()).scores.total).toBeNull();expect(m.generate.mock.calls[0][0].userConfig.provider).toBe('gemini');});

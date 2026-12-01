@@ -1,0 +1,90 @@
+
+> simuladoapp-edu@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.mjs took 23ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.0s
+  Running TypeScript ...
+  Finished TypeScript in 24ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/50) ...
+  Generating static pages using 7 workers (12/50) 
+  Generating static pages using 7 workers (24/50) 
+  Generating static pages using 7 workers (37/50) 
+✓ Generating static pages using 7 workers (50/50) in 3.3s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /adaptacoes
+├ ○ /agentes
+├ ○ /agentes/linguagens
+├ ○ /aluno
+├ ƒ /aluno/atividade/[id]
+├ ○ /aluno/aula-gamificada
+├ ƒ /aluno/aula-gamificada/[codigo]
+├ ○ /aluno/aula-gamificada/salas
+├ ○ /aluno/notas
+├ ○ /aluno/revisao
+├ ○ /aluno/revisar
+├ ○ /analytics
+├ ƒ /api/adaptacoes/extrair-documento
+├ ƒ /api/adaptacoes/gerar
+├ ƒ /api/adaptacoes/imagem
+├ ƒ /api/adaptacoes/imagem-fallback
+├ ƒ /api/adaptacoes/verificar-imagem
+├ ƒ /api/agentes
+├ ƒ /api/ai/test
+├ ƒ /api/aluno/atividade/[id]
+├ ƒ /api/aluno/boletim
+├ ƒ /api/aluno/entregar
+├ ƒ /api/aluno/login
+├ ƒ /api/aluno/logout
+├ ƒ /api/aluno/redacao/[id]
+├ ƒ /api/aluno/sessao
+├ ƒ /api/alunos/acessos
+├ ƒ /api/apresentacoes/gerar
+├ ƒ /api/apresentacoes/narrar
+├ ƒ /api/assistencia-ia
+├ ƒ /api/aula-gamificada/[...partes]
+├ ƒ /api/calendario/importar
+├ ƒ /api/corrigir
+├ ƒ /api/extrair
+├ ƒ /api/integracao/simulado
+├ ƒ /api/maritaca
+├ ƒ /api/publicar-notas
+├ ƒ /api/recursos-visuais
+├ ƒ /api/revisao-autonoma/[...partes]
+├ ƒ /api/revisao/[...partes]
+├ ○ /atividades
+├ ○ /aula-gamificada
+├ ƒ /aula-gamificada/projecao/[codigo]
+├ ○ /aula-gamificada/revisao-autonoma
+├ ƒ /aula-gamificada/sala/[codigo]
+├ ○ /aula-gamificada/salas
+├ ○ /calendario
+├ ○ /diario
+├ ○ /horario
+├ ○ /meuhorario
+├ ○ /planejamento
+├ ○ /planejamento/apresentacoes
+├ ƒ /planejamento/recursos-visuais
+├ ○ /preview-arte-em-jogo
+├ ○ /redacao
+├ ○ /redacao/aluno
+├ ƒ /redacao/aluno/[id]
+├ ○ /redacao/criterios
+├ ○ /redacao/desempenho
+├ ○ /revisao
+├ ƒ /revisao/projecao/[codigo]
+└ ƒ /revisao/sala/[codigo]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

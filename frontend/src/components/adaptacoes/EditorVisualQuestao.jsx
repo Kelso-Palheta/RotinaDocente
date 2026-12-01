@@ -11,12 +11,13 @@ import {
 import { obterPixelsReferencia } from "@/aplicacao/adaptacoes/arquivoVisual";
 import { ReferenciaVisual } from "./ReferenciaVisual";
 import { restaurarVersaoVisual } from "@/dominio/adaptacoes/documentoVisual";
+import { obterHeadersAutenticadosIA } from "@/utils/aiHeaders";
+import { obterContaAtualIA } from "@/infraestrutura/ai/sessaoClienteIA";
 export function EditorVisualQuestao({
   questao: q,
   onChange,
   professorId,
   temChave,
-  getAIHeaders,
   disciplina,
   anoEscolar,
   necessidades = [],
@@ -28,17 +29,41 @@ export function EditorVisualQuestao({
     [erro, setErro] = useState(""),
     [conferido, setConferido] = useState(false),
     [dados, setDados] = useState(""),
-    [falhou, setFalhou] = useState(false);
+    [falhou, setFalhou] = useState(false),
+    [sessaoInvalidada, setSessaoInvalidada] = useState(false);
   const questaoAtual = useRef(q);
   useEffect(() => {
     questaoAtual.current = q;
   }, [q]);
   const controle = useRef(null),
-    vivo = useRef(true);
+    vivo = useRef(true),
+    emAndamento = useRef(false),
+    operacaoAtivaId = useRef(0),
+    professorAtual = useRef(professorId ?? null),
+    professorAnterior = useRef(professorId),
+    sessaoInvalidadaRef = useRef(false);
+  useEffect(() => {
+    professorAtual.current = professorId ?? null;
+    if (professorAnterior.current === professorId) return;
+    professorAnterior.current = professorId;
+    operacaoAtivaId.current += 1;
+    emAndamento.current = false;
+    controle.current?.abort();
+    controle.current = null;
+    setOcupado(false);
+    setSessaoInvalidada(false);
+    sessaoInvalidadaRef.current = false;
+    setErro("");
+  }, [professorId]);
+  useEffect(() => {
+    sessaoInvalidadaRef.current = sessaoInvalidada;
+  }, [sessaoInvalidada]);
   useEffect(() => {
     vivo.current = true;
     return () => {
       vivo.current = false;
+      operacaoAtivaId.current += 1;
+      emAndamento.current = false;
       controle.current?.abort();
     };
   }, []);
@@ -64,21 +89,69 @@ export function EditorVisualQuestao({
   };
   const mudarPlano = (campo, valor) =>
     atualizar({ ...q, planoVisual: { ...plano, [campo]: valor } });
+  function capturarOrigem(operacaoId) {
+    const referencia = questaoAtual.current || q;
+    return Object.freeze({
+      operacaoId,
+      conta: obterContaAtualIA(),
+      professorId: professorAtual.current ?? null,
+      questaoId: referencia?.id ?? q.id,
+      assinatura: assinaturaVisual(referencia),
+    });
+  }
+  function verificarOrigemPosAwait(origem, signal, tipoOperacao) {
+    if (
+      !vivo.current ||
+      signal.aborted ||
+      operacaoAtivaId.current !== origem.operacaoId
+    ) {
+      return "abortada";
+    }
+    if (
+      obterContaAtualIA() !== origem.conta ||
+      (professorAtual.current ?? null) !== origem.professorId
+    ) {
+      sessaoInvalidadaRef.current = true;
+      setSessaoInvalidada(true);
+      setErro(
+        "A sessão docente mudou durante a operação. A resposta anterior foi descartada.",
+      );
+      return "sessao";
+    }
+    const questaoVigente = questaoAtual.current || q;
+    if (
+      questaoVigente?.id !== origem.questaoId ||
+      assinaturaVisual(questaoVigente) !== origem.assinatura
+    ) {
+      setErro(
+        tipoOperacao === "verificar"
+          ? "A questão mudou durante a conferência. Confira a versão atual novamente."
+          : "A questão mudou durante a geração. A resposta antiga foi descartada; produza outra imagem.",
+      );
+      return "questao";
+    }
+    return "ok";
+  }
   async function produzir() {
-    if (ocupado) return false;
-    const assinaturaInicio = assinaturaVisual(q);
+    if (emAndamento.current || ocupado || bloqueado) return false;
+    const usaIA = modo !== "manter" && !exato;
+    if (usaIA && sessaoInvalidadaRef.current) return false;
+    emAndamento.current = true;
+    const operacaoId = ++operacaoAtivaId.current;
+    const origem = capturarOrigem(operacaoId);
+    const controller = new AbortController();
+    controle.current = controller;
     setErro("");
     setOcupado(true);
     setConferido(false);
-    controle.current = new AbortController();
     try {
-      let imagemUrl, metadados, origem, modelo;
+      let imagemUrl, metadados, origemImagem, modelo;
       let planoFinal = plano;
       if (modo === "manter") {
         if (!q.visual?.original)
           throw new Error("Envie a imagem original primeiro.");
         ({ imagemUrl, metadados } = q.visual.original);
-        origem = "original";
+        origemImagem = "original";
       } else if (exato) {
         planoFinal = {
           ...plano,
@@ -99,23 +172,31 @@ export function EditorVisualQuestao({
             : {}),
         };
         const desenho = gerarDesenhoExato(planoFinal);
-        ({ imagemUrl, metadados, origem } = desenho);
+        ({ imagemUrl, metadados, origem: origemImagem } = desenho);
       } else {
         if (!temChave)
           throw new Error("Conecte sua chave de IA para produzir a imagem.");
+        const authHeaders = await obterHeadersAutenticadosIA({
+          signal: controller.signal,
+          contaEsperada: origem.professorId || origem.conta || undefined,
+        });
+        if (verificarOrigemPosAwait(origem, controller.signal, "produzir") !== "ok")
+          return false;
         const referenciaOriginal =
           modo === "adaptar"
             ? await obterPixelsReferencia(
                 q.visual?.original?.imagemUrl,
-                controle.current.signal,
+                controller.signal,
               )
             : undefined;
+        if (verificarOrigemPosAwait(origem, controller.signal, "produzir") !== "ok")
+          return false;
         if (modo === "adaptar" && !referenciaOriginal)
           throw new Error("Envie o original para adaptar.");
         const res = await fetch("/api/adaptacoes/imagem", {
           method: "POST",
-          signal: controle.current.signal,
-          headers: { "Content-Type": "application/json", ...getAIHeaders() },
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", ...authHeaders },
           body: JSON.stringify({
             versaoVisual: 2,
             modoVisual: modo,
@@ -128,31 +209,46 @@ export function EditorVisualQuestao({
             necessidades,
           }),
         });
+        if (verificarOrigemPosAwait(origem, controller.signal, "produzir") !== "ok")
+          return false;
         const r = await res.json();
+        if (verificarOrigemPosAwait(origem, controller.signal, "produzir") !== "ok")
+          return false;
         if (!res.ok)
           throw new Error(r.error || "Não foi possível gerar a imagem.");
         ({ imagemUrl, metadados, modelo } = r);
-        origem = modo === "adaptar" ? "adaptada" : "gerada";
+        origemImagem = modo === "adaptar" ? "adaptada" : "gerada";
       }
-      if (!vivo.current || controle.current.signal.aborted) return false;
-      if (assinaturaVisual(questaoAtual.current) !== assinaturaInicio) {
-        setErro(
-          "A questão mudou durante a geração. A resposta antiga foi descartada; produza outra imagem.",
-        );
+      if (!vivo.current || controller.signal.aborted || operacaoAtivaId.current !== operacaoId)
+        return false;
+      if (
+        (usaIA && verificarOrigemPosAwait(origem, controller.signal, "produzir") !== "ok") ||
+        (!usaIA && assinaturaVisual(questaoAtual.current) !== origem.assinatura)
+      ) {
+        if (!usaIA) {
+          setErro(
+            "A questão mudou durante a geração. A resposta antiga foi descartada; produza outra imagem.",
+          );
+        }
         return false;
       }
+      const proxima = substituirImagem(q, imagemUrl, metadados, origemImagem);
       atualizar({
-        ...substituirImagem(q, imagemUrl, metadados, origem),
+        ...proxima,
         planoVisual: planoFinal,
         visual: {
-          ...substituirImagem(q, imagemUrl, metadados, origem).visual,
+          ...proxima.visual,
           modelo,
           planoImagem: planoFinal,
         },
       });
       return true;
     } catch (e) {
-      if (vivo.current)
+      if (e?.code === "AI_ACCOUNT_CHANGED" && vivo.current) {
+        sessaoInvalidadaRef.current = true;
+        setSessaoInvalidada(true);
+      }
+      if (vivo.current && operacaoAtivaId.current === operacaoId)
         setErro(
           e.name === "AbortError"
             ? "Operação cancelada. A versão anterior foi preservada."
@@ -160,7 +256,10 @@ export function EditorVisualQuestao({
         );
       return false;
     } finally {
-      if (vivo.current) setOcupado(false);
+      if (operacaoAtivaId.current === operacaoId) {
+        emAndamento.current = false;
+        if (vivo.current) setOcupado(false);
+      }
     }
   }
   const produzirRef = useRef(produzir);
@@ -172,45 +271,81 @@ export function EditorVisualQuestao({
     [registroLote, q.id],
   );
   async function verificar() {
-    const assinaturaInicio = assinaturaVisual(q);
+    if (
+      emAndamento.current ||
+      ocupado ||
+      bloqueado ||
+      sessaoInvalidadaRef.current ||
+      !temChave ||
+      exato
+    )
+      return false;
+    emAndamento.current = true;
+    const operacaoId = ++operacaoAtivaId.current;
+    const origem = capturarOrigem(operacaoId);
+    const controller = new AbortController();
+    controle.current = controller;
     setErro("");
     setOcupado(true);
-    controle.current = new AbortController();
     try {
+      const authHeaders = await obterHeadersAutenticadosIA({
+        signal: controller.signal,
+        contaEsperada: origem.professorId || origem.conta || undefined,
+      });
+      if (verificarOrigemPosAwait(origem, controller.signal, "verificar") !== "ok")
+        return false;
       const imagemUrl = await obterPixelsReferencia(
         q.imagemUrl,
-        controle.current.signal,
+        controller.signal,
       );
+      if (verificarOrigemPosAwait(origem, controller.signal, "verificar") !== "ok")
+        return false;
+      const referenciaOriginal = q.visual?.original
+        ? await obterPixelsReferencia(
+            q.visual.original.imagemUrl,
+            controller.signal,
+          )
+        : undefined;
+      if (verificarOrigemPosAwait(origem, controller.signal, "verificar") !== "ok")
+        return false;
       const res = await fetch("/api/adaptacoes/verificar-imagem", {
         method: "POST",
-        signal: controle.current.signal,
-        headers: { "Content-Type": "application/json", ...getAIHeaders() },
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({
           imagemUrl,
           enunciado: q.enunciado,
           planoVisual: plano,
           descricaoApoio: q.apoioVisualDescricao,
-          referenciaOriginal: q.visual?.original
-            ? await obterPixelsReferencia(
-                q.visual.original.imagemUrl,
-                controle.current.signal,
-              )
-            : undefined,
+          referenciaOriginal,
         }),
       });
+      if (verificarOrigemPosAwait(origem, controller.signal, "verificar") !== "ok")
+        return false;
       const r = await res.json();
+      if (verificarOrigemPosAwait(origem, controller.signal, "verificar") !== "ok")
+        return false;
       if (!res.ok) throw new Error(r.error || "Falha ao conferir imagem.");
-      if (vivo.current && !controle.current.signal.aborted) {
-        if (assinaturaVisual(questaoAtual.current) !== assinaturaInicio)
-          throw new Error(
-            "A questão mudou durante a conferência. Confira a versão atual novamente.",
-          );
-        atualizar({ ...q, visual: { ...q.visual, verificacao: r } });
-      }
+      atualizar({ ...q, visual: { ...q.visual, verificacao: r } });
+      return true;
     } catch (e) {
-      if (vivo.current) setErro(e.message);
+      if (e?.code === "AI_ACCOUNT_CHANGED" && vivo.current) {
+        sessaoInvalidadaRef.current = true;
+        setSessaoInvalidada(true);
+      }
+      if (vivo.current && operacaoAtivaId.current === operacaoId) {
+        setErro(
+          e.name === "AbortError"
+            ? "Operação cancelada. A versão anterior foi preservada."
+            : e.message,
+        );
+      }
+      return false;
     } finally {
-      if (vivo.current) setOcupado(false);
+      if (operacaoAtivaId.current === operacaoId) {
+        emAndamento.current = false;
+        if (vivo.current) setOcupado(false);
+      }
     }
   }
   function aprovar() {
@@ -246,6 +381,7 @@ export function EditorVisualQuestao({
             <figcaption className="text-xs font-bold mb-1">
               Original — {q.visual.original.nome || "referência"}
             </figcaption>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={q.visual.original.imagemUrl}
               alt="Imagem original para comparação"
@@ -269,6 +405,7 @@ export function EditorVisualQuestao({
                 rel="noreferrer"
                 title="Abrir imagem para ampliar"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={q.imagemUrl}
                   alt={q.apoioVisualDescricao || "Figura pendente de descrição"}
@@ -292,7 +429,7 @@ export function EditorVisualQuestao({
           Configurar e revisar imagem
         </summary>
         <fieldset
-          disabled={ocupado || bloqueado}
+          disabled={ocupado || bloqueado || (sessaoInvalidada && !exato && modo !== "manter")}
           className="space-y-3 disabled:opacity-60"
         >
           <ReferenciaVisual
@@ -538,7 +675,7 @@ export function EditorVisualQuestao({
           <div className="space-y-2 border-t pt-3">
             <button
               type="button"
-              disabled={ocupado || !temChave || exato}
+              disabled={ocupado || bloqueado || sessaoInvalidada || !temChave || exato}
               onClick={verificar}
               className="text-xs underline font-bold"
             >

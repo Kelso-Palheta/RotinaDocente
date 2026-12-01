@@ -1,0 +1,7 @@
+{
+  "tests/unit/components/atividades/MaterialFalhaSeguro.test.jsx": "85b95471b53ac7897ac162f3637bbf41a4619c2ffe77d2ba0fd93cf5e710e914",
+  "tests/unit/components/atividades/MaterialVisual.test.jsx": "e20cfda26a0f50b0a86ce4c7b16cfa26e47c4c5897efc60e9654370f2e89e273",
+  "tests/unit/components/calendario/ImportPlanejamentoSeguro.test.jsx": "c5f81d0c260fdbac841addf2a7cb5d28c6148e35a9681ee36619417dbe023ee7",
+  "tests/unit/components/aula-gamificada/CorrecoesRevisaoInterface.test.jsx": "0cf15a0afeecf032639140a6fad91fb9856671d03ac1bbbf03b640fab244900c",
+  "tests/unit/components/aula-gamificada/GeradorIA.test.jsx": "3740e2532f0b1ba252e25b717ad70602cae59a16acaf69686da36a18a222d40d"
+}

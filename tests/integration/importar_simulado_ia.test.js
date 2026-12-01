@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('@/utils/atividades/documentExtractor',()=>({extractTextFromDocument:vi.fn(async()=>({texto:'ANA LUCIA 7,5\nBRUNO SOUZA 8,0'}))}));
-vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:vi.fn(()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste','x-user-ai-model':'gemini-teste'}))}));
+const lerHeadersMock=vi.hoisted(()=>vi.fn(()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'teste','x-user-ai-model':'gemini-teste'})));
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:lerHeadersMock,obterHeadersAutenticadosIA:vi.fn(async()=>{const h=lerHeadersMock();if(!h?.['x-user-ai-key'])throw Object.assign(new Error('AI_KEY_REQUIRED: Conecte sua chave de IA para importar notas do simulado.'),{code:'AI_KEY_REQUIRED'});return {...h,authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'};})}));
 import { extrairNotasSimulado } from '@/utils/diario/importarSimuladoIA';
 import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
 import { getClientAIHeaders } from '@/utils/aiHeaders';

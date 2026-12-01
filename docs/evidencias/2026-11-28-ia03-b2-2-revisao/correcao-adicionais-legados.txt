@@ -1,0 +1,650 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+stderr | ../tests/unit/components/adaptacoes/UploadVisual.test.jsx > gerador adaptado aceita fotografia e preenche conteúdo revisável
+[2026-11-29T00:29:26.565Z]  @firebase/firestore: Firestore (12.19.0): GrpcConnection RPC 'Listen' stream 0x21c38c91 error. Code: 7 Message: 7 PERMISSION_DENIED: Cloud Firestore API has not been used in project demo-project before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=demo-project then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+
+stderr | ../tests/unit/components/adaptacoes/UploadVisual.test.jsx > gerador adaptado aceita fotografia e preenche conteúdo revisável
+[2026-11-29T00:29:26.567Z]  @firebase/firestore: Firestore (12.19.0): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=permission-denied]: 7 PERMISSION_DENIED: Cloud Firestore API has not been used in project demo-project before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=demo-project then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+This typically indicates that your device does not have a healthy Internet connection at the moment. The client will operate in offline mode until it is able to successfully connect to the backend.
+
+stderr | ../tests/unit/components/adaptacoes/UploadVisual.test.jsx > gerador adaptado aceita fotografia e preenche conteúdo revisável
+[2026-11-29T00:29:26.809Z]  @firebase/firestore: Firestore (12.19.0): GrpcConnection RPC 'Listen' stream 0x21c38c92 error. Code: 7 Message: 7 PERMISSION_DENIED: Cloud Firestore API has not been used in project demo-project before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=demo-project then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+
+ ❯ |dom| ../tests/unit/components/adaptacoes/UploadVisual.test.jsx (1 test | 1 failed) 1206ms
+   × gerador adaptado aceita fotografia e preenche conteúdo revisável 1202ms
+ ❯ |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx (8 tests | 1 failed) 2105ms
+   × trocar imagem por PDF remove a referência visual anterior 1050ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/adaptacoes/UploadVisual.test.jsx > gerador adaptado aceita fotografia e preenche conteúdo revisável
+TestingLibraryElementError: Unable to find an element with the display value: Texto da página fotografada..
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"arte-barra-roxa sticky top-0 z-40 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-3"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"p-2 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 hover:bg-[#f3edff] text-white hover:text-[#5411b8] transition-colors"[39m
+              [33mhref[39m=[32m"/"[39m
+              [33mtitle[39m=[32m"Voltar ao Painel Principal"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m12 19-7-7 7-7"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M19 12H5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"w-9 h-9 rounded-xl bg-[#f3edff] border border-[#e7dbfd] text-[#6315d9] flex items-center justify-center shadow-xs"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-heart-handshake"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"20"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"20"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</div>[39m
+              [36m<div>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"arte-titulo-cartaz text-base sm:text-lg leading-tight"[39m
+                [36m>[39m
+                  [0mAtividades Adaptadas & Educação Inclusiva[0m
+                [36m</h1>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"text-[11px] text-white/90"[39m
+                [36m>[39m
+                  [0mDesenho Universal para a Aprendizagem (DUA) • LBI nº 13.146/2015[0m
+                [36m</p>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+              [33mid[39m=[32m"btn-abrir-banco-atividades"[39m
+              [33mtitle[39m=[32m"Acessar o Banco de Atividades salvas e reaproveitar para novos alunos"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-folder-open text-[#6315d9]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"15"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"15"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"hidden sm:inline"[39m
+              [36m>[39m
+                [0mBanco de[0m
+              [36m</span>[39m
+              [0m Atividades[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+              [33mid[39m=[32m"btn-abrir-banco-pei"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-users"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"15"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"15"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"arte-barra-roxa sticky top-0 z-40 print:hidden"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-3"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"p-2 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 hover:bg-[#f3edff] text-white hover:text-[#5411b8] transition-colors"[39m
+              [33mhref[39m=[32m"/"[39m
+              [33mtitle[39m=[32m"Voltar ao Painel Principal"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"18"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"18"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m12 19-7-7 7-7"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M19 12H5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</a>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"w-9 h-9 rounded-xl bg-[#f3edff] border border-[#e7dbfd] text-[#6315d9] flex items-center justify-center shadow-xs"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-heart-handshake"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"20"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"20"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</div>[39m
+              [36m<div>[39m
+                [36m<h1[39m
+                  [33mclass[39m=[32m"arte-titulo-cartaz text-base sm:text-lg leading-tight"[39m
+                [36m>[39m
+                  [0mAtividades Adaptadas & Educação Inclusiva[0m
+                [36m</h1>[39m
+                [36m<p[39m
+                  [33mclass[39m=[32m"text-[11px] text-white/90"[39m
+                [36m>[39m
+                  [0mDesenho Universal para a Aprendizagem (DUA) • LBI nº 13.146/2015[0m
+                [36m</p>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+              [33mid[39m=[32m"btn-abrir-banco-atividades"[39m
+              [33mtitle[39m=[32m"Acessar o Banco de Atividades salvas e reaproveitar para novos alunos"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-folder-open text-[#6315d9]"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"15"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"15"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"hidden sm:inline"[39m
+              [36m>[39m
+                [0mBanco de[0m
+              [36m</span>[39m
+              [0m Atividades[0m
+            [36m</button>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"px-3.5 py-1.5 rounded-xl border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white hover:bg-[#f3edff] text-xs font-bold text-[#25104a] hover:text-[#5411b8] transition-all flex items-center gap-1.5 shadow-2xs"[39m
+              [33mid[39m=[32m"btn-abrir-banco-pei"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-users"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"15"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"15"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/adaptacoes/UploadVisual.test.jsx:15:30
+     13|  const file = new File(['imagem'], 'livro.png', { type: 'image/png' });
+     14|  fireEvent.change(input, { target: { files: [file] } });
+     15|  const editor = await screen.findByDisplayValue('Texto da página fotog…
+       |                              ^
+     16|  expect(extractTextFromDocument).toHaveBeenCalledWith(file, { allowIma…
+     17|  fireEvent.change(editor, { target: { value: 'Conteúdo revisado.' } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx > trocar imagem por PDF remove a referência visual anterior
+TestingLibraryElementError: Unable to find an element with the alt text: Fonte original da redação; ampliar para conferir
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mdisabled[39m=[32m""[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mdisabled[39m=[32m""[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/redacao/CriacaoSegura.test.jsx:103:15
+    101|  render(<Correcao/>);await screen.findByLabelText('Nome do aluno');
+    102|  fireEvent.change(screen.getByLabelText('Enviar redação'),{target:{fil…
+    103|  await screen.findByAltText('Fonte original da redação; ampliar para c…
+       |               ^
+    104|  await waitFor(()=>expect(screen.getByLabelText('Texto original / tran…
+    105|  fireEvent.change(screen.getByLabelText('Enviar redação'),{target:{fil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 11 passed (13)
+   Start at  21:29:22
+   Duration  4.33s (transform 1.48s, setup 939ms, import 3.56s, tests 4.64s, environment 2.93s)
+

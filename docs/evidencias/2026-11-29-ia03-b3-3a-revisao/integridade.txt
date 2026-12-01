@@ -1,0 +1,4 @@
+29/11/2026 — verificação independente pelo chat
+17/17 hashes protegidos intactos; cinco cópias anteriores coincidem com os hashes de baseline.
+209 cadeias AST conferidas; apenas duas inversões autorizadas no cenário legado B2.2.
+Diff das cinco fixtures regenerado e inspecionado nesta revisão.

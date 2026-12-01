@@ -8,7 +8,7 @@ import { MODALIDADES_PADRAO, normalizarCodigoSala } from './constantes';
 import { obterMinhasAvaliacoes, obterRelatorioSala } from './api';
 
 function SalaAlunoConectada({ codigo, loginKey, onTrocarSala }) {
-  const { estado, conexao, erro, ocupado, reconectar, enviarResposta } = useSalaGamificada({
+  const { estado, conexao, erro, ocupado, reconectar, enviarResposta, enviarComando } = useSalaGamificada({
     codigo,
     papel: 'aluno',
     contextoUid: loginKey,
@@ -59,6 +59,7 @@ function SalaAlunoConectada({ codigo, loginKey, onTrocarSala }) {
           ocupado={ocupado}
           erro={erro}
           onResponder={enviarResposta}
+          onAvancar={() => enviarComando('avancar_remoto').catch(() => {})}
           onReconectar={reconectar}
         />
       )}
@@ -91,7 +92,7 @@ export function AcessoAlunoView({ codigoInicial = '' }) {
           if (ativo) {
             setSessao(null);
             setSalaAtiva('');
-            setErroSessao('Faça login no Portal do Aluno para participar da Aula Gamificada.');
+            setErroSessao('Faça login no Portal do Aluno para participar da Aula Game.');
           }
           return;
         }
@@ -103,8 +104,12 @@ export function AcessoAlunoView({ codigoInicial = '' }) {
         if (!dados?.authenticated || !dados?.aluno?.loginKey) {
           setSessao(null);
           setSalaAtiva('');
-          setErroSessao('Faça login no Portal do Aluno para participar da Aula Gamificada.');
+          setErroSessao('Faça login no Portal do Aluno para participar da Aula Game.');
           return;
+        }
+        const resultado = new URLSearchParams(window.location.search).get('resultado');
+        if (resultado && /^[A-Z0-9]{4,12}$/.test(resultado)) {
+          obterRelatorioSala({codigo:resultado,signal:controller.signal}).then(r=>{if(ativo)setRelatorioAluno(r);}).catch(e=>{if(ativo)setErroRelatorio(e.message||'Não foi possível abrir o resultado.');});
         }
         setSessao(dados.aluno);
         setErroSessao(null);
@@ -156,7 +161,7 @@ export function AcessoAlunoView({ codigoInicial = '' }) {
       <section className="arte-banner-festival arte-cartaz w-full max-w-lg p-6 sm:p-8 text-white space-y-5">
         <div className="space-y-1.5">
           <span className="arte-selo">Portal do Aluno · {MODALIDADES_PADRAO.length} Jogos ao Vivo</span>
-          <h1 className="font-head text-3xl font-black text-white">Aula Gamificada</h1>
+          <h1 className="font-head text-3xl font-black text-white">Aula Game</h1>
         </div>
 
         {erroSessao && (

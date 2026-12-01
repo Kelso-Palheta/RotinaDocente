@@ -5,6 +5,7 @@ import { EditorVisualQuestao } from '@/components/adaptacoes/EditorVisualQuestao
 import { VisualizadorAtividadeAdaptada } from '@/components/adaptacoes/VisualizadorAtividadeAdaptada';
 vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({user:{uid:'professor'}})}));
 vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({temChave:true,getAIHeaders:()=>({})})}));
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 vi.mock('@/lib/firebase-atividades',()=>({createAtividade:vi.fn(),createTokensForAtividade:vi.fn()}));
 const URL='data:image/png;base64,bm92YQ==';
 const q={id:'q1',numero:1,enunciado:'Observe a figura.',apoioVisualDescricao:'Descrição revisada',planoVisual:{tipo:'ilustracao',descricao:'Cena didática',larguraCm:10}};

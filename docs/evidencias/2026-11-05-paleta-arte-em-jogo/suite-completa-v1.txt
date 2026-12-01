@@ -1,0 +1,1031 @@
+
+ RUN  v4.1.11 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/unit/paleta_petroleo_salvia.test.js (9 tests | 1 failed) 132ms
+     × declara os papéis aprovados nos tokens centrais 8ms
+ ❯ |node| ../tests/integration/padrao_visual_redacao.test.js (4 tests | 3 failed) 9ms
+     × a tela de correção usa os tokens de marca (petróleo #0f766e, verde-petróleo #123c3a, btn-brand) 5ms
+     × o renderizador de feedback usa acento petróleo no lugar do violeta 1ms
+     × a visão do resultado pelo aluno usa os tokens de marca 1ms
+ ❯ |node| ../tests/unit/paleta_superficies_escuras.test.js (1 test | 1 failed) 6ms
+   × PV-15: a marca continua legível nos cabeçalhos e rodapés escuros 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| ../tests/unit/paleta_petroleo_salvia.test.js > PV-01/PV-02 — contrato de tokens da identidade petróleo e sálvia > declara os papéis aprovados nos tokens centrais
+AssertionError: token --pink: expected '#6315d9' to be '#0f766e' // Object.is equality
+
+Expected: "#0f766e"
+Received: "#6315d9"
+
+ ❯ ../tests/unit/paleta_petroleo_salvia.test.js:116:45
+    114|     const tokens = lerTokens();
+    115|     for (const [nome, valor] of Object.entries(TOKENS_APROVADOS)) {
+    116|       expect(tokens[nome], `token ${nome}`).toBe(valor);
+       |                                             ^
+    117|     }
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |node| ../tests/unit/paleta_superficies_escuras.test.js > PV-15: a marca continua legível nos cabeçalhos e rodapés escuros
+AssertionError: expected '"use client";\n\nimport { useState } …' to match /Rotina<span className="text-\[#B7D3C8…/
+
+- Expected:
+/Rotina<span className="text-\[#B7D3C8\]">Docente/
+
++ Received:
+"\"use client\";
+
+import { useState } from \"react\";
+import { useRouter } from \"next/navigation\";
+import { useAuth } from \"@/lib/auth-context\";
+import { AcessoRevisao } from \"@/components/revisao/AcessoRevisao\";
+import { PLATFORM_MODULES } from \"@/config/modules\";
+import { temAcessoAoModulo } from \"@/utils/hasModule\";
+import { PLANOS_CONFIG } from \"@/config/planos\";
+import {
+  BookOpen,
+  PenTool,
+  MessageSquare,
+  ClipboardList,
+  Lock,
+  LogOut,
+  X,
+  User,
+  Calendar,
+  BarChart3,
+  ArrowRight,
+  Sparkles,
+  Clock,
+  Key,
+  CheckCircle2,
+  AlertCircle,
+  Cpu,
+  HeartHandshake,
+} from \"lucide-react\";
+import { ProfileModal } from \"@/components/diario/ProfileModal\";
+import { ModalConectarIA } from \"@/components/ai/ModalConectarIA\";
+import { useAIConfig } from \"@/hooks/useAIConfig\";
+import { AIProviders } from \"@/dominio/ai/AIProviders\";
+
+const ICON_MAP = {
+  BookOpen,
+  PenTool,
+  MessageSquare,
+  ClipboardList,
+  Calendar,
+  BarChart3,
+  Clock,
+  HeartHandshake,
+};
+
+function Toast({ message, onClose }) {
+  return (
+    <div
+      className=\"fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-bounce\"
+      style={{ animationDuration: \"0.4s\" }}
+    >
+      <div className=\"flex items-center gap-3 px-5 py-3 rounded-2xl text-sm font-semibold shadow-2xl bg-[#25104a] text-white border border-white/10\">
+        <Lock size={16} className=\"text-[#B9A6EF]\" />
+        <span>{message}</span>
+        <button onClick={onClose} className=\"ml-2 opacity-60 hover:opacity-100 transition-opacity\">
+          <X size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const { user, perfil, creditos, logout } = useAuth();
+  const router = useRouter();
+  const [toast, setToast] = useState(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showAIModal, setShowAIModal] = useState(false);
+
+  const { config, temChave } = useAIConfig();
+
+  const planoAtivoId = perfil?.plano || creditos?.tipo_plano || \"gratuito\";
+  const planoInfo = PLANOS_CONFIG[planoAtivoId] || PLANOS_CONFIG.gratuito;
+
+  const handleCardClick = (mod) => {
+    const temAcesso = temAcessoAoModulo(perfil, mod.id);
+    if (temAcesso) {
+      router.push(mod.path);
+    } else {
+      setToast(
+        `O módulo \"${mod.nome}\" não faz parte do seu plano atual. Faça upgrade para desbloquear.`
+      );
+    }
+  };
+
+  const provAtivo = config?.provider ? AIProviders[config.provider] : null;
+
+  return (
+    <div className=\"min-h-screen bg-[#f3edff] text-[#25104a] font-sans flex flex-col selection:bg-[#6315d9] selection:text-white\">
+      {/* Header Superior Navy */}
+      <header className=\"bg-[#25104a] text-white border-b border-white/10 px-4 sm:px-8 py-4 shadow-md sticky top-0 z-40\">
+        <div className=\"max-w-7xl mx-auto w-full flex items-center justify-between\">
+          {/* Logo Rotina Docente */}
+          <div className=\"flex items-center gap-3\">
+            <div className=\"w-10 h-10 rounded-xl bg-[#6315d9] flex items-center justify-center text-white shadow-md\">
+              <svg
+                width=\"22\"
+                height=\"22\"
+                viewBox=\"0 0 24 24\"
+                fill=\"none\"
+                stroke=\"currentColor\"
+                strokeWidth=\"2.2\"
+                strokeLinecap=\"round\"
+                strokeLinejoin=\"round\"
+              >
+                <path d=\"M22 10v6M2 10l10-5 10 5-10 5z\" />
+                <path d=\"M6 12v5c0 1.1 2.7 2 6 2s6-.9 6-2v-5\" />
+              </svg>
+            </div>
+            <div>
+              <h1 className=\"font-head text-xl font-extrabold tracking-tight text-white leading-none\">
+                Rotina<span className=\"text-[#B9A6EF]\">Docente</span>
+              </h1>
+              <p className=\"text-xs text-white/60 mt-1 flex items-center gap-1.5\">
+                <span className=\"w-1.5 h-1.5 rounded-full bg-[#6315D9]\"></span>
+                Olá, {perfil?.nome || \"Professor(a)\"}
+              </p>
+            </div>
+          </div>
+
+          {/* Ações de Usuário & Botão Conectar IA */}
+          <div className=\"flex items-center gap-2.5 sm:gap-3\">
+            {/* Botão Conectar IA / Status da Chave */}
+            <button
+              onClick={() => setShowAIModal(true)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                temChave
+                  ? \"bg-[#6315D9]/15 text-[#B9A6EF] border border-[#6315D9]/30 hover:bg-[#6315D9]/25\"
+                  : \"bg-[#6315d9] text-white hover:bg-[#5411b8] shadow-md hover:shadow-lg animate-pulse\"
+              }`}
+              title=\"Configurar Chave de Inteligência Artificial\"
+            >
+              <Key size={15} />
+              <span className=\"hidden sm:inline\">
+                {temChave ? `IA: ${provAtivo?.nome || \"Conectada\"}` : \"Conectar IA\"}
+              </span>
+              <span className=\"sm:hidden\">
+                {temChave ? \"IA Ativa\" : \"Conectar IA\"}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setShowProfile(true)}
+              className=\"flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-white/15 transition-all\"
+            >
+              <User size={15} className=\"text-[#B9A6EF]\" />
+              <span className=\"hidden sm:inline\">Perfil</span>
+            </button>
+            <button
+              onClick={logout}
+              className=\"flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white border border-white/15 hover:bg-[#5411b8] hover:border-[#5411b8] transition-all\"
+            >
+              <LogOut size={15} />
+              <span className=\"hidden sm:inline\">Sair</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Conteúdo Principal do Hub */}
+      <main className=\"flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-8 space-y-8\">
+        {/* Banner de Boas-Vindas com Status de IA & Plano */}
+        <div className=\"bg-gradient-to-r from-[#25104a] via-[#1a4844] to-[#25104a] rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-[#25104a]/20 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6\">
+          <div className=\"space-y-3 relative z-10 max-w-2xl\">
+            <div className=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#6315d9] text-white\">
+              <Sparkles size={12} />
+              <span>Painel do Docente</span>
+            </div>
+            <h2 className=\"font-head text-2xl sm:text-3xl font-extrabold text-white tracking-tight\">
+              Seu Hub Pedagógico com Inteligência Artificial
+            </h2>
+            <p className=\"text-sm text-white/70 leading-relaxed\">
+              Toda a sua rotina letiva em 1 clique. Planeje aulas, gere atividades e corrija redações com a sua própria API de IA de preferência.
+            </p>
+
+            {/* Aviso de Chave BYOK */}
+            <div className=\"pt-1\">
+              {temChave ? (
+                <div className=\"inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#6315D9]/15 border border-[#6315D9]/30 text-xs text-[#B9A6EF] font-semibold\">
+                  <CheckCircle2 size={14} />
+                  <span>
+                    Chave própria conectada: <strong className=\"text-white\">{provAtivo?.nome}</strong> ({config?.getMaskedKey()})
+                  </span>
+                  <button
+                    onClick={() => setShowAIModal(true)}
+                    className=\"ml-2 text-white/80 hover:text-white underline text-[11px]\"
+                  >
+                    Gerenciar
+                  </button>
+                </div>
+              ) : (
+                <div className=\"inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#6315d9]/20 border border-[#6315d9]/40 text-xs text-white font-semibold\">
+                  <AlertCircle size={15} className=\"text-[#B9A6EF]\" />
+                  <span>
+                    Nenhuma chave de IA conectada.
+                  </span>
+                  <button
+                    onClick={() => setShowAIModal(true)}
+                    className=\"ml-2 px-2.5 py-1 rounded-lg bg-[#6315d9] hover:bg-[#5411b8] text-white font-extrabold text-[11px] shadow-sm transition-all cursor-pointer\"
+                  >
+                    Conectar agora
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className=\"relative z-10 shrink-0 w-full md:w-auto\">
+            <div className=\"px-5 py-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md space-y-2.5 min-w-[240px]\">
+              <div className=\"flex items-center justify-between gap-2\">
+                <span className=\"text-[11px] text-white/60 font-bold uppercase tracking-wider\">
+                  Plano Ativo
+                </span>
+                <span className=\"text-xs px-2.5 py-0.5 rounded-full font-bold bg-[#6315d9]/20 text-[#B9A6EF] border border-[#6315d9]/30\">
+                  {planoInfo.tag}
+                </span>
+              </div>
+
+              <div className=\"pt-1\">
+                <div className=\"flex items-center justify-between text-xs font-semibold mb-1\">
+                  <span className=\"text-white/80\">Provedor de IA</span>
+                  <span className=\"text-white font-extrabold text-sm\">
+                    {temChave ? provAtivo?.nome : \"Desconectado\"}
+                  </span>
+                </div>
+
+                <div className=\"text-[11px] text-white/60\">
+                  {temChave ? (
+                    <span className=\"flex items-center gap-1 text-[#B9A6EF]\">
+                      <span className=\"w-1.5 h-1.5 rounded-full bg-[#6315D9]\"></span>
+                      Operando com cota própria
+                    </span>
+                  ) : (
+                    <span className=\"flex items-center gap-1 text-[#B9A6EF]\">
+                      <span className=\"w-1.5 h-1.5 rounded-full bg-[#6315D9]\"></span>
+                      Requer chave para recursos IA
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <AcessoRevisao />
+
+        {/* Seção de Módulos */}
+        <div>
+          <div className=\"flex items-center justify-between mb-5\">
+            <h3 className=\"font-head text-base font-bold text-[#25104a] uppercase tracking-wider flex items-center gap-2\">
+              <span className=\"w-2 h-4 bg-[#6315d9] rounded-full\"></span>
+              Ferramentas Disponíveis
+            </h3>
+            <span className=\"text-xs font-semibold text-[#5b4b86]\">
+              {PLATFORM_MODULES.length} módulos ativos
+            </span>
+          </div>
+
+          <div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5\">
+            {PLATFORM_MODULES.map((mod) => {
+              const temAcesso = temAcessoAoModulo(perfil, mod.id);
+              const Icon = ICON_MAP[mod.icon] || BookOpen;
+
+              return (
+                <button
+                  key={mod.id}
+                  type=\"button\"
+                  onClick={() => handleCardClick(mod)}
+                  className={`p-6 rounded-3xl text-left bg-white border border-[#e2d9f7] shadow-sm transition-all duration-300 relative group flex flex-col justify-between min-h-[200px] ${
+                    temAcesso
+                      ? \"hover:shadow-xl hover:border-[#6315d9]/40 hover:-translate-y-1 cursor-pointer\"
+                      : \"opacity-50 cursor-not-allowed bg-[#f3edff]\"
+                  }`}
+                >
+                  {/* Badge de Cadeado */}
+                  {!temAcesso && (
+                    <div className=\"absolute top-4 right-4 p-2 rounded-xl bg-[#f3edff] text-[#5b4b86]\">
+                      <Lock size={16} />
+                    </div>
+                  )}
+
+                  <div className=\"space-y-4\">
+                    {/* Ícone com Fundo Rosa Suave */}
+                    <div className=\"w-12 h-12 rounded-2xl bg-[#f3edff] border border-[#e7dbfd] text-[#6315d9] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform\">
+                      <Icon size={24} />
+                    </div>
+
+                    {/* Título e Descrição */}
+                    <div>
+                      <h4 className=\"font-head font-bold text-lg text-[#25104a] group-hover:text-[#6315d9] transition-colors\">
+                        {mod.nome}
+                      </h4>
+                      <p className=\"text-xs text-[#5b4b86] mt-1.5 leading-relaxed\">
+                        {mod.descricao}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Ação Inferior */}
+                  {temAcesso && (
+                    <div className=\"pt-4 border-t border-[#e2d9f7]/60 flex items-center justify-between text-xs font-bold text-[#6315d9]\">
+                      <span>Abrir ferramenta</span>
+                      <ArrowRight className=\"w-4 h-4 transition-transform group-hover:translate-x-1\" />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+
+      {/* Toast */}
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+
+      {/* Modal de Perfil */}
+      {showProfile && (
+        <ProfileModal
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onOpenAIModal={() => {
+            setShowProfile(false);
+            setShowAIModal(true);
+          }}
+        />
+      )}
+
+      {/* Modal de Conectar Chave de IA (BYOK) */}
+      <ModalConectarIA
+        isOpen={showAIModal}
+        onClose={() => setShowAIModal(false)}
+      />
+    </div>
+  );
+}
+"
+
+ ❯ ../tests/unit/paleta_superficies_escuras.test.js:9:20
+      7|   for (const file of ['components/Dashboard.js', 'components/landing/L…
+      8|     const source = fs.readFileSync(path.join(root, 'frontend/src', fil…
+      9|     expect(source).toMatch(/Rotina<span className="text-\[#B7D3C8\]">D…
+       |                    ^
+     10|   }
+     11| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |node| ../tests/integration/padrao_visual_redacao.test.js > IT-13 (RN-50): Padrão visual petróleo e sálvia do módulo de redação > a tela de correção usa os tokens de marca (petróleo #0f766e, verde-petróleo #123c3a, btn-brand)
+AssertionError: expected '\'use client\';\n\nimport { useEffect…' to match /#0f766e/
+
+- Expected:
+/#0f766e/
+
++ Received:
+"'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useAuth } from '@/lib/auth-context';
+import { usePersistenciaDiario } from '@/hooks/diario/usePersistenciaDiario';
+import { getClientAIHeaders } from '@/utils/aiHeaders';
+import { resolverLoginsAlunos, gerarLoginKey, resolverLoginUnico } from '@/utils/diario/loginAluno';
+import { db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { salvarRedacao } from '@/lib/redacao/repositorio';
+import RevisaoRedacao from '@/components/redacao/RevisaoRedacao';
+import { renderFeedbackText } from '@/lib/redacao/renderFeedback';
+import { RUBRICA_REDACAO } from '@/dominio/redacao/rubrica';
+import { generatePDF } from '@/lib/redacao/pdf-generator';
+
+const COMPETENCIAS = ['c1', 'c2', 'c3', 'c4', 'c5'];
+const field = 'w-full border border-[#B9A6EF] rounded-xl p-3 bg-white text-[#25104a]';
+const box = 'rounded-2xl border border-[#E2D9F7] bg-white p-5 space-y-4';
+const vazio = () => ({ turmaId:'', alunoId:'', nome:'', turmaNome:'', anoLetivo:'', bimestre:1, tema:'', texto:'', motivador:'', depth:'analyzed', competencias:[...COMPETENCIAS], fonte:null });
+const chaveRascunho = uid => `redacao_rascunho_v2_${uid}`;
+const chaveContexto = (uid,form) => `${chaveRascunho(uid)}:contexto:${form.turmaId ? `${encodeURIComponent(form.turmaId)}:${encodeURIComponent(form.alunoId || 'sem-aluno')}` : 'avulsa'}`;
+const readImage = file => new Promise((resolve,reject) => { const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error('Não foi possível abrir a imagem.')); reader.readAsDataURL(file); });
+
+export default function RedacaoPage() {
+  const { user, perfil, loading } = useAuth();
+  const router = useRouter();
+  const diario = usePersistenciaDiario(user?.uid);
+  const [form,setForm] = useState(vazio);
+  const [etapa,setEtapa] = useState('input');
+  const [registro,setRegistro] = useState(null);
+  const [recuperavel,setRecuperavel] = useState(null);
+  const [rascunhos,setRascunhos] = useState([]);
+  const [conta,setConta] = useState(null);
+  const [dirty,setDirty] = useState(false);
+  const [erro,setErro] = useState('');
+  const [aviso,setAviso] = useState('');
+  const [busy,setBusy] = useState('');
+  const [imagem,setImagem] = useState('');
+  const [zoom,setZoom] = useState(false);
+  const [manual,setManual] = useState(false);
+  const [notas,setNotas] = useState({});
+  const [comentario,setComentario] = useState('');
+  const [salvo,setSalvo] = useState(false);
+  const [revisaoDirty,setRevisaoDirty]=useState(false);
+  const uidRef = useRef(user?.uid);
+  const operacao = useRef(0);
+  const emAndamento = useRef(false);
+  uidRef.current = user?.uid;
+
+  useEffect(() => {
+    operacao.current++;
+    setRevisaoDirty(false);setForm(vazio()); setRegistro(null); setEtapa('input'); setDirty(false); setSalvo(false); setImagem(''); setBusy(''); setManual(false); setNotas({}); setComentario(''); setErro('');setAviso('');
+    setConta(user?.uid || null);
+    try { const lista=Object.keys(localStorage).filter(k=>k.startsWith(`${chaveRascunho(user?.uid)}:contexto:`)).flatMap(k=>{try{const d=JSON.parse(localStorage.getItem(k));return d?.userId===user?.uid && typeof d.form?.texto==='string'?[d]:[];}catch{return [];}});setRascunhos(lista);const d=JSON.parse(localStorage.getItem(chaveRascunho(user?.uid)) || 'null'); setRecuperavel(d?.userId===user?.uid && d?.form && typeof d.form.texto==='string' ? d : lista[0] || null); }
+    catch { setRecuperavel(null);setRascunhos([]); }
+  }, [user?.uid]);
+
+  useEffect(() => {
+    if (!dirty || !user?.uid || conta!==user.uid || (!form.texto && !registro && !comentario)) return;
+    try { const data=JSON.stringify({userId:user.uid,form,registro,etapa,manual,notas,comentario,updatedAt:new Date().toISOString()});localStorage.setItem(chaveRascunho(user.uid),data);localStorage.setItem(chaveContexto(user.uid,form),data); }
+    catch { setAviso('O rascunho continua nesta tela, mas não coube no armazenamento local. Copie o texto antes de sair.'); }
+  }, [dirty,form,registro,etapa,manual,notas,comentario,user?.uid,conta]);
+  useEffect(() => {
+    const sair=e=>{ if(dirty || revisaoDirty || busy){e.preventDefault();e.returnValue='';} };
+    window.addEventListener('beforeunload',sair);
+    return ()=>window.removeEventListener('beforeunload',sair);
+  }, [dirty,revisaoDirty,busy]);
+  useEffect(() => { if (!loading && !user) router.replace('/'); }, [loading,user,router]);
+
+  const turmas=(diario.turmas || []).filter(t=>!t.arquivada);
+  const turma=turmas.find(t=>t.id===form.turmaId);
+  const aluno=turma?.alunos?.find(a=>a.id===form.alunoId);
+  const mudar=patch=>{
+    const mudouContexto=('turmaId' in patch && patch.turmaId!==form.turmaId) || ('alunoId' in patch && patch.alunoId!==form.alunoId);
+    if(mudouContexto && (form.texto || registro || comentario)){
+      if(!window.confirm('Trocar aluno ou turma? O rascunho atual ficará guardado neste dispositivo e o novo texto começará vazio.'))return;
+      try{const d={userId:user.uid,form,registro,etapa,manual,notas,comentario,updatedAt:new Date().toISOString()};localStorage.setItem(chaveContexto(user.uid,form),JSON.stringify(d));setRascunhos(prev=>[...prev.filter(r=>chaveContexto(user.uid,r.form)!==chaveContexto(user.uid,form)),d]);}catch{setErro('Não foi possível guardar o rascunho. Copie o texto antes de trocar.');return;}
+      patch={...patch,texto:'',fonte:null};setImagem('');setManual(false);setNotas({});setComentario('');setEtapa('input');
+    }
+    operacao.current++; setForm(f=>({...f,...patch})); setDirty(true); setErro(''); setRegistro(null);setSalvo(false); };
+  const recuperar=()=>{ if(busy)return;operacao.current++;setImagem('');setZoom(false);const d=recuperavel;setForm({...vazio(),...d.form});setRegistro(d.registro || null);setEtapa(d.registro?'result':'input');setManual(Boolean(d.manual));setNotas(d.notas || {});setComentario(d.comentario || '');setDirty(true);setRecuperavel(null);setSalvo(false); };
+  const novo=()=>{ if((dirty || revisaoDirty) && !window.confirm('Iniciar outra redação? O rascunho atual ficará guardado neste dispositivo.')) return;operacao.current++;setForm(vazio());setRegistro(null);setEtapa('input');setDirty(false);setSalvo(false);setRevisaoDirty(false);setManual(false);setNotas({});setComentario('');setImagem('');setErro('');setRecuperavel(null);localStorage.removeItem(chaveRascunho(user.uid)); };
+
+  const importar=async(e,motivador=false)=>{
+    const file=e.target.files?.[0]; e.target.value='';if(!file)return;
+    const ext=file.name.split('.').pop().toLowerCase();
+    const image=file.type.startsWith('image/') || ['heic','heif'].includes(ext);
+    const max=image?7*1024*1024:15*1024*1024;
+    if(file.size>max){setErro(`Arquivo excede ${image?7:15} MB.`);return;}
+    if(!image && !['pdf','docx','txt'].includes(ext)){setErro('Envie imagem, PDF, DOCX ou TXT.');return;}
+    const token=++operacao.current,uid=user.uid;
+    const atual=()=>token===operacao.current && uidRef.current===uid;
+    setBusy(motivador?'Lendo motivadores…':'Lendo arquivo…');setErro('');if(!motivador)setImagem('');
+    try {
+      let text='',preview='';
+      if(ext==='pdf'){
+        const {extractTextFromPDFWithVision}=await import('@/utils/atividades/visionExtractor');
+        text=await extractTextFromPDFWithVision(file,{onProgress:p=>{if(atual())setBusy(`Lendo PDF: página ${p.page || p.pagina || ''}…`);}});
+      } else if(ext==='docx') { const {extractTextFromDocx}=await import('@/utils/atividades/docxExtractor');text=await extractTextFromDocx(file); }
+      else if(ext==='txt') text=await file.text();
+      else {
+        let blob=file;
+        if(['heic','heif'].includes(ext)){ const convert=(await import('heic2any')).default;const result=await convert({blob:file,toType:'image/jpeg',quality:.9});blob=Array.isArray(result)?result[0]:result; }
+        const url=await readImage(blob);
+        preview=url;
+        const {extractTextFromImageVision,getMediaTypeFromDataUrl}=await import('@/utils/atividades/visionExtractor');
+        text=await extractTextFromImageVision(url.split(',')[1],{mediaType:getMediaTypeFromDataUrl(url),...(motivador?{finalidade:'documento'}:{})});
+      }
+      if(!atual())return;
+      if(!text?.trim())throw new Error('Nenhum texto legível. Tente uma foto mais nítida ou outro arquivo.');
+      setForm(f=>({...f,...(motivador?{motivador:text}:{texto:text,fonte:{nome:file.name,tipo:file.type}})}));
+      setDirty(true);setRegistro(null);setSalvo(false);if(!motivador){setImagem(preview);setEtapa('review');}
+    }catch(error){if(atual())setErro(error.message);}
+    finally {if(atual())setBusy('');}
+  };
+
+  const salvar=async(data=registro)=>{
+    if(!data || emAndamento.current)return;
+    emAndamento.current=true;const uid=user.uid;
+    setBusy('Salvando redação…');setErro('');
+    try {
+      const saved=await salvarRedacao(uid,data.id,data);
+      if(uidRef.current!==uid)return;
+      setRegistro(saved || {...data,revision:1});setSalvo(true);setDirty(false);try{localStorage.removeItem(chaveRascunho(uid));localStorage.removeItem(chaveContexto(uid,form));}catch{setAviso('Salvo na nuvem. Não foi possível limpar a cópia local; descarte-a quando o armazenamento estiver disponível.');}setRecuperavel(null);
+    }catch(error){if(uidRef.current===uid){setErro(`Resultado preservado. Não foi possível salvar: ${error.message}`);setDirty(true);}}
+    finally{emAndamento.current=false;if(uidRef.current===uid)setBusy('');}
+  };
+
+  const corrigir=async(usarIA=true)=>{
+    if(emAndamento.current || busy)return;
+    if(!form.texto.trim() || !form.nome.trim() || !form.competencias.length){setErro('Informe aluno, texto e ao menos uma competência.');return;}
+    const token=++operacao.current,uid=user.uid;
+    const atual=()=>token===operacao.current && uidRef.current===uid;
+    emAndamento.current=true;setBusy(usarIA?'Corrigindo com IA…':'Preparando correção manual…');setErro('');
+    try {
+      // A associação usa apenas a seleção explícita; nome digitado nunca seleciona outro aluno.
+      let loginAluno=null,loginKey=null;
+      if(aluno?.dataNascimento){
+        const resolvido=resolverLoginsAlunos(turma.alunos).find(r=>r.aluno.id===aluno.id);
+        const r=await resolverLoginUnico(aluno.nome,aluno.dataNascimento,async login=>{
+          const snap=await getDoc(doc(db,'alunoLogin',await gerarLoginKey(login)));
+          return snap.exists()?{nome:snap.data().nome}:null;
+        },{homonimo:!!resolvido?.homonimo});
+        if(r.conflito)throw new Error('Login em conflito. Confira o cadastro do aluno antes de continuar.');
+        loginAluno=r.login;loginKey=await gerarLoginKey(loginAluno);
+      }
+      let result,scores;
+      if(usarIA){
+        const headers=getClientAIHeaders();
+        if(!headers['x-user-ai-key'])throw new Error('Conecte sua chave de IA no Hub para corrigir com IA. A correção manual continua disponível.');
+        const response=await fetch('/api/corrigir',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify({text:form.texto.trim(),studentName:form.nome,studentClass:form.turmaNome,essayTheme:form.tema,depth:form.depth,competencies:form.competencias,motivatorText:form.motivador})});
+        const data=await response.json();if(!response.ok)throw new Error(data.message || data.error || 'Falha na correção.');
+        result=data.result;scores=data.scores;
+        if(!result || !scores?.items?.length)throw new Error('A IA não retornou avaliação válida. O texto foi preservado.');
+      }else{
+        if(!comentario.trim())throw new Error('Escreva a devolutiva da correção manual.');
+        if(form.competencias.some(c=>notas[c]==='' || notas[c]===undefined))throw new Error('Selecione uma nota para cada competência avaliada.');
+        const items=form.competencias.map(c=>({subject:c.toUpperCase(),A:Number(notas[c]),fullMark:200}));
+        scores={items,total:items.length===5?items.reduce((s,c)=>s+c.A,0):null,modo:items.length===5?'completa':'parcial',anulada:false};result=comentario.trim();
+      }
+      if(!atual())return;
+      const data={id:crypto.randomUUID(),schemaVersion:2,rubricaVersao:RUBRICA_REDACAO.versao,rubricaFonte:RUBRICA_REDACAO.fonte,rubricaHomologada:RUBRICA_REDACAO.homologacaoOficial,userId:uid,studentName:form.nome.trim(),studentClass:form.turmaNome || 'Avulsa',turmaNome:form.turmaNome || 'Avulsa',turmaId:turma?.id || null,alunoId:aluno?.id || null,anoLetivo:turma?.anoLetivo || form.anoLetivo || null,bimestre:Number(form.bimestre),essayTheme:form.tema.trim() || 'Tema livre',originalText:form.texto,motivatorText:form.motivador,fonte:form.fonte,loginAluno,loginKey,result,scoreData:scores.items,totalScore:scores.total,modo:scores.modo || (scores.total===null?'parcial':'completa'),nomeProfessor:perfil?.nome || user?.displayName || 'Professor',assessmentMode:scores.modo || (scores.total===null?'parcial':'completa'),competencias:form.competencias,anulada:!!scores.anulada,motivoAnulacao:scores.motivoAnulacao || '',metodoCorrecao:usarIA?'ia':'manual',status:'corrigido',createdAt:new Date().toISOString(),revision:0};
+      setRegistro(data);setEtapa('result');setDirty(true);setSalvo(false);
+      // O resultado fica visível e no rascunho antes da gravação. Erro repete apenas salvar.
+      emAndamento.current=false;await salvar(data);
+    }catch(error){if(atual()){setErro(error.message);setEtapa('review');}}
+    finally{emAndamento.current=false;if(atual())setBusy('');}
+  };
+
+  if(loading || (user && conta!==user.uid))return <p className=\"p-8\">Carregando Redação…</p>;
+  if(!user)return null;
+  if(!perfil?.modulos_permitidos?.includes('redacao-corretor'))return <p className=\"p-8\">Seu plano não inclui Redação Corrigida. <Link href=\"/\">Voltar ao Hub</Link></p>;
+  const contexto=form.nome ? `${form.turmaNome || 'Avulsa'} · ${form.nome} · ${form.bimestre}º bimestre`:'Selecione turma e aluno ou crie uma redação avulsa.';
+  const label=(texto,children)=><label className=\"block space-y-1\"><span className=\"text-sm font-semibold\">{texto}</span>{children}</label>;
+  return <main onClickCapture={e=>{const link=e.target.closest('a');if(!link)return;if(busy){e.preventDefault();e.stopPropagation();setErro('Aguarde o processamento terminar antes de sair.');}else if((dirty || revisaoDirty) && !window.confirm('Sair desta redação? O texto ficará no rascunho deste dispositivo; a imagem precisará ser reenviada.')){e.preventDefault();e.stopPropagation();}}} className=\"min-h-screen bg-[#F3EDFF] text-[#25104a] p-4 sm:p-8\">
+    <div className=\"max-w-5xl mx-auto space-y-5\">
+      <header className=\"flex flex-wrap items-center justify-between gap-3\"><div><Link href=\"/\" className=\"text-sm underline\">Voltar ao Hub</Link><h1 className=\"text-2xl font-bold\">Redação Corrigida</h1></div><nav className=\"flex flex-wrap gap-3\"><Link className=\"btn-brand-navy rounded-xl px-4 py-2\" href=\"/redacao/desempenho\">Histórico e evolução</Link><Link href=\"/redacao/criterios\" className=\"underline py-2\">Critérios ENEM</Link><button className=\"btn-brand-ghost rounded-xl px-4 py-2\" disabled={!!busy} onClick={novo}>Nova redação</button></nav></header>
+      <p className=\"text-sm\">Enviar → Revisar texto → Corrigir → Revisar resultado → Disponibilizar. Salvamento e publicação são etapas separadas.</p>
+      <p className=\"rounded-xl bg-[#f3edff] border border-[#6315d9]/20 p-3 font-semibold\">{contexto}</p>
+      {recuperavel && <section className={box}><p>Há um rascunho desta conta neste dispositivo. Fonte original deve ser reenviada para comparação visual.</p><button className=\"btn-brand-primary rounded-xl px-4 py-2\" disabled={!!busy} onClick={recuperar}>Recuperar rascunho</button><button className=\"ml-3 underline\" disabled={!!busy} onClick={()=>{setRecuperavel(null);localStorage.removeItem(chaveRascunho(user.uid));}}>Descartar rascunho</button></section>}
+      {rascunhos.length>0 && <details className={box}><summary>Rascunhos por aluno ({rascunhos.length})</summary>{rascunhos.map(d=><button key={chaveContexto(user.uid,d.form)} disabled={!!busy} className=\"block underline text-left py-2\" onClick={()=>setRecuperavel(d)}>{d.form.nome || 'Aluno não selecionado'} · {d.form.turmaNome || 'Avulsa'} · {d.form.bimestre}º bimestre — recuperar</button>)}</details>}
+      {erro && <p role=\"alert\" className=\"rounded-xl bg-[#F3EDFF] border border-[#E2D9F7] p-4\">{erro}</p>}
+      {aviso && <p role=\"status\" className=\"rounded-xl bg-[#F3EDFF] p-4\">{aviso}</p>}
+      {busy && <p role=\"status\" aria-live=\"polite\" className=\"p-4 bg-[#F3EDFF] rounded-xl\">{busy}</p>}
+      {etapa!=='result' && <fieldset disabled={!!busy} className=\"space-y-5\">
+        <section className={box}><h2 className=\"font-bold\">1. Identificar redação</h2>
+          {diario.erro && <p role=\"alert\">Turmas indisponíveis: {diario.erro} <button type=\"button\" onClick={()=>diario.tentarNovamente?.().catch(e=>setErro(e.message))} className=\"underline\">Tentar novamente</button></p>}
+          <div className=\"grid sm:grid-cols-3 gap-3\">
+            {label('Turma',<select className={field} value={form.turmaId} disabled={diario.carregando} onChange={e=>{const t=turmas.find(t=>t.id===e.target.value);mudar({turmaId:t?.id || '',alunoId:'',nome:'',turmaNome:t?.nome || '',anoLetivo:t?.anoLetivo || ''});}}><option value=\"\">Redação avulsa</option>{turmas.map(t=><option key={t.id} value={t.id}>{t.nome} · {t.anoLetivo || 'Ano não informado'}</option>)}</select>)}
+            {turma?label('Aluno',<select className={field} value={form.alunoId} onChange={e=>{const a=turma.alunos.find(a=>a.id===e.target.value);mudar({alunoId:a?.id || '',nome:a?.nome || ''});}}><option value=\"\">Selecionar aluno</option>{turma.alunos.map(a=><option key={a.id} value={a.id}>{a.nome}</option>)}</select>):label('Nome do aluno',<input className={field} value={form.nome} onChange={e=>mudar({nome:e.target.value})} maxLength={100}/>)}
+            {label('Bimestre',<select className={field} value={form.bimestre} onChange={e=>mudar({bimestre:Number(e.target.value)})}>{[1,2,3,4].map(b=><option key={b} value={b}>{b}º bimestre</option>)}</select>)}
+            {label('Ano letivo',<input className={field} value={form.anoLetivo} onChange={e=>mudar({anoLetivo:e.target.value})} maxLength={4} inputMode=\"numeric\"/>)}
+            {label('Tema',<input className={field} value={form.tema} onChange={e=>mudar({tema:e.target.value})} maxLength={500}/>)}
+          </div><p className=\"text-sm text-[#5B4B86]\">Redação avulsa não publica para aluno por associação automática de nome. Escolha o aluno cadastrado para disponibilizar no Portal.</p>
+        </section>
+        <section className={box}><h2 className=\"font-bold\">2. Enviar e revisar texto</h2>
+          <label className=\"block font-semibold\">Enviar redação<input className={`${field} mt-2`} type=\"file\" accept=\"image/*,.heic,.heif,.pdf,.docx,.txt\" onChange={e=>importar(e)}/></label><p className=\"text-sm text-[#5B4B86]\">Imagem até 7 MB; PDF, DOCX e TXT até 15 MB. Até 10 páginas escaneadas. Fotografe sem sombras e com a folha inteira. Confira a transcrição sem corrigir os erros do aluno.</p>
+          {form.fonte && <p>Fonte: {form.fonte.nome}</p>}
+          {imagem && <button onClick={()=>setZoom(true)} type=\"button\" className=\"block text-left\"><img src={imagem} alt=\"Fonte original da redação; ampliar para conferir\" className=\"max-h-72 max-w-full object-contain border rounded-xl\"/><span className=\"underline\">Ampliar original</span></button>}
+          {label('Texto original / transcrição',<textarea className={field} rows={12} value={form.texto} spellCheck={false} lang=\"pt-BR\" maxLength={25000} onChange={e=>mudar({texto:e.target.value})}/>)}
+          <p className=\"text-sm\">{form.texto.length}/25.000 caracteres. A IA pode errar na transcrição e na avaliação; revise antes de disponibilizar.</p>
+          <details><summary className=\"cursor-pointer font-semibold\">Textos motivadores (opcional)</summary><label className=\"block mt-3\">Enviar motivador<input type=\"file\" className={field} accept=\"image/*,.heic,.pdf,.docx,.txt\" onChange={e=>importar(e,true)}/></label>{label('Texto motivador',<textarea className={field} rows={5} value={form.motivador} onChange={e=>mudar({motivador:e.target.value})} maxLength={25000}/>)}</details>
+          <button className=\"btn-brand-navy rounded-xl px-4 py-2\" type=\"button\" onClick={()=>setEtapa('review')}>Conferi o texto</button>
+        </section>
+        {etapa==='review' && <section className={box}><h2 className=\"font-bold\">3. Configurar avaliação</h2><p>Critérios pedagógicos internos v2, sujeitos à revisão docente. Completa: cinco competências e total /1000. Seleção parcial: apenas competências escolhidas, sem nota total comparável.</p>
+          <div className=\"flex flex-wrap gap-4\">{COMPETENCIAS.map(c=><label key={c}><input type=\"checkbox\" checked={form.competencias.includes(c)} onChange={e=>mudar({competencias:e.target.checked?[...form.competencias,c].sort():form.competencias.filter(x=>x!==c)})}/> {c.toUpperCase()}</label>)}</div>
+          {label('Profundidade do feedback',<select className={field} value={form.depth} onChange={e=>mudar({depth:e.target.value})}><option value=\"basic\">Básico — justificativa e dicas</option><option value=\"analyzed\">Analítico — exemplos e checklist</option><option value=\"deep\">Profundo — análise e reescrita</option></select>)}
+          <p className=\"text-sm\">IA conectada: {getClientAIHeaders()['x-user-ai-provider'] || 'nenhuma'} · {getClientAIHeaders()['x-user-ai-model'] || 'modelo padrão'}. <Link className=\"underline\" href=\"/\">Conectar IA no Hub</Link></p>
+          <div className=\"flex flex-wrap gap-3\"><button type=\"button\" className=\"btn-brand-primary rounded-xl px-4 py-3\" onClick={()=>corrigir(true)}>Corrigir com IA</button><button type=\"button\" className=\"btn-brand-navy rounded-xl px-4 py-3\" onClick={()=>setManual(true)}>Corrigir manualmente</button></div>
+          {manual && <div className=\"space-y-3\"><h3 className=\"font-semibold\">Correção manual — não usa chave de IA</h3><div className=\"grid grid-cols-2 sm:grid-cols-5 gap-3\">{form.competencias.map(c=>label(`Nota ${c.toUpperCase()}`,<select key={c} className={field} value={notas[c]??''} onChange={e=>{setNotas(n=>({...n,[c]:e.target.value}));setDirty(true);}}><option value=\"\">Selecionar</option>{[0,40,80,120,160,200].map(n=><option key={n} value={n}>{n}</option>)}</select>))}</div>{label('Devolutiva e justificativas por competência',<textarea rows={7} className={field} value={comentario} onChange={e=>{setComentario(e.target.value);setDirty(true);}}/>)}<button type=\"button\" className=\"btn-brand-primary rounded-xl px-4 py-3\" onClick={()=>corrigir(false)}>Salvar correção manual</button></div>}
+        </section>}
+        {etapa!=='review' && <p className=\"text-sm\">Após conferir o texto, escolha Corrigir com IA ou Corrigir manualmente.</p>}
+      </fieldset>}
+      {etapa==='result' && registro && <div className=\"space-y-5\"><section className={box}><h2 className=\"font-bold\">4. Revisar resultado</h2><p role=\"status\">{salvo?'Salvo no histórico. Revise antes da publicação.':'Resultado preservado neste dispositivo; salvamento pendente.'}</p>{!salvo && <button disabled={!!busy} className=\"btn-brand-primary rounded-xl px-4 py-3\" onClick={()=>salvar()}>Tentar salvar novamente</button>}<p className=\"font-bold text-xl\">{registro.totalScore===null?'Avaliação parcial — sem total':`${registro.totalScore} / 1000`}</p><div className=\"flex flex-wrap gap-4\">{registro.scoreData.map(c=><span key={c.subject}>{c.subject}: {c.A}/200</span>)}</div>{renderFeedbackText(registro.result)}<button className=\"btn-brand-ghost rounded-xl px-4 py-2\" onClick={()=>generatePDF(registro.result,registro.studentName,registro.studentClass,registro.essayTheme,registro.scoreData,registro)}>Exportar relatório PDF</button></section>{salvo && <RevisaoRedacao key={`${registro.id}:${registro.revision}`} redacao={registro} professorUid={user.uid} onDirtyChange={setRevisaoDirty} onSaved={r=>{setRegistro(r);setDirty(false);}}/>}</div>}
+      {dirty && <p className=\"text-xs text-[#6E5F94]\">Rascunho privado desta conta salvo neste dispositivo. A imagem original não é armazenada no rascunho; reenvie se recarregar.</p>}
+    </div>
+    {zoom && <div role=\"dialog\" aria-modal=\"true\" aria-label=\"Original ampliado\" className=\"fixed inset-0 z-50 bg-white p-4 overflow-auto\"><button className=\"btn-brand-navy rounded-xl p-3 mb-3\" onClick={()=>setZoom(false)}>Fechar original</button><img src={imagem} alt=\"Redação original ampliada\" className=\"max-w-none w-auto\"/></div>}
+  </main>;
+}
+"
+
+ ❯ ../tests/integration/padrao_visual_redacao.test.js:34:17
+     32|   it('a tela de correção usa os tokens de marca (petróleo #0f766e, ver…
+     33|     const src = read(join(REDACAO_DIR, 'page.js'));
+     34|     expect(src).toMatch(/#0f766e/);
+       |                 ^
+     35|     expect(src).toMatch(/#123c3a/);
+     36|     expect(src).toMatch(/btn-brand-/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |node| ../tests/integration/padrao_visual_redacao.test.js > IT-13 (RN-50): Padrão visual petróleo e sálvia do módulo de redação > o renderizador de feedback usa acento petróleo no lugar do violeta
+AssertionError: expected 'import { AlertCircle, Sparkles } from…' to match /#0f766e/
+
+- Expected:
+/#0f766e/
+
++ Received:
+"import { AlertCircle, Sparkles } from 'lucide-react';
+
+/**
+ * RN-49: Renderização do feedback de correção (markdown simples) compartilhada
+ * entre a tela do professor e a tela do aluno.
+ */
+
+export function cleanFeedbackText(text) {
+  if (!text) return '';
+  let cleaned = text.replace(/```json[\\s\\S]*?```/g, '');
+
+  // JSON sem fence no INÍCIO da resposta (caso o modelo omita as crases)
+  const leading = cleaned.trimStart();
+  if (leading.startsWith('{')) {
+    const end = leading.indexOf('}');
+    const block = end !== -1 ? leading.slice(0, end + 1) : '';
+    if (/\"c1\"/.test(block)) {
+      cleaned = end !== -1 ? leading.slice(end + 1) : '';
+    }
+  }
+
+  // JSON sem fence no FIM da resposta (comportamento legado)
+  const lastBrace = cleaned.lastIndexOf('{');
+  if (lastBrace !== -1) {
+    const tail = cleaned.slice(lastBrace);
+    if (/\"c[1-5]\"/.test(tail)) {
+      cleaned = cleaned.slice(0, lastBrace);
+    }
+  }
+  return cleaned.trim();
+}
+
+export function parseBoldText(text) {
+  const parts = text.split(/(\\*\\*.*?\\*\\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className=\"font-bold text-[#25104a] bg-[#e7dbfd] px-1 rounded\">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+export function renderFeedbackText(text) {
+  if (!text) return null;
+  const cleaned = cleanFeedbackText(text);
+  const lines = cleaned.split('\\n');
+
+  return (
+    <div className=\"space-y-4 text-slate-600 leading-relaxed text-sm\">
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) return <div key={idx} className=\"h-2\" />;
+
+        // Headers (linhas começando com #)
+        if (trimmed.startsWith('#')) {
+          const depth = (trimmed.match(/^#+/) || ['#'])[0].length;
+          const cleanText = trimmed.replace(/^#+\\s*/, '');
+          const isAnulacao = cleanText.toLowerCase().includes('anulação') || cleanText.toLowerCase().includes('anulado');
+
+          return (
+            <h3
+              key={idx}
+              className={`font-bold tracking-tight mt-6 mb-3 pb-2 border-b flex items-center gap-2 ${
+                depth === 1
+                  ? isAnulacao
+                    ? 'text-base text-[#5411b8] border-[#e7dbfd]'
+                    : 'text-base text-[#25104a] border-[#e2d9f7]'
+                  : 'text-sm text-slate-800 border-slate-100'
+              }`}
+            >
+              {isAnulacao ? <AlertCircle size={16} className=\"text-rose-500 animate-bounce\" /> : <Sparkles size={15} className=\"text-[#6315d9]\" />}
+              {cleanText}
+            </h3>
+          );
+        }
+
+        // Tabelas markdown (linhas começando com |)
+        if (trimmed.startsWith('|')) {
+          const cells = trimmed
+            .replace(/^\\|/, '')
+            .replace(/\\|$/, '')
+            .split('|')
+            .map((c) => c.replace(/\\*\\*/g, '').trim());
+          if (cells.every((c) => /^-+$/.test(c) || c === '')) {
+            return <div key={idx} className=\"h-1\" />;
+          }
+          return (
+            <div key={idx} className=\"flex flex-wrap gap-2 text-xs bg-slate-50 border border-slate-100 rounded-lg px-3 py-2\">
+              {cells.map((cell, ci) => (
+                <span key={ci} className=\"text-slate-700 font-medium\">
+                  {cell}
+                </span>
+              ))}
+            </div>
+          );
+        }
+
+        // Itens de lista
+        if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
+          const cleanText = trimmed.replace(/^[\\*\\-]\\s*/, '');
+          const isCheckbox = cleanText.startsWith('[');
+          const listText = isCheckbox ? cleanText.replace(/^\\[[ xX]\\]\\s*/, '') : cleanText;
+          return (
+            <div key={idx} className=\"flex items-start gap-2.5 pl-2 my-1\">
+              <span className=\"text-[#6315d9] mt-1.5 flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#6315d9]\" />
+              <span className=\"text-slate-600\">{parseBoldText(listText)}</span>
+            </div>
+          );
+        }
+
+        // Parágrafos comuns
+        return (
+          <p key={idx} className=\"text-slate-600 leading-relaxed\">
+            {parseBoldText(trimmed)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+"
+
+ ❯ ../tests/integration/padrao_visual_redacao.test.js:41:17
+     39|   it('o renderizador de feedback usa acento petróleo no lugar do viole…
+     40|     const src = read(RENDERER);
+     41|     expect(src).toMatch(/#0f766e/);
+       |                 ^
+     42|     expect(src).not.toMatch(OFF_BRAND);
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |node| ../tests/integration/padrao_visual_redacao.test.js > IT-13 (RN-50): Padrão visual petróleo e sálvia do módulo de redação > a visão do resultado pelo aluno usa os tokens de marca
+AssertionError: expected '"use client";\n\nimport { useState, u…' to match /#0f766e/
+
+- Expected:
+/#0f766e/
+
++ Received:
+"\"use client\";
+
+import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { db } from '@/lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { generatePDF } from '@/lib/redacao/pdf-generator';
+import { ArrowLeft, Download, Search, FileText, User, BookOpen, Calendar, Award, Sparkles, AlertCircle } from 'lucide-react';
+import { renderFeedbackText } from '@/lib/redacao/renderFeedback';
+
+export default function AlunoRedacaoViewPage() {
+  const { id } = useParams();
+  const [correction, setCorrection] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState('');
+  const backUrl = '/aluno/notas';
+
+  const compLabels = [
+    'Gramática e Escrita',
+    'Compreensão do Tema',
+    'Estrutura e Argumento',
+    'Coesão e Coerência',
+    'Proposta de Intervenção'
+  ];
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        let professorUid = '';
+        if (typeof window !== 'undefined') {
+          const raw = sessionStorage.getItem('redacao_aluno');
+          if (raw) {
+            try {
+              const data = JSON.parse(raw);
+              professorUid = data.professorUid || '';
+            } catch {}
+          }
+        }
+
+        const url = `/api/aluno/redacao/${encodeURIComponent(id)}${professorUid ? `?professorUid=${encodeURIComponent(professorUid)}` : ''}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!res.ok || !data.correction) {
+          throw new Error(data.error || 'Correção não encontrada.');
+        }
+
+        setCorrection(data.correction);
+      } catch (err) {
+        console.error('Erro ao buscar correção:', err);
+        setErro(err.message || 'Erro ao carregar. Tente novamente.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) load();
+  }, [id]);
+
+  const handleExportPDF = () => {
+    if (correction?.result) {
+      generatePDF(
+        correction.result,
+        correction.studentName,
+        correction.studentClass,
+        correction.essayTheme,
+        correction.scoreData,
+        correction
+      );
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className=\"min-h-screen bg-[#F3EDFF] flex items-center justify-center\">
+        <div className=\"w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6315d9] to-[#5411b8] animate-pulse shadow-2xl shadow-[#6315d9]/20\" />
+      </div>
+    );
+  }
+
+  if (erro) {
+    return (
+      <div className=\"min-h-screen bg-[#F3EDFF] flex items-center justify-center p-4\">
+        <div className=\"text-center max-w-sm bg-white border border-[#E2D9F7] rounded-3xl p-8 shadow-xl animate-card-in\">
+          <div className=\"w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#F3EDFF] border border-[#E7DBFD] flex items-center justify-center\">
+            <Search size={28} className=\"text-[#6315D9]\" />
+          </div>
+          <h1 className=\"text-lg font-bold text-[#25104A] mb-2\">Não encontrado</h1>
+          <p className=\"text-sm text-slate-400 mb-6\">{erro}</p>
+          <Link href=\"/redacao/aluno\" className=\"inline-flex items-center justify-center px-4 py-2 bg-[#6315d9] hover:bg-[#5411b8] text-white rounded-xl text-xs font-semibold transition-all\">
+            ← Tentar outro login
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const scores = correction?.scoreData?.map((item, i) => {
+    const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
+    const index=Math.max(0,Number(String(item.subject).replace(/\\D/g,''))-1);
+    return { ...item, color: colors[index] || '#25104a', label:compLabels[index] || item.subject };
+  });
+
+  return (
+    <div
+      className=\"min-h-screen bg-[#F3EDFF] py-8 px-4 font-sans\"
+      style={{
+        backgroundImage: 'radial-gradient(ellipse 80% 80% at 50% -20%, rgba(99, 21, 217,0.05), transparent)',
+      }}
+    >
+      <div className=\"max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300\">
+
+        {/* Navigation Bar */}
+        <div className=\"flex items-center justify-between\">
+          <Link
+            href={backUrl}
+            className=\"inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E2D9F7]/80 text-[#5B4B86] hover:bg-[#F3EDFF] hover:text-[#25104A] transition-all shadow-sm hover:scale-[1.02] active:scale-[0.98]\"
+          >
+            <ArrowLeft size={14} /> Voltar ao Portal
+          </Link>
+          <button
+            onClick={handleExportPDF}
+            className=\"inline-flex items-center gap-2 px-4 py-2 bg-[#6315d9] hover:bg-[#5411b8] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-[#6315d9]/10 hover:scale-[1.02] active:scale-[0.98]\"
+          >
+            <Download size={14} /> Baixar PDF
+          </button>
+        </div>
+
+        {/* Student Profile Info Card */}
+        <div className=\"bg-white border border-[#E2D9F7]/60 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden\">
+          <div className=\"absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-[#6315d9] to-[#5411b8]\" />
+          <div className=\"flex items-center gap-4\">
+            <div className=\"w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#6315d9] to-[#5411b8] flex items-center justify-center text-white text-xl font-black shadow-lg shadow-[#6315d9]/15\">
+              {correction.studentName?.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h2 className=\"text-base font-bold text-[#25104A] tracking-tight\">{correction.studentName}</h2>
+              <div className=\"flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-1\">
+                {correction.studentClass !== 'N/A' && (
+                  <span className=\"flex items-center gap-1\"><BookOpen size={12} /> Turma {correction.studentClass}</span>
+                )}
+                {correction.createdAt && (
+                  <span className=\"flex items-center gap-1\">
+                    <Calendar size={12} />
+                    {correction.createdAt.toDate?.().toLocaleDateString('pt-BR') || new Date(correction.createdAt).toLocaleDateString('pt-BR')}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Theme Card */}
+        <div className=\"bg-white border border-[#E2D9F7]/60 rounded-3xl p-5 shadow-sm space-y-2\">
+          <div className=\"flex items-center gap-2\">
+            <div className=\"p-1 bg-[#f3edff] rounded-lg text-[#6315d9]\"><FileText size={14} /></div>
+            <span className=\"text-[10px] text-slate-400 font-bold uppercase tracking-wider\">Tema Proposto</span>
+          </div>
+          <p className=\"text-sm font-semibold text-[#4A3B7C] leading-relaxed\">
+            {correction.essayTheme}
+          </p>
+        </div>
+
+        {correction.totalScore==null && <p className=\"rounded-xl bg-[#F3EDFF] p-4 font-semibold\">Avaliação parcial — apenas as competências selecionadas; sem nota total sobre 1000.</p>}
+        {correction.anulada && <p role=\"status\" className=\"rounded-xl bg-[#F3EDFF] p-4\">Redação anulada: {correction.motivoAnulacao}</p>}
+        {correction.originalText && <details className=\"rounded-xl border bg-white p-4\"><summary>Texto original avaliado</summary><p className=\"whitespace-pre-wrap mt-3\">{correction.originalText}</p></details>}
+        {/* Total Score Panel */}
+        {correction.totalScore != null && (
+          <div className=\"bg-gradient-to-br from-[#25104a] to-[#3a1a73] text-white rounded-3xl p-8 shadow-xl shadow-[#6315d9]/15 text-center relative overflow-hidden flex flex-col items-center justify-center\">
+            <div className=\"absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-6 translate-x-6\" />
+            <div className=\"absolute bottom-0 left-0 w-32 h-32 bg-[#6315d9]/15 rounded-full blur-2xl translate-y-12 -translate-x-12\" />
+
+            <p className=\"text-xs text-white/60 uppercase tracking-widest font-semibold mb-2 flex items-center gap-1.5\">
+              <Award size={14} className=\"text-white/70\" /> Nota Final ENEM
+            </p>
+            <div className=\"flex items-baseline justify-center\">
+              <span className=\"text-6xl sm:text-7xl font-black tracking-tighter tabular-nums drop-shadow-md\">
+                {correction.totalScore}
+              </span>
+              <span className=\"text-xl text-white/70 font-bold ml-1.5\">/ 1000</span>
+            </div>
+          </div>
+        )}
+
+        {/* Competencies Section */}
+        {scores?.length > 0 && (
+          <div className=\"space-y-3\">
+            <h3 className=\"text-xs font-bold text-slate-400 uppercase tracking-wider pl-1\">Notas por Competência</h3>
+            <div className=\"grid grid-cols-1 sm:grid-cols-5 gap-3\">
+              {scores.map((item, i) => {
+                const percentage = Math.min(100, Math.max(0, ((item.A || 0) / 200) * 100));
+                return (
+                  <div
+                    key={i}
+                    className=\"bg-white border border-[#E2D9F7]/50 rounded-2xl p-4 shadow-sm relative overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:border-[#6315d9]/50 group\"
+                  >
+                    <div className=\"absolute top-0 left-0 w-full h-[3px] bg-[#F3EDFF]\" />
+                    <div className=\"absolute top-0 left-0 h-[3px] transition-all duration-500\" style={{ width: `${percentage}%`, backgroundColor: item.color }} />
+
+                    <div className=\"flex justify-between items-center mb-1\">
+                      <span className=\"font-mono text-xs font-bold text-slate-400 uppercase\">{item.subject}</span>
+                      <span className=\"text-[10px] px-1.5 py-0.5 rounded bg-[#F3EDFF] border border-[#F3EDFF] text-slate-400 font-bold font-mono\">/200</span>
+                    </div>
+
+                    <div className=\"my-2\">
+                      <span className=\"text-2xl font-black tabular-nums transition-colors\" style={{ color: item.color }}>
+                        {item.A || 0}
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className=\"text-[9px] text-slate-400 font-semibold leading-tight line-clamp-2\" title={item.label}>
+                        {item.label}
+                      </p>
+                      {/* Visual progress bar */}
+                      <div className=\"w-full h-1 bg-[#F3EDFF] border border-[#F3EDFF] rounded-full mt-2 overflow-hidden\">
+                        <div className=\"h-full rounded-full transition-all duration-500\" style={{ width: `${percentage}%`, backgroundColor: item.color }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Pedagogical Report */}
+        <div className=\"bg-white border border-[#E2D9F7]/60 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5\">
+          <div className=\"flex items-center gap-2 pb-3 border-b border-[#F3EDFF]\">
+            <div className=\"p-1.5 bg-[#f3edff] rounded-lg text-[#6315d9]\"><Sparkles size={16} /></div>
+            <h3 className=\"text-sm font-bold text-[#25104A]\">Relatório Pedagógico Detalhado</h3>
+          </div>
+          {renderFeedbackText(correction.result)}
+        </div>
+
+      </div>
+    </div>
+  );
+}
+"
+
+ ❯ ../tests/integration/padrao_visual_redacao.test.js:47:17
+     45|   it('a visão do resultado pelo aluno usa os tokens de marca', () => {
+     46|     const src = read(join(REDACAO_DIR, 'aluno', '[id]', 'page.js'));
+     47|     expect(src).toMatch(/#0f766e/);
+       |                 ^
+     48|     expect(src).not.toMatch(OFF_BRAND);
+     49|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 316 passed | 4 skipped (323)
+      Tests  5 failed | 1475 passed | 10 skipped (1490)
+   Start at  13:16:04
+   Duration  163.05s (transform 3.96s, setup 13.54s, import 37.36s, tests 32.73s, environment 41.86s)
+

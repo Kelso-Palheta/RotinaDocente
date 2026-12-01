@@ -2,6 +2,12 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 
 vi.mock('@/utils/aiHeaders', () => ({
   getClientAIHeaders: () => ({}),
+  obterHeadersAutenticadosIA: async () => ({
+    'x-user-ai-provider': 'gemini',
+    'x-user-ai-key': 'chave-sintetica',
+    authorization: 'Bearer token-docente-teste',
+    'x-user-ai-auth-provider': 'firebase',
+  }),
 }));
 
 import { extrairJsonIA } from '../../frontend/src/utils/extrairJsonIA';

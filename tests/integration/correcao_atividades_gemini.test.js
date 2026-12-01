@@ -1,10 +1,29 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-correcao-gemini', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 vi.mock('@/utils/aiHeaders', () => ({
   getClientAIHeaders: () => ({
     'x-user-ai-provider': 'gemini',
     'x-user-ai-key': 'chave-teste',
     'x-user-ai-model': 'gemini-modelo-configurado',
+  }),
+  obterHeadersAutenticadosIA: async () => ({
+    'x-user-ai-provider': 'gemini',
+    'x-user-ai-key': 'chave-teste',
+    'x-user-ai-model': 'gemini-modelo-configurado',
+    authorization: 'Bearer token-docente-teste',
+    'x-user-ai-auth-provider': 'firebase',
   }),
 }));
 
@@ -35,7 +54,14 @@ describe('IT-15: Correção de atividades com Gemini BYOK', () => {
     const external = vi.fn(async () => response({ model: 'gemini-modelo-efetivo',
       choices: [{ message: { content: json }, finish_reason: 'stop' }] }));
     vi.stubGlobal('fetch', vi.fn(async (url, options) => {
-      if (url === '/api/maritaca') return POST(new Request('http://localhost/api/maritaca', options));
+      if (url === '/api/maritaca') {
+        return POST(
+          new Request('http://localhost/api/maritaca', {
+            ...options,
+            headers: { ...(options?.headers || {}), origin: 'http://localhost' },
+          })
+        );
+      }
       return external(url, options);
     }));
 

@@ -1,3 +1,8 @@
+vi.mock('@/infraestrutura/ai/sessaoClienteIA',()=>({obterContaAtualIA:()=> 'firebase:prof-1'}));
+vi.mock('@/aplicacao/ai/orquestradorOCRRevisado',async()=>{
+ const {concluirMaterialTeste}=await import('../../../fixtures/consumidoresOCRB31');
+ return {enviarPaginasRevisadasParaOCR:vi.fn(async sessao=>concluirMaterialTeste(sessao))};
+});
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,9 +13,10 @@ const mocks = vi.hoisted(() => ({
   useAIConfig: vi.fn(),
 }));
 
-vi.mock('@/utils/atividades/documentExtractor', () => ({
-  extractTextFromDocument: mocks.extractTextFromDocument,
-}));
+vi.mock('@/infraestrutura/documentos/preparacaoLocalArquivo',async()=>{
+ const {prepararMaterialTeste}=await import('../../../fixtures/consumidoresOCRB31');
+ return {prepararArquivoLocalParaRevisao:vi.fn(async(file,options)=>prepararMaterialTeste(file,options,await mocks.extractTextFromDocument(file,options))),liberarRecursosPreparacao:vi.fn(),regerarBitmapAchatadoPagina:vi.fn()};
+});
 vi.mock('@/utils/aiHeaders', () => ({
   getClientAIHeaders: mocks.getClientAIHeaders,
 }));
@@ -104,6 +110,7 @@ describe('Aula Gamificada — gerador IA por tema/material, revisão de anexo e 
     mocks.extractTextFromDocument
       .mockRejectedValueOnce(new Error('Falha na leitura do PDF escaneado.'))
       .mockResolvedValueOnce({
+        visual: true,
         texto: 'A Revolução Industrial começou na Inglaterra no século XVIII.',
         nomeArquivo: 'texto-aula.pdf',
         tamanhoBytes: 1200,
@@ -134,6 +141,9 @@ describe('Aula Gamificada — gerador IA por tema/material, revisão de anexo e 
 
     // Repete extração com sucesso
     fireEvent.click(screen.getByRole('button', { name: /Tentar extrair novamente/i }));
+    await screen.findByRole('region',{name:/Revisão local de arquivo antes do OCR/i});
+    fireEvent.click(screen.getByRole('checkbox',{name:/Confirmo a imagem achatada desta página/i}));
+    fireEvent.click(screen.getByRole('button',{name:/Confirmar e extrair texto/i}));
     const campoRevisao = await screen.findByLabelText(/Texto extraído para revisão/i);
     expect(campoRevisao).toHaveValue('A Revolução Industrial começou na Inglaterra no século XVIII.');
 
@@ -150,6 +160,6 @@ describe('Aula Gamificada — gerador IA por tema/material, revisão de anexo e 
     const body = JSON.parse(fetcher.mock.calls[0][1].body);
     expect(body.fonte).toBe('material');
     expect(body.textoMaterial).toContain('Revolução Industrial');
-    expect(mocks.extractTextFromDocument).toHaveBeenCalledWith(arquivo, expect.objectContaining({ allowImages: true }));
+    expect(mocks.extractTextFromDocument).toHaveBeenCalledWith(arquivo, expect.objectContaining({ finalidade: 'documento' }));
   });
 });

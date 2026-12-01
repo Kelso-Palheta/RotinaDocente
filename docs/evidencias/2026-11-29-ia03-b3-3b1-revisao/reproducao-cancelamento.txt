@@ -1,0 +1,42 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/integration/documento_cancelamento_b33b1_revisao.test.js (1 test | 1 failed) 30ms
+   × upload cancelado durante parsing multipart não inicia extração e retorna cancelamento 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |node| ../tests/integration/documento_cancelamento_b33b1_revisao.test.js > upload cancelado durante parsing multipart não inicia extração e retorna cancelamento
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      File {
+        Symbol(kHandle): Blob {},
+        Symbol(kLength): 14,
+        Symbol(kType): "text/plain",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ ../tests/integration/documento_cancelamento_b33b1_revisao.test.js:22:28
+     20|  mocks.extrair.mockResolvedValue({ texto: 'Texto ficticio', tipo: 'txt…
+     21|  const response = await POST(req);
+     22|  expect(mocks.extrair).not.toHaveBeenCalled();
+       |                            ^
+     23|  expect(response.status).toBe(499);
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  16:55:55
+   Duration  206ms (transform 34ms, setup 0ms, import 48ms, tests 30ms, environment 0ms)
+

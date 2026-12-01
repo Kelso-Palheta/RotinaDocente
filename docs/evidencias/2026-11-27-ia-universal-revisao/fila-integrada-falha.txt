@@ -1,0 +1,155 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-integrada.test.jsx (1 test | 1 failed) 136ms
+   × aceitar orientação no editor com estado real preserva avaliação ainda não aceita 134ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-integrada.test.jsx > aceitar orientação no editor com estado real preserva avaliação ainda não aceita
+TestingLibraryElementError: Unable to find an element with the text: Avaliação pendente. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Assistência ao planejamento"[39m
+      [33mclass[39m=[32m"space-y-4 rounded-2xl border-2 border-[#E2D9F7] bg-[#F7F3FF] p-4 sm:p-5"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-wrap items-center justify-between gap-2"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h3[39m
+            [33mclass[39m=[32m"text-xl font-black"[39m
+          [36m>[39m
+            [0mAssistência ao planejamento[0m
+          [36m</h3>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm"[39m
+          [36m>[39m
+            [0mEscolha um campo, confira o recorte e revise a proposta antes de aplicar. O planejamento continua sob seu controle.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-45"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mAssistência por campo único[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-sm text-[#5B4B86]"[39m
+      [36m>[39m
+        [0mNova integração Gemini em preparação; envio bloqueado enquanto concluímos a revisão dos termos para uso escolar.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-3 rounded-xl border border-[#E2D9F7] bg-white p-4"[39m
+      [36m>[39m
+        [36m<h4[39m
+          [33mclass[39m=[32m"font-black text-base"[39m
+        [36m>[39m
+          [0mDestinos vazios disponíveis[0m
+        [36m</h4>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-[#5B4B86]"[39m
+        [36m>[39m
+          [0mO preenchimento atua exclusivamente nos destinos registrados que estejam vazios e não travados. Nenhum dado existente é apagado.[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-2"[39m
+        [36m>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"flex items-center gap-2 text-sm font-bold"[39m
+          [36m>[39m
+            [36m<input[39m
+              [33mchecked[39m=[32m""[39m
+              [33mtype[39m=[32m"checkbox"[39m
+            [36m/>[39m
+            [0mAvaliação e evidências[0m
+          [36m</label>[39m
+        [36m</div>[39m
+        [36m<details[39m
+          [33mclass[39m=[32m"rounded-xl border border-[#E2D9F7] bg-[#F7F3FF] p-3"[39m
+        [36m>[39m
+          [36m<summary[39m
+            [33mclass[39m=[32m"cursor-pointer font-bold text-sm"[39m
+          [36m>[39m
+            [0mConferir recorte dos [0m
+            [0m1[0m
+            [0m destinos selecionados[0m
+          [36m</summary>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"mt-2 space-y-2 text-sm"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"rounded-lg bg-white p-2 border border-[#E2D9F7]"[39m
+            [36m>[39m
+              [36m<strong>[39m
+                [0mAvaliação e evidências[0m
+                [0m:[0m
+              [36m</strong>[39m
+              [0m [0m
+              [0mArte[0m
+              [0m ([0m
+              [0m1º ano EM[0m
+              [0m) — Conteúdo: [0m
+              [0mCores[0m
+            [36m</li>[39m
+          [36m</ul>[39m
+        [36m</details>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm font-semibold text-[#25104A]"[39m
+        [36m>[39m
+          [0mOrçamento: [0m
+          [0m1[0m
+          [0m [0m
+          [0mconsulta[0m
+          [0m (1 por destino selecionado, máximo [0m
+          [0m1[0m
+          [0m).[0m
+        [36m</p>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"flex gap-2 text-sm items-center"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33mtype[39m=[32m"checkbox"[39m
+          [36m/>[39m
+          [0mRevisei o recorte e confirmo a consulta dos campos selecionados.[0m
+        [36m</label>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-45"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mConsultar IA para vazios[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<p[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mclass[39m=[32m"text-sm"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m/>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ ../docs/evidencias/2026-11-27-ia-universal-revisao/fila-integrada.test.jsx:17:16
+     15|  await waitFor(()=>expect(requisitar).toHaveBeenCalledTimes(2));
+     16|  fireEvent.click(screen.getAllByRole('button',{name:/aplicar no rascun…
+     17|  expect(screen.getByText('Avaliação pendente')).toBeInTheDocument();
+       |                ^
+     18| });
+     19|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:55:45
+   Duration  1.06s (transform 75ms, setup 154ms, import 114ms, tests 136ms, environment 520ms)
+

@@ -1,0 +1,257 @@
+diff --git a/tests/integration/adaptacoes_api.test.js b/tests/integration/adaptacoes_api.test.js
+index 695bede..09f60dc 100644
+--- a/tests/integration/adaptacoes_api.test.js
++++ b/tests/integration/adaptacoes_api.test.js
+@@ -1,6 +1,25 @@
++import { comRevisaoAdaptacoes } from '../fixtures/revisaoConteudoIA';
+ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
++
++const verificarTokenDocente = async (token, checkRevoked) => {
++  if (token === 'token-docente-teste' && checkRevoked === true) {
++    return { uid: 'prof-fixture-adaptacoes-api', email: 'prof@escola.test' };
++  }
++  throw new Error('INVALID_TOKEN');
++};
++vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
++vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
++vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
++  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
++}));
++
+ import { POST } from '../../frontend/src/app/api/adaptacoes/gerar/route';
+ 
++const AUTH_HEADERS_DOCENTE = {
++  origin: 'http://localhost',
++  authorization: 'Bearer token-docente-teste',
++};
++
+ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adaptadas (/api/adaptacoes/gerar)', () => {
+   beforeEach(() => {
+     vi.restoreAllMocks();
+@@ -11,6 +30,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+       method: 'POST',
+       headers: {
+         'Content-Type': 'application/json',
++        ...AUTH_HEADERS_DOCENTE,
+       },
+       body: JSON.stringify({
+         modo: 'adaptar',
+@@ -31,6 +51,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+       method: 'POST',
+       headers: {
+         'Content-Type': 'application/json',
++        ...AUTH_HEADERS_DOCENTE,
+         'x-user-ai-provider': 'openai',
+         'x-user-ai-key': 'sk-fake-key',
+       },
+@@ -53,6 +74,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+       method: 'POST',
+       headers: {
+         'Content-Type': 'application/json',
++        ...AUTH_HEADERS_DOCENTE,
+         'x-user-ai-provider': 'openai',
+         'x-user-ai-key': 'sk-fake-key',
+       },
+@@ -125,10 +147,11 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+       method: 'POST',
+       headers: {
+         'Content-Type': 'application/json',
++        ...AUTH_HEADERS_DOCENTE,
+         'x-user-ai-provider': 'gemini',
+         'x-user-ai-key': 'fake-gemini-key',
+       },
+-      body: JSON.stringify({
++      body: JSON.stringify(comRevisaoAdaptacoes({
+         modo: 'adaptar',
+         conteudoBase: 'Exercício sobre fotossíntese...',
+         disciplina: 'Ciências',
+@@ -138,7 +161,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+           necessidades: ['tea', 'di'],
+           nivelSuporte: 2,
+         },
+-      }),
++      })),
+     });
+ 
+     const res = await POST(req);
+@@ -191,10 +214,11 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+       method: 'POST',
+       headers: {
+         'Content-Type': 'application/json',
++        ...AUTH_HEADERS_DOCENTE,
+         'x-user-ai-provider': 'gemini',
+         'x-user-ai-key': 'fake-gemini-key',
+       },
+-      body: JSON.stringify({
++      body: JSON.stringify(comRevisaoAdaptacoes({
+         modo: 'criar',
+         tema: 'Segunda Guerra Mundial',
+         disciplina: 'História',
+@@ -206,7 +230,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
+           necessidades: ['dislexia', 'tdah'],
+           nivelSuporte: 1,
+         },
+-      }),
++      })),
+     });
+ 
+     const res = await POST(req);
+@@ -228,7 +252,7 @@ describe('IT-07 (RN-39): Endpoint de Geração de Imagem Pedagógica (/api/adapt
+ 
+     const req = new Request('http://localhost/api/adaptacoes/imagem', {
+       method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
++      headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE },
+       body: JSON.stringify({ prompt: 'Desenho de célula vegetal' }),
+     });
+ 
+@@ -271,6 +295,7 @@ describe('IT-07 (RN-39): Endpoint de Geração de Imagem Pedagógica (/api/adapt
+         'Content-Type': 'application/json',
+         'x-user-ai-provider': 'gemini',
+         'x-user-ai-key': 'fake-key',
++        ...AUTH_HEADERS_DOCENTE,
+       },
+       body: JSON.stringify({
+         prompt: 'Esquema de uma folha verde com gotas de água',
+diff --git a/tests/integration/documento_extracao.test.js b/tests/integration/documento_extracao.test.js
+index ea1a2b1..90655ea 100644
+--- a/tests/integration/documento_extracao.test.js
++++ b/tests/integration/documento_extracao.test.js
+@@ -1,6 +1,24 @@
+ import { describe, it, expect, vi, beforeEach } from 'vitest';
+ import path from 'path';
+ import fs from 'fs';
++
++const verificarTokenDocente = async (token, checkRevoked) => {
++  if (token === 'token-docente-teste' && checkRevoked === true) {
++    return { uid: 'prof-fixture-documento', email: 'prof@escola.test' };
++  }
++  throw new Error('INVALID_TOKEN');
++};
++vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
++vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
++vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
++  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
++}));
++
++const AUTH_HEADERS_DOCENTE = {
++  origin: 'http://localhost',
++  authorization: 'Bearer token-docente-teste',
++};
++
+ import {
+   extractTextFromDocument,
+   extractTextFromDocx,
+@@ -126,7 +144,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
+       const { POST } = await import('../../frontend/src/app/api/adaptacoes/extrair-documento/route');
+       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+         method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
++        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE },
+         body: JSON.stringify({}),
+       });
+ 
+@@ -152,6 +170,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
+ 
+       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+         method: 'POST',
++        headers: AUTH_HEADERS_DOCENTE,
+         body: formData,
+       });
+ 
+@@ -170,6 +189,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
+ 
+       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
+         method: 'POST',
++        headers: AUTH_HEADERS_DOCENTE,
+         body: formData,
+       });
+ 
+diff --git a/tests/integration/imagem_fallback.test.js b/tests/integration/imagem_fallback.test.js
+index 477bf59..be47ca4 100644
+--- a/tests/integration/imagem_fallback.test.js
++++ b/tests/integration/imagem_fallback.test.js
+@@ -1,10 +1,27 @@
+ import { describe, it, expect, vi, afterEach } from 'vitest';
++
++const verificarTokenDocente = async (token, checkRevoked) => {
++  if (token === 'token-docente-teste' && checkRevoked === true) {
++    return { uid: 'prof-fixture-fallback', email: 'prof@escola.test' };
++  }
++  throw new Error('INVALID_TOKEN');
++};
++vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
++vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
++vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
++  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
++}));
++
+ import { POST } from '../../frontend/src/app/api/adaptacoes/imagem-fallback/route';
+ 
+ function montarRequest(body) {
+   return new Request('http://localhost/api/adaptacoes/imagem-fallback', {
+     method: 'POST',
+-    headers: { 'Content-Type': 'application/json' },
++    headers: {
++      'Content-Type': 'application/json',
++      origin: 'http://localhost',
++      authorization: 'Bearer token-docente-teste',
++    },
+     body: JSON.stringify(body ?? {}),
+   });
+ }
+diff --git a/tests/integration/imagens_adaptadas_v2.test.js b/tests/integration/imagens_adaptadas_v2.test.js
+index 0e423bc..b99c8f4 100644
+--- a/tests/integration/imagens_adaptadas_v2.test.js
++++ b/tests/integration/imagens_adaptadas_v2.test.js
+@@ -1,10 +1,24 @@
+ import { describe, it, expect, vi, afterEach } from 'vitest';
+-import sharp from '../../frontend/node_modules/sharp/lib/index.js';
++import { createRequire } from 'node:module';
++
++const verificarTokenDocente = async (token, checkRevoked) => {
++  if (token === 'token-docente-teste' && checkRevoked === true) {
++    return { uid: 'prof-fixture-imagem-v2', email: 'prof@escola.test' };
++  }
++  throw new Error('INVALID_TOKEN');
++};
++vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
++vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
++vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
++  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
++}));
++
++const sharp = createRequire(new URL('../../frontend/package.json', import.meta.url))('sharp');
+ import { POST } from '../../frontend/src/app/api/adaptacoes/imagem/route.js';
+ const verificar = async (request) => (await import('../../frontend/src/app/api/adaptacoes/verificar-imagem/route.js')).POST(request);
+ 
+ const base = { versaoVisual: 2, modoVisual: 'criar', enunciado: 'Conte três maçãs.', descricaoApoio: 'Três maçãs.', planoVisual: { descricao: 'Três maçãs', elementosObrigatorios: 'exatamente três maçãs', restricoes: 'sem extras', larguraCm: 10 } };
+-const req = (body, provider = 'gemini', key = 'secreta') => new Request('http://localhost/api/adaptacoes/imagem', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-ai-provider': provider, ...(key ? { 'x-user-ai-key': key } : {}) }, body: JSON.stringify(body) });
++const req = (body, provider = 'gemini', key = 'secreta') => new Request('http://localhost/api/adaptacoes/imagem', { method: 'POST', headers: { 'Content-Type': 'application/json', origin: 'http://localhost', authorization: 'Bearer token-docente-teste', 'x-user-ai-provider': provider, ...(key ? { 'x-user-ai-key': key } : {}) }, body: JSON.stringify(body) });
+ const png = async (width = 1500) => `data:image/png;base64,${(await sharp({ create: { width, height: width, channels: 3, background: 'white' } }).png().toBuffer()).toString('base64')}`;
+ const resposta = (image) => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: image.split(',')[1] } }] } }] }) });
+ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+diff --git a/tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx b/tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx
+index e885514..7f39369 100644
+--- a/tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx
++++ b/tests/unit/components/adaptacoes/EdicaoDuranteImagem.test.jsx
+@@ -1,6 +1,7 @@
+ import React from 'react';
+ import {render,screen,fireEvent,waitFor,act,cleanup} from '@testing-library/react';
+ import {afterEach,expect,it,vi} from 'vitest';
++vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
+ import {EditorVisualQuestao} from '@/components/adaptacoes/EditorVisualQuestao';
+ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+ it('descarta imagem atrasada se o enunciado mudou enquanto gerava',async()=>{
+diff --git a/tests/unit/components/adaptacoes/RevisaoVisual.test.jsx b/tests/unit/components/adaptacoes/RevisaoVisual.test.jsx
+index 475ec6e..5e95659 100644
+--- a/tests/unit/components/adaptacoes/RevisaoVisual.test.jsx
++++ b/tests/unit/components/adaptacoes/RevisaoVisual.test.jsx
+@@ -5,6 +5,7 @@ import { EditorVisualQuestao } from '@/components/adaptacoes/EditorVisualQuestao
+ import { VisualizadorAtividadeAdaptada } from '@/components/adaptacoes/VisualizadorAtividadeAdaptada';
+ vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({user:{uid:'professor'}})}));
+ vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({temChave:true,getAIHeaders:()=>({})})}));
++vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
+ vi.mock('@/lib/firebase-atividades',()=>({createAtividade:vi.fn(),createTokensForAtividade:vi.fn()}));
+ const URL='data:image/png;base64,bm92YQ==';
+ const q={id:'q1',numero:1,enunciado:'Observe a figura.',apoioVisualDescricao:'Descrição revisada',planoVisual:{tipo:'ilustracao',descricao:'Cena didática',larguraCm:10}};

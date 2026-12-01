@@ -1,4 +1,5 @@
 import {it,expect,vi,afterEach} from 'vitest';
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'fake',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 import {extractTextFromPDFDocument} from '@/utils/atividades/visionExtractor';
 afterEach(()=>vi.unstubAllGlobals());
 it('RN73 PDF misto preserva ordem e texto digital, transcrevendo só páginas sem texto',async()=>{

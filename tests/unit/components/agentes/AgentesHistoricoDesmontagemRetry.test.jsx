@@ -2,12 +2,13 @@ import React from 'react';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
-vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({}) }));
+vi.mock('@/infraestrutura/ai/sessaoClienteIA', () => ({ obterContaAtualIA: () => 'firebase:prof-teste' }));
+vi.mock('@/utils/aiHeaders', () => ({ getClientAIHeaders: () => ({ 'x-user-ai-provider': 'gemini' }), obterHeadersAutenticadosIA: async () => ({ 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'chave-sintetica', authorization: 'Bearer token-docente-teste', 'x-user-ai-auth-provider': 'firebase' }) }));
 
 import { useAgentChat } from '@/hooks/agentes/useAgentChat';
 import ChatWindow from '@/components/agentes/ChatWindow';
 
-const CHAVE_EM = 'agente_history_ensino-medio';
+const CHAVE_EM = 'agente_history_v2:firebase%3Aprof-teste:ensino-medio';
 const msg = (role, content) => ({ role, content });
 const respostaOk = (content) =>
   new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
@@ -56,8 +57,12 @@ it('AG-02c: desmontagem aborta espera local, funciona em StrictMode e não grava
   });
 
   let envio;
+  act(() => {
+    result.current.sendMessage('Pergunta antes de sair');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    envio = result.current.sendMessage('Pergunta antes de sair');
+    envio = result.current.confirmarEnvioRevisado();
   });
 
   expect(sinalRecebido?.aborted).toBe(false);
@@ -89,8 +94,12 @@ it('AG-02d: repetir envio após falha preserva histórico anterior e não duplic
 
   const { result } = renderHook(() => useAgentChat('ensino-medio'));
 
+  act(() => {
+    result.current.sendMessage('Pergunta com falha');
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    await result.current.sendMessage('Pergunta com falha');
+    await result.current.confirmarEnvioRevisado();
   });
 
   expect(result.current.error).toMatch(/Falha temporária/i);
@@ -99,8 +108,12 @@ it('AG-02d: repetir envio após falha preserva histórico anterior e não duplic
     msg('user', 'Pergunta com falha'),
   ]);
 
+  act(() => {
+    result.current.retryLastMessage();
+    result.current.alternarConfirmacaoRevisao(true);
+  });
   await act(async () => {
-    await result.current.retryLastMessage();
+    await result.current.confirmarEnvioRevisado();
   });
 
   const conversaFinal = [
@@ -131,12 +144,16 @@ it('AG-02e: ChatWindow permite tentar novamente após erro sem duplicar a pergun
   const campo = screen.getByRole('textbox', { name: /Mensagem para Agente EM/i });
   fireEvent.change(campo, { target: { value: 'Como trabalhar competência 3?' } });
   fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /Revisei todas as mensagens/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar e enviar' }));
 
   expect(await screen.findByText(/Falha temporária/i)).toBeInTheDocument();
   expect(screen.getAllByText('Como trabalhar competência 3?')).toHaveLength(1);
 
   const botaoRetry = screen.getByRole('button', { name: /Tentar novamente/i });
   fireEvent.click(botaoRetry);
+  fireEvent.click(screen.getByRole('checkbox', { name: /Revisei todas as mensagens/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar e enviar' }));
 
   expect(await screen.findByText('Orientação recuperada')).toBeInTheDocument();
   expect(screen.getAllByText('Como trabalhar competência 3?')).toHaveLength(1);

@@ -1,15 +1,37 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-extrair', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 vi.mock('../../frontend/src/lib/redacao/ai-provider', () => ({
   extractTextOnly: vi.fn(async () => 'É um problema quase invisível na atualidade.'),
 }));
 
+import { api } from '../../frontend/src/lib/api-client';
+import { registrarContaDjangoIA, encerrarContaIA } from '../../frontend/src/infraestrutura/ai/sessaoClienteIA';
+import { AIConfigContaRepository } from '../../frontend/src/infraestrutura/ai/AIConfigContaRepository';
+import { AIConfig } from '../../frontend/src/dominio/ai/AIConfig';
 import {
   extractTextFromImageVision,
   extractTextFromPDFDocument,
   getMediaTypeFromDataUrl,
 } from '../../frontend/src/utils/atividades/visionExtractor';
 import { extractTextOnly } from '../../frontend/src/lib/redacao/ai-provider';
+import { comRevisaoArquivoOCR } from '../fixtures/revisaoRotasEstritasB33';
+
+const AUTH_HEADERS_DOCENTE = {
+  origin: 'http://localhost',
+  authorization: 'Bearer token-docente-teste',
+};
 
 const AI_HEADERS = {
   'x-user-ai-provider': 'gemini',
@@ -22,10 +44,28 @@ const ORIGINAL_FETCH = globalThis.fetch;
 describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    const mem = new Map();
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k) => mem.get(k) || null,
+      setItem: (k, v) => mem.set(k, String(v)),
+      removeItem: (k) => mem.delete(k),
+    });
+    vi.spyOn(api, 'getTokens').mockReturnValue({ access: 'sessao-fixture-extrair', refresh: null });
+    registrarContaDjangoIA('docente-fixture', 'sessao-fixture-extrair');
+    new AIConfigContaRepository().salvarLocal(
+      new AIConfig({
+        provider: 'gemini',
+        apiKey: 'AIzaSyFakeKeyParaTeste',
+        model: 'gemini-1.5-flash',
+      }),
+      'django:docente-fixture'
+    );
   });
 
   afterEach(() => {
+    encerrarContaIA();
     globalThis.fetch = ORIGINAL_FETCH;
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -71,35 +111,46 @@ describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA'
       expect(body.mediaType).toBe('image/jpeg');
     });
 
-    it('deve usar a chave BYOK do professor persistida no localStorage quando nenhum header for informado', async () => {
-      vi.stubGlobal('localStorage', {
-        getItem: (key) =>
-          key === 'rotina_docente_user_ai_config'
-            ? JSON.stringify({
-                provider: 'openai',
-                apiKey: 'sk-proj-FakeKeyLocalStorage',
-                model: 'gpt-4o',
-              })
-            : null,
-        setItem: () => {},
-        removeItem: () => {},
+    it('deve usar a chave BYOK da sessão e conta identificada quando nenhum header for informado', async () => {
+      const [{ api }, sessao, { AIConfigContaRepository }, { AIConfig }] = await Promise.all([
+        import('../../frontend/src/lib/api-client'),
+        import('../../frontend/src/infraestrutura/ai/sessaoClienteIA'),
+        import('../../frontend/src/infraestrutura/ai/AIConfigContaRepository'),
+        import('../../frontend/src/dominio/ai/AIConfig'),
+      ]);
+      const valores = new Map();
+      vi.stubGlobal('sessionStorage', {
+        getItem: (key) => valores.get(key) || null,
+        setItem: (key, value) => valores.set(key, String(value)),
+        removeItem: (key) => valores.delete(key),
       });
+      const tokens = vi.spyOn(api, 'getTokens').mockReturnValue({ access: 'sessao-docente-teste', refresh: null });
+      sessao.registrarContaDjangoIA('professor-teste', 'sessao-docente-teste');
+      try {
+        new AIConfigContaRepository().salvarLocal(new AIConfig({
+          provider: 'openai',
+          apiKey: 'sk-proj-FakeKeyLocalStorage',
+          model: 'gpt-4o',
+        }), 'django:professor-teste');
+        const mockFetch = vi.fn().mockResolvedValue({
+          ok: true,
+          status: 200,
+          json: async () => ({ text: 'Texto transcrito pela visão.' }),
+        });
+        globalThis.fetch = mockFetch;
 
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ text: 'Texto transcrito pela visão.' }),
-      });
-      globalThis.fetch = mockFetch;
+        const texto = await extractTextFromImageVision('Zm90b2RlZm9saGE=');
 
-      const texto = await extractTextFromImageVision('Zm90b2RlZm9saGE=');
-
-      expect(texto).toBe('Texto transcrito pela visão.');
-      const [, options] = mockFetch.mock.calls[0];
-      expect(options.headers['x-user-ai-provider']).toBe('openai');
-      expect(options.headers['x-user-ai-key']).toBe('sk-proj-FakeKeyLocalStorage');
-      expect(options.headers['x-user-ai-model']).toBe('gpt-4o');
-      expect(JSON.parse(options.body).mediaType).toBe('image/jpeg');
+        expect(texto).toBe('Texto transcrito pela visão.');
+        const [, options] = mockFetch.mock.calls[0];
+        expect(options.headers['x-user-ai-provider']).toBe('openai');
+        expect(options.headers['x-user-ai-key']).toBe('sk-proj-FakeKeyLocalStorage');
+        expect(options.headers['x-user-ai-model']).toBe('gpt-4o');
+        expect(JSON.parse(options.body).mediaType).toBe('image/jpeg');
+      } finally {
+        sessao.encerrarContaIA();
+        tokens.mockRestore();
+      }
     });
 
     it('deve recusar a extração com AI_KEY_REQUIRED e não chamar a rota quando não há chave configurada', async () => {
@@ -146,7 +197,7 @@ describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA'
 
       const req = new Request('http://localhost/api/extrair', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE },
         body: JSON.stringify({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh' }),
       });
 
@@ -161,7 +212,7 @@ describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA'
 
       const req = new Request('http://localhost/api/extrair', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...AI_HEADERS },
+        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE, ...AI_HEADERS },
         body: JSON.stringify({}),
       });
 
@@ -178,8 +229,8 @@ describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA'
 
       const req = new Request('http://localhost/api/extrair', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...AI_HEADERS },
-        body: JSON.stringify({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh', mediaType: 'image/png' }),
+        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE, ...AI_HEADERS },
+        body: JSON.stringify(comRevisaoArquivoOCR({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh', mediaType: 'image/png' })),
       });
 
       const res = await POST(req);
@@ -207,8 +258,8 @@ describe('IT-09 (RN-47): Transcrição de redação manuscrita via visão de IA'
 
       const req = new Request('http://localhost/api/extrair', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...AI_HEADERS },
-        body: JSON.stringify({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh' }),
+        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE, ...AI_HEADERS },
+        body: JSON.stringify(comRevisaoArquivoOCR({ imageBase64: 'aW1hZ2VtYW51c2NyaXRh' })),
       });
 
       const res = await POST(req);

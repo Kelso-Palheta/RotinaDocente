@@ -1,0 +1,172 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+stderr | ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx > troca de sessão antes de salvar impede iniciar persistência (callback próprio=true)
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx > troca de sessão antes de salvar impede iniciar persistência (callback próprio=false)
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ImportPlanejamentoEditor inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ |dom| ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx (2 tests | 2 failed) 212ms
+   × troca de sessão antes de salvar impede iniciar persistência (callback próprio=true) 156ms
+   × troca de sessão antes de salvar impede iniciar persistência (callback próprio=false) 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx > troca de sessão antes de salvar impede iniciar persistência (callback próprio=true)
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Array [
+        Object {
+          "associado": false,
+          "descricao": "Contexto",
+          "duracaoEstimadaAulas": 1,
+          "id": "c33396be-cc9c-4df6-9072-f8c2f220fba2",
+          "ordem": 1,
+          "titulo": "Tópico fictício",
+        },
+      ],
+      Object {
+        "modo": "mesclar",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx:25:23
+     23|  estado.conta = 'firebase:prof-b'; // sem rerender antes da ação de gr…
+     24|  fireEvent.click(screen.getByRole('button', { name: 'Salvar conteúdos'…
+     25|  expect(onSalvar).not.toHaveBeenCalled();
+       |                       ^
+     26|  expect(estado.salvar).not.toHaveBeenCalled();
+     27| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx > troca de sessão antes de salvar impede iniciar persistência (callback próprio=false)
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "t1",
+      Array [
+        Object {
+          "associado": false,
+          "descricao": "Contexto",
+          "duracaoEstimadaAulas": 1,
+          "id": "0b5762ab-a328-41c7-a5a6-74de6e3869a1",
+          "ordem": 1,
+          "titulo": "Tópico fictício",
+        },
+      ],
+      Object {
+        "modo": "mesclar",
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ ../tests/unit/components/calendario/CalendarioSalvarSessaoB33b2Revisao.test.jsx:26:28
+     24|  fireEvent.click(screen.getByRole('button', { name: 'Salvar conteúdos'…
+     25|  expect(onSalvar).not.toHaveBeenCalled();
+     26|  expect(estado.salvar).not.toHaveBeenCalled();
+       |                            ^
+     27| });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  20:19:29
+   Duration  1.24s (transform 140ms, setup 142ms, import 257ms, tests 212ms, environment 488ms)
+

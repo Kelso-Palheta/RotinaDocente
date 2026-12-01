@@ -35,7 +35,7 @@ export function AcessoAulaGamificada({ aluno = false }) {
         </span>
       </div>
       <span className="rounded-xl bg-[#6315D9] px-4 py-2.5 text-sm font-extrabold text-white transition group-hover:bg-[#5411B8]">
-        Abrir Aula Gamificada →
+        Abrir Aula Game →
       </span>
     </Link>
   );

@@ -1,10 +1,24 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import sharp from '../../frontend/node_modules/sharp/lib/index.js';
+import { createRequire } from 'node:module';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-imagem-v2', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
+const sharp = createRequire(new URL('../../frontend/package.json', import.meta.url))('sharp');
 import { POST } from '../../frontend/src/app/api/adaptacoes/imagem/route.js';
 const verificar = async (request) => (await import('../../frontend/src/app/api/adaptacoes/verificar-imagem/route.js')).POST(request);
 
 const base = { versaoVisual: 2, modoVisual: 'criar', enunciado: 'Conte três maçãs.', descricaoApoio: 'Três maçãs.', planoVisual: { descricao: 'Três maçãs', elementosObrigatorios: 'exatamente três maçãs', restricoes: 'sem extras', larguraCm: 10 } };
-const req = (body, provider = 'gemini', key = 'secreta') => new Request('http://localhost/api/adaptacoes/imagem', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-user-ai-provider': provider, ...(key ? { 'x-user-ai-key': key } : {}) }, body: JSON.stringify(body) });
+const req = (body, provider = 'gemini', key = 'secreta') => new Request('http://localhost/api/adaptacoes/imagem', { method: 'POST', headers: { 'Content-Type': 'application/json', origin: 'http://localhost', authorization: 'Bearer token-docente-teste', 'x-user-ai-provider': provider, ...(key ? { 'x-user-ai-key': key } : {}) }, body: JSON.stringify(body) });
 const png = async (width = 1500) => `data:image/png;base64,${(await sharp({ create: { width, height: width, channels: 3, background: 'white' } }).png().toBuffer()).toString('base64')}`;
 const resposta = (image) => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: image.split(',')[1] } }] } }] }) });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });

@@ -1,0 +1,13 @@
+// @vitest-environment jsdom
+import React from 'react';
+import {afterEach,it,expect,vi} from 'vitest';
+import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+vi.mock('@/components/recursos-visuais/EditorVisual',()=>({default:({cena,onChange})=><button onClick={()=>onChange({...cena,elements:[{id:'t',type:'text',text:'Teste',x:0,y:0,width:100,height:24}]})}>Desenhar no quadro</button>}));
+vi.mock('@/components/aula-gamificada/api',()=>({listarPlanos:async()=>({planos:[{id:'anual',titulo:'Ciências anual'}]})}));
+import {EstudioConteudo} from '@/components/recursos-visuais/EstudioConteudo';
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+const token=async()=>'token';
+function preparar(){const fetch=vi.fn(async(_url,init)=>{const b=init?.body?JSON.parse(init.body):null;return {ok:true,json:async()=>b?{recurso:{id:b.id,titulo:b.titulo,revision:1,planoId:b.planoId}}:{recursos:[]}};});vi.stubGlobal('fetch',fetch);render(<EstudioConteudo uid="p1" obterToken={token}/>);return fetch;}
+it('biblioteca docente oferece modelos e vínculo com planejamento',async()=>{preparar();fireEvent.click(await screen.findByRole('button',{name:'Mapa conceitual'}));expect(screen.getByLabelText('Planejamento vinculado')).toBeInTheDocument();expect(screen.queryByText('Código da sala')).not.toBeInTheDocument();});
+it('salva explicitamente e indica rascunho quando há nova edição',async()=>{const fetch=preparar();fireEvent.click(await screen.findByRole('button',{name:'Quadro em branco'}));fireEvent.change(screen.getByLabelText('Título do quadro'),{target:{value:'Ciências'}});fireEvent.click(screen.getByRole('button',{name:'Desenhar no quadro'}));fireEvent.click(screen.getByRole('button',{name:'Salvar quadro'}));await screen.findByText(/Salvo na nuvem/);expect(fetch.mock.calls.some(([,i])=>i?.body&&JSON.parse(i.body).titulo==='Ciências')).toBe(true);fireEvent.change(screen.getByLabelText('Título do quadro'),{target:{value:'Ciências editado'}});expect(screen.getByRole('status')).toHaveTextContent('Alterações não salvas');});
+it('falha no salvamento preserva quadro e permite tentar novamente',async()=>{const fetch=preparar();fireEvent.click(await screen.findByRole('button',{name:'Quadro em branco'}));fetch.mockImplementationOnce(async()=>({ok:false,status:503,json:async()=>({message:'Storage indisponível'})}));fireEvent.click(screen.getByRole('button',{name:'Salvar quadro'}));expect(await screen.findByRole('alert')).toHaveTextContent('Storage indisponível');expect(screen.getByRole('button',{name:'Desenhar no quadro'})).toBeInTheDocument();await waitFor(()=>expect(screen.getByRole('button',{name:'Salvar quadro'})).toBeEnabled());});

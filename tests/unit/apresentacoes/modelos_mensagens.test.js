@@ -1,0 +1,5 @@
+import {it,expect,vi} from 'vitest';
+import {GeminiGratisGateway} from '@/infraestrutura/apresentacoes/GeminiGratisGateway';
+const config={provider:'gemini',apiKey:'SEGREDO',model:'gemini-3.1-flash-lite'};
+it('respeita modelo Free escolhido manualmente sem tentar alternativas',async()=>{const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({candidates:[{finishReason:'STOP',content:{parts:[{text:'{}'}]}}]})));await new GeminiGratisGateway({fetch}).gerar('Tema',config);expect(fetch).toHaveBeenCalledTimes(1);expect(fetch.mock.calls[0][0]).toContain('/gemini-3.1-flash-lite:generateContent');});
+it.each([[400,422],[404,503],[500,503]])('distingue HTTP %s sem devolver texto do provedor',async(http,status)=>{const fetch=vi.fn().mockResolvedValue(new Response('SEGREDO material privado',{status:http}));try{await new GeminiGratisGateway({fetch}).gerar('Tema',{...config,model:'gemini-3.8-flash'});throw Error('Não falhou');}catch(e){expect(e.status).toBe(status);expect(e.message).toContain(`HTTP ${http}`);expect(e.message).not.toMatch(/SEGREDO|material privado/);}expect(fetch).toHaveBeenCalledTimes(1);});

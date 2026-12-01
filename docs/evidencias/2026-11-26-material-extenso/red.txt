@@ -1,0 +1,375 @@
+
+ RUN  v4.1.11 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/unit/apresentacoes/material_extenso.test.js (3 tests | 3 failed) 6ms
+   × preserva todo o texto em partes limitadas, sem cortar parágrafos quando possível 4ms
+   × não separa um par Unicode nem entra em loop sem espaços 1ms
+   × limita apenas documentos locais gigantes e aceita entradas curtas 0ms
+ ❯ |dom| ../tests/unit/components/ApresentacoesMaterialExtenso.test.jsx (1 test | 1 failed) 1111ms
+   × abre PDF extenso, preserva edições por parte e envia somente a escolhida 1109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/ApresentacoesMaterialExtenso.test.jsx > abre PDF extenso, preserva edições por parte e envia somente a escolhida
+TestingLibraryElementError: Unable to find a label with the text of: Parte do material
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen p-4 text-[#25104A] sm:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto max-w-[1600px] space-y-6"[39m
+      [36m>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Estúdio Pedagógico"[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-3"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0m← Planejamento[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mLousa e mapas[0m
+          [36m</button>[39m
+          [36m<span[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl bg-[#6315D9] px-5 py-3 font-black text-white disabled:opacity-40"[39m
+          [36m>[39m
+            [0mApresentações[0m
+          [36m</span>[39m
+        [36m</nav>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival rounded-3xl p-6 text-white sm:p-9"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mESTÚDIO PEDAGÓGICO · CRIAÇÃO DOCENTE[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"mt-4 text-4xl font-black sm:text-5xl"[39m
+          [36m>[39m
+            [0mIdeias que ganham cena.[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-3 max-w-3xl text-lg"[39m
+          [36m>[39m
+            [0mTransforme temas e planejamentos em aulas visuais, explicadas no ritmo da sua turma.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mt-5 flex flex-wrap gap-2 text-sm font-bold"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mEtapas animadas[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mSólidos 3D[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mVoz sob demanda[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mProjetos neste navegador[0m
+            [36m</span>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-900"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mMaterial excede 24 mil caracteres. Divida o PDF ou cole um recorte no campo de texto.[0m
+        [36m</p>[39m
+        [36m<section[39m
+          [33mclass[39m=[32m"grid items-start gap-5 xl:grid-cols-[1.3fr_1fr]"[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"space-y-4 rounded-3xl bg-white p-5 ring-1 ring-[#E2D9F7] sm:p-7"[39m
+          [36m>[39m
+            [36m<legend[39m
+              [33mclass[39m=[32m"px-2 text-2xl font-black"[39m
+            [36m>[39m
+              [0mCriar apresentação[0m
+            [36m</legend>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-wrap gap-3"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mCriar em branco[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mGerenciar chave IA[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-bold"[39m
+            [36m>[39m
+              [0mUsar um planejamento[0m
+              [36m<select[39m
+                [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mTema ou material avulso[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</label>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-bold"[39m
+            [36m>[39m
+              [0mTema da apresentação[0m
+              [36m<input[39m
+                [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                [33mmaxlength[39m=[32m"300"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"grid gap-3 sm:grid-cols-2"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"font-bold"[39m
+              [36m>[39m
+                [0mDisciplina[0m
+                [36m<input[39m
+                  [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                  [33mmaxlength[39m=[32m"100"[39m
+                  [33mvalue[39m=[32m"Arte"[39m
+                [36m/>[39m
+              [36m</label>[39m
+              [36m<div>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"font-bold"[39m
+                [36m>[39m
+                  [0mSérie / ano escolar[0m
+                  [36m<select[39m
+                    [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                  [36m>[39m
+                    [36m<option[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m>[39m
+                      [0mSelecione a série da turma[0m
+                    [36m</option>[39m
+                    [36m<option[39m
+                      [33...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-pagina min-h-screen p-4 text-[#25104A] sm:p-8"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto max-w-[1600px] space-y-6"[39m
+      [36m>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Estúdio Pedagógico"[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-3"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0m← Planejamento[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mLousa e mapas[0m
+          [36m</button>[39m
+          [36m<span[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"min-h-11 rounded-xl bg-[#6315D9] px-5 py-3 font-black text-white disabled:opacity-40"[39m
+          [36m>[39m
+            [0mApresentações[0m
+          [36m</span>[39m
+        [36m</nav>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival rounded-3xl p-6 text-white sm:p-9"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mESTÚDIO PEDAGÓGICO · CRIAÇÃO DOCENTE[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"mt-4 text-4xl font-black sm:text-5xl"[39m
+          [36m>[39m
+            [0mIdeias que ganham cena.[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-3 max-w-3xl text-lg"[39m
+          [36m>[39m
+            [0mTransforme temas e planejamentos em aulas visuais, explicadas no ritmo da sua turma.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mt-5 flex flex-wrap gap-2 text-sm font-bold"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mEtapas animadas[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mSólidos 3D[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mVoz sob demanda[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded-full bg-white/15 px-3 py-2"[39m
+            [36m>[39m
+              [0mProjetos neste navegador[0m
+            [36m</span>[39m
+          [36m</div>[39m
+        [36m</header>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-900"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mMaterial excede 24 mil caracteres. Divida o PDF ou cole um recorte no campo de texto.[0m
+        [36m</p>[39m
+        [36m<section[39m
+          [33mclass[39m=[32m"grid items-start gap-5 xl:grid-cols-[1.3fr_1fr]"[39m
+        [36m>[39m
+          [36m<fieldset[39m
+            [33mclass[39m=[32m"space-y-4 rounded-3xl bg-white p-5 ring-1 ring-[#E2D9F7] sm:p-7"[39m
+          [36m>[39m
+            [36m<legend[39m
+              [33mclass[39m=[32m"px-2 text-2xl font-black"[39m
+            [36m>[39m
+              [0mCriar apresentação[0m
+            [36m</legend>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-wrap gap-3"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mCriar em branco[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0mGerenciar chave IA[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-bold"[39m
+            [36m>[39m
+              [0mUsar um planejamento[0m
+              [36m<select[39m
+                [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0mTema ou material avulso[0m
+                [36m</option>[39m
+              [36m</select>[39m
+            [36m</label>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"block font-bold"[39m
+            [36m>[39m
+              [0mTema da apresentação[0m
+              [36m<input[39m
+                [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                [33mmaxlength[39m=[32m"300"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"grid gap-3 sm:grid-cols-2"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"font-bold"[39m
+              [36m>[39m
+                [0mDisciplina[0m
+                [36m<input[39m
+                  [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                  [33mmaxlength[39m=[32m"100"[39m
+                  [33mvalue[39m=[32m"Arte"[39m
+                [36m/>[39m
+              [36m</label>[39m
+              [36m<div>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"font-bold"[39m
+                [36m>[39m
+                  [0mSérie / ano escolar[0m
+                  [36m<select[39m
+                    [33mclass[39m=[32m"mt-1 block min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3 font-normal"[39m
+                  [36m>[39m
+                    [36m<option[39m
+                      [33mvalue[39m=[32m""[39m
+                    [36m>[39m
+                      [0mSelecione a série da turma[0m
+                    [36m</option>[39m
+                    [36m<option[39m
+                      [33...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/ApresentacoesMaterialExtenso.test.jsx:18:29
+     16|  render(<EstudioApresentacoesConteudo uid="docente" obterToken={token}…
+     17|  fireEvent.change(screen.getByLabelText('Anexar PDF, DOCX ou TXT'),{ta…
+     18|  const seletor=await screen.findByLabelText('Parte do material');expec…
+       |                             ^
+     19|  fireEvent.change(screen.getByLabelText('Texto do material'),{target:{…
+     20|  fireEvent.click(screen.getByLabelText(/Revisei o texto/));fireEvent.c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| ../tests/unit/apresentacoes/material_extenso.test.js > preserva todo o texto em partes limitadas, sem cortar parágrafos quando possível
+TypeError: dividirMaterial is not a function
+ ❯ ../tests/unit/apresentacoes/material_extenso.test.js:3:176
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |node| ../tests/unit/apresentacoes/material_extenso.test.js > não separa um par Unicode nem entra em loop sem espaços
+TypeError: dividirMaterial is not a function
+ ❯ ../tests/unit/apresentacoes/material_extenso.test.js:4:111
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |node| ../tests/unit/apresentacoes/material_extenso.test.js > limita apenas documentos locais gigantes e aceita entradas curtas
+TypeError: dividirMaterial is not a function
+ ❯ ../tests/unit/apresentacoes/material_extenso.test.js:5:84
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed (4)
+   Start at  10:53:22
+   Duration  2.23s (transform 141ms, setup 228ms, import 192ms, tests 1.12s, environment 585ms)
+

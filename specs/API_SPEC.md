@@ -47,13 +47,23 @@
 
 ## 2. Contratos de BYOK (Bring Your Own Key) & Gateway Unificado
 
-### 2.1 Headers Canônicos de IA do Professor
-Todas as requisições enviadas pelo frontend aos endpoints de IA (`/api/maritaca`, `/api/agentes`, `/api/corrigir`, `/api/calendario/importar`) devem conter:
+### 2.1 Headers Canônicos de IA e Autenticação Docente (Pacote A)
+Todas as requisições `POST` enviadas pelo frontend às sete rotas legadas de IA (`/api/corrigir`, `/api/extrair`, `/api/agentes`, `/api/adaptacoes/gerar`, `/api/maritaca`, `/api/ai/test`, `/api/calendario/importar`) exigem:
+1. **Origem própria obrigatória (`Origin`)**: esquema + host + porta normalizados idênticos ao `Host` real válido recebido pelo servidor (ou `URL.origin` em transporte sintético sem `Host`). `Origin` ausente, `"null"`, protocolo divergente ou origem externa retornam `403 Forbidden` antes da autenticação. `x-forwarded-host` não é aceito como substituto.
+2. **Sessão docente verificada (`Authorization: Bearer <token>`)**:
+   - `x-user-ai-auth-provider: firebase | django` (opcional; padrão `firebase`; valores fora da lista retornam `401`).
+   - Firebase: verificado via `verifyIdToken(token, true)` (com revogação) e UID canônico válido.
+   - Django: verificado via `GET /api/v1/auth/perfil/` em URL confiável do servidor (timeout 5s, `redirect: 'error'`, leitura em stream limitada a 64 KiB e validação do schema `ProfessorSerializer` com `id` inteiro positivo e `email` válido). Falha de infraestrutura/upstream retorna `503`; token inválido/perfil sem identidade válida retorna `401`.
+   - Cookies do Portal do Aluno ou headers BYOK isolados sem `Bearer` docente retornam `401`.
+3. **Headers BYOK da conta ativa** (exceto `/api/ai/test`, que recebe a chave candidata no corpo JSON):
 ```http
+Authorization: Bearer <TOKEN_DOCENTE_VERIFICADO>
+x-user-ai-auth-provider: firebase | django
 x-user-ai-provider: gemini | openai | anthropic | maritaca | openrouter
-x-user-ai-key: <CHAVE_PESSOAL_DO_PROFESSOR>
+x-user-ai-key: <CHAVE_PESSOAL_DA_CONTA_ATIVA>
 x-user-ai-model: <MODELO_OPCIONAL>
 ```
+4. **Respostas privadas e erros sanitizados**: todas as respostas (sucesso e erro) incluem `Cache-Control: private, no-store` e `X-Content-Type-Options: nosniff`, com mensagens públicas fixas/tipadas sem expor segredos, prompts ou payloads brutos de erro externo.
 
 ### 2.2 Resposta de Bloqueio por Ausência de Chave (RN-29)
 Quando o professor tentar invocar qualquer funcionalidade de IA sem possuir uma chave configurada nos headers ou no perfil:
@@ -97,11 +107,13 @@ Valida a chave do professor com uma requisição de baixo consumo (ping de valid
 ---
 
 ### 2.4 Extração de Imagem: `POST /api/extrair`
-- Requer headers BYOK canônicos. Recebe `imageBase64` (sem prefixo data URL), `mediaType` e `finalidade` opcional.
-- `finalidade: "documento"`: transcreve livro, lista ou material didático, preservando nomes e números. Sem esse campo, mantém a transcrição de redação manuscrita existente.
+- Requer sessão docente autenticada (`autenticarDocenteIA`) e headers BYOK canônicos. Recebe `imageBase64` (sem prefixo data URL), `mediaType` (`image/jpeg` | `image/png` | `image/webp`), `finalidade` (`redacao` | `motivador` | `documento`) e declaração criptográfica obrigatória `revisaoArquivo` (`ia-revisao-arquivo-b2.2-v1`).
+- Contrato estrito ativo (B3.3a — `frontend/src/app/api/extrair/route.js` com `criarHandlerExtrair({ exigirRevisaoArquivo: true })` → `validarDeclaracaoRevisaoOCR`): recusa pré-provedor (`400`, `requerRevisaoArquivo: true`, `private, no-store`, sem ecoar imagem) qualquer pedido sem `revisaoArquivo`, com `confirmadoPeloDocente !== true`, `garanteAnonimizacao !== false`, finalidade inválida/divergente, bounds `numeroPagina`/`totalPaginasVisao` (> 10) ou divergência de `digestBitmapBase64` (SHA-256 do bitmap achatado) / `digestSnapshot`. (Na transição histórica B2.2 mantinha default `false` apenas enquanto consumidores B3 migravam.) A correspondência criptográfica comprova integridade do snapshot revisado — não comprova anonimização ou consentimento legal.
+- `finalidade: "documento"` ou `"motivador"`: transcreve livro, lista ou material didático, preservando nomes e números. `finalidade: "redacao"` mantém a transcrição fiel de redação manuscrita.
 - Sucesso: `{ "text": "texto transcrito" }`. Erros reais do provedor são propagados; falta de chave usa o contrato `AI_KEY_REQUIRED`.
-- Os fluxos de documentos renderizam PDFs no navegador e enviam somente as páginas que necessitam visão, nunca o PDF binário dentro de uma mensagem textual. Limites do cliente: 15MB/documento, 7MB/imagem, 10 páginas com visão por envio.
-- `POST /api/adaptacoes/extrair-documento` mantém Word/TXT; PDFs visuais são processados no navegador. A rota não interpreta bytes de PDF como texto UTF-8.
+- Os fluxos de `/redacao` e `/adaptacoes` preparam documentos/imagens 100% localmente no navegador antes de abrir revisão visual com zoom + tarjas opacas + exportação de novo bitmap achatado (removendo EXIF e metadados) + confirmação por página. PDFs digitais puros (inclusive com texto curto) permanecem locais sem OCR; PDFs mistos preservam ordem original; limite de cliente: 15MB/documento, 7MB/imagem, 10 páginas visuais com OCR por envio.
+- `POST /api/adaptacoes/extrair-documento` exige `autenticarDocenteIA` pré-I/O, aceita `multipart/form-data` com orçamento real de corpo de **16 MiB** via stream (`lerFormDataLimitado`, com recusa antecipada por `Content-Length` e contagem efetiva de bytes mesmo sem header ou com header mentiroso, cancelando o stream em 413 antes do parsing) e limite de arquivo de **15 MiB** (`413` antes da extração), suporta aliases `file|arquivo|documento`, mantém Word (`.docx`/`.doc`) e texto (`.txt`/`.md`) sem envio a modelos, recusa PDFs no servidor (`422`) orientando extração no navegador sem OCR servidor e responde com `respostaJsonPrivadaIA` (`private, no-store`, `nosniff`) sem vazar conteúdo, nome de arquivo ou exceção bruta.
+- `POST /api/adaptacoes/imagem`, `POST /api/adaptacoes/verificar-imagem` e `POST /api/adaptacoes/imagem-fallback` exigem `autenticarDocenteIA` antes de ler corpo/credenciais/pixels/rede, respondem via `respostaJsonPrivadaIA` e sanitizam erros/logs (sem vazar URLs com chave/prompt, base64, corpo upstream ou exceções brutas), preservando contratos de validação/domínio v1/v2 e fallback histórico sem novo uso na UI. *(Autenticação/sanitização B3.3b1 não certifica minimização/anonimização de prompts/pixels nem política histórica de URL; essas frentes seguem pendentes.)*
 
 ## 3. Contratos de Atividades Adaptadas & Educação Inclusiva
 
@@ -165,9 +177,13 @@ Transforma ou cria atividade escolar adaptada segundo os preceitos do DUA e nece
 
 ## POST /api/calendario/importar
 
-Headers BYOK do provedor central de IA. JSON: `{text, disciplina?, anoLetivo?}`. Retorno: `{topicos:[{ordem,titulo,descricao,duracaoEstimadaAulas}]}` com título não vazio e duração inteira válida. Chave ausente: 400; conteúdo de IA inválido: 422; falha de provedor: erro sem persistência. A rota somente extrai; salvar ocorre após revisão explícita no cliente.
+Exige sessão docente verificada (`autenticarDocenteIA`), mesma origem (`Origin`/`Host`), BYOK do provedor central de IA e declaração obrigatória `revisaoConteudo` (`ia-revisao-calendario-b3.3b2-v1`, escopo `calendario-importacao`, `confirmado: true`, `impressaoDigital` SHA-256 canônico sobre `{ text, disciplina, anoLetivo }` via `revisaoImportacaoIA.js`, reutilizando `serializarJsonCanonico`/`calcularImpressaoDigitalSnapshot`).
 
-Arquivos PDF/imagem/DOCX/TXT/MD são lidos pelo extrator compartilhado no cliente, inclusive OCR quando necessário, antes de enviar o texto para organizar os conteúdos.
+- **Canonização e limites:** `text` obrigatório até `60.000` caracteres (trim, sem truncamento silencioso), `disciplina` opcional (`Geral` por padrão, até `200` caracteres) e `anoLetivo` explícito de 4 dígitos (inteiro ou string numérica convertida para inteiro, sem fallback implícito e sem coerção de objetos/arrays).
+- **Bloqueios pré-provedor (`400`, `private, no-store`, `nosniff`):** ausência de declaração (`CONTENT_REVIEW_REQUIRED`), versão/escopo/confirmação/digest inválidos, coerção inválida ou divergência de snapshot (`CONTENT_REVIEW_MISMATCH`) bloqueiam antes da IA. Chave ausente: `400 AI_KEY_REQUIRED`; conteúdo de IA inválido: `422`; falha upstream: `429`/`502` sem ecoar conteúdo, identificador local ou chave.
+- **Projeção fechada no transporte:** envia ao provedor apenas `SYSTEM_PROMPT`, `response_format: { type: 'json_object' }`, `temperature: 0.2`, `max_tokens: 6000` e prompt montado exclusivamente com `{ text, disciplina, anoLetivo }` validados — sem texto original bruto, identificador/nome da turma, professor, nome de arquivo ou `revisaoConteudo`/`digest`. Retorno: `{ topicos: [{ ordem, titulo, descricao, duracaoEstimadaAulas }] }` com `private, no-store`. Salvar ocorre apenas após prévia e ação separada no cliente. *(A conferência certifica correspondência ao snapshot revisado — não comprova anonimato nem autorização contratual.)*
+
+Arquivos PDF/imagem/DOCX/TXT/MD são lidos localmente no cliente (incluindo revisão visual B3.1 antes do OCR) sem organização automática após upload ou OCR.
 
 ### Publicação de notas — RN-67
 `POST /api/publicar-notas` mantém o contrato de entrada/saída e inclui `recuperacao` no documento `notasAluno/{professor}_{turma}_{aluno}`: objeto individual `{rec1?, rec2?}`, nunca o mapa de recuperações dos demais alunos. `GET /api/aluno/boletim` retorna esse campo no objeto `notas` existente. Campo ausente em publicação legada equivale a nenhuma recuperação; republicar atualiza o snapshot.
@@ -191,7 +207,7 @@ Em publicação bimestral, máscaras atômicas de campos atualizam somente `bime
 - Lançamento em `rec1`/`rec2` não tem rota pública: passa pela persistência versionada do Diário, com prévia, revalidação de entregas e confirmação explícita de substituição. Corrigir não lança; lançar não publica no Portal.
 
 ## RN-73 — Redação
-POST /api/corrigir: BYOK obrigatório, texto/imagem, competências e profundidade validados; retorna result + scores válidos (completa/parcial/anulada), não persiste. Erro de avaliação inválida não retorna nota zero artificial. GET /api/aluno/redacao/:id: exige vínculo atual, identidade e estado publicado; projection pública. Boletim retorna redação atual publicada e lista autorizada redacoes para histórico.
+- `POST /api/corrigir`: exige sessão autenticada, BYOK obrigatório, competências e profundidade validados e, em B3.3a (`criarHandlerCorrigir({ exigirRevisaoConteudo: true })`), declaração `revisaoConteudo` (`ia-revisao-b2.1-v1`) íntegra correspondente ao snapshot textual revisado (`CONTENT_REVIEW_REQUIRED` / `CONTENT_REVIEW_MISMATCH` -> `400` pré-provedor). Envio direto de `imageBase64` (com ou sem `text` ou `revisaoConteudo`) no POST público é recusado pré-provedor com `409 DIRECT_IMAGE_REQUIRES_B2_2`; fotos/manuscritos passam pela interface via fluxo em etapas (revisão visual B2.2 → `POST /api/extrair` → cópia textual revisada B2.1 → `POST /api/corrigir`). O helper interno `generateCorrection` retém suporte compatível de transcrição apenas internamente (inventariado), não exposto no POST público. Retorna `result + scores` válidos (completa/parcial/anulada), sem persistir; erro de avaliação inválida retorna 422 sem nota zero artificial. `GET /api/aluno/redacao/:id`: exige vínculo atual, identidade e estado publicado; projeção pública. Boletim retorna redação atual publicada e lista autorizada `redacoes` para histórico. (Demais endpoints de geração/extração do app ainda não certificados por B3.3a.)
 
 ## RN-82 — Cópia de atividade de recuperação
 
@@ -212,3 +228,23 @@ Endpoints de planos existentes também aceitam planos regulares e escalas longas
 
 ### POST /api/aula-gamificada/planos/gerar-anual
 Docente Firebase autenticado, mesma origem e headers BYOK canônicos. JSON: `{disciplina, anoEscolar, anoLetivo, tipo: normal|gamificado, texto, nomeMaterial?}`. Texto de 30 a 60000 caracteres; limite HTTP compartilhado de 400000 bytes. Resposta privada/no-store `{rascunho, avisos}`: anual da disciplina em quatro bimestres, sem ID ou vínculo externo. Conteúdos precisam constar literalmente no material; campos de currículo inventados, duplicação e bimestres incompletos são recusados. Nenhuma escrita no banco nesta operação; salvamento posterior usa POST /planos existente. Sem BYOK: 400 com `error: AI_KEY_REQUIRED`.
+
+## Assistência ao planejamento — base local (27/11/2026)
+
+`POST /api/assistencia-ia`: exige Bearer Firebase docente verificado e Origin correspondente ao Host real; aluno recebe 403 e sessão inválida 401. JSON do piloto contém `{contexto, revisado:true}`; transporte lê no máximo 24 KB quando habilitado em testes. Contexto permite somente campo/etapa/limite/disciplina/série/conteúdo/objetivo/valor atual. Nenhum acesso a banco é feito por esta rota.
+
+**Estado produtivo:** gate contratual fechado, resposta 503 com mensagem de revisão de termos e nenhum envio ao provedor. Não há parâmetro ou variável de ambiente para ativá-lo. Testes injetam `habilitado:true` e gateway falso para validar o contrato `{sugestao:{contexto,texto}}`; não constituem habilitação real. Respostas têm `Cache-Control: no-store`; erros internos não são expostos.
+# Contrato — Agentes B3.3b3b (29/11/2026; aprovado localmente)
+
+`POST /api/agentes` exige `revisaoConteudo` com versão `ia-revisao-agentes-b3.3b3b-v1`, escopo `agentes-conversa`, `confirmado:true` e SHA-256 canônico sobre snapshot `{ versao, escopo, agentId, messages }`. Após autenticação e validações existentes (`401`/`403`, `AI_KEY_REQUIRED`, `413 PAYLOAD_TOO_LARGE`, `INVALID_JSON`, `INVALID_BODY`, `INVALID_AGENT`, `INVALID_MESSAGES`), declaração ausente/inválida/divergente produz respectivamente 400 `CONTENT_REVIEW_REQUIRED`, `CONTENT_REVIEW_INVALID` ou `CONTENT_REVIEW_MISMATCH` (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`), sem chamar `callAI`. Transporte ao provedor contém somente `SYSTEM_PROMPTS[agentId]`, mensagens revisadas projetadas `[{ role, content }]` e parâmetros existentes (`temperature: 0.7`, `maxTokens: 4000`, `userConfig`); declaração/dados locais não são encaminhados. Contrato integral: `IA_AGENTES_COPIA_EXTERNA_B3_3B3B_SPEC.md`. Entrega aprovada localmente na terceira revisão independente; não constitui garantia de anonimização ou abertura do gate. No cliente, destino conhecido e imutável da revisão é conferido novamente após os headers, antes do transporte. Relatório: `docs/analises/2026-11-29-ia03-b3-3b3b-terceira-revisao.md`.
+
+
+## Jogos avaliativos integrados — 30/11/2026
+Sob `/api/aula-gamificada`, preservando autenticação existente, origem obrigatória nos POSTs, erros seguros e `private, no-store`:
+- `GET /atividades/minhas`: aluno autenticado; retorna `{atividades:[{id,salaCodigo,titulo,disciplina,bimestre,modoAplicacao,categoria,emAndamento,dataEntrega?,resultadoPublicado,criadoEmMs}]}`. Categoria por aluno; sem respostas/gabarito/notas não publicadas.
+- `POST /salas`: novos campos opcionais `modoAplicacao: ao_vivo|remota` (padrão ao_vivo), `prazoEmMs` obrigatório no remoto, futuro até 366 dias. Remoto exige avaliativa individual e questões/modalidade compatíveis.
+- `POST /salas/:codigo/avancar`: aluno, `{rodada,requestId}`; resposta `{estado}` pessoal. Não aceita avanço coletivo, sem resposta completa, fora da rodada/prazo ou após fechamento.
+- `POST /salas/:codigo/reiniciar`: docente proprietário, `{confirmar:true,requestId,prazoEmMs?}`; retorna `{sala}` nova. No remoto, prazo futuro obrigatório (interface solicita renovação). Origem é encerrada/arquivada atomicamente; retry da mesma requisição retorna mesmo código.
+- `POST /salas/:codigo/arquivar`: docente proprietário, `{confirmar:true,requestId}`; retorna `{arquivada:true,codigo}`. Não apaga respostas, versões ou notas.
+- `GET /salas/:codigo/estado` e `POST .../entrar`: projetam rodada pessoal no remoto. Docente mantém visão de aplicação e contador de conclusões.
+- `GET /api/aluno/boletim`: campo `jogos` reutiliza códigos de atividades da consulta autorizada por professor/turma, sem duplicar atividades comuns ou consultar tokens de jogo. Falha independente sinalizada em `falhas.jogos`.

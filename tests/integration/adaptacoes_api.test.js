@@ -1,5 +1,24 @@
+import { comRevisaoAdaptacoes } from '../fixtures/revisaoConteudoIA';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-adaptacoes-api', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 import { POST } from '../../frontend/src/app/api/adaptacoes/gerar/route';
+
+const AUTH_HEADERS_DOCENTE = {
+  origin: 'http://localhost',
+  authorization: 'Bearer token-docente-teste',
+};
 
 describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adaptadas (/api/adaptacoes/gerar)', () => {
   beforeEach(() => {
@@ -11,6 +30,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...AUTH_HEADERS_DOCENTE,
       },
       body: JSON.stringify({
         modo: 'adaptar',
@@ -31,6 +51,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...AUTH_HEADERS_DOCENTE,
         'x-user-ai-provider': 'openai',
         'x-user-ai-key': 'sk-fake-key',
       },
@@ -53,6 +74,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...AUTH_HEADERS_DOCENTE,
         'x-user-ai-provider': 'openai',
         'x-user-ai-key': 'sk-fake-key',
       },
@@ -125,10 +147,11 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...AUTH_HEADERS_DOCENTE,
         'x-user-ai-provider': 'gemini',
         'x-user-ai-key': 'fake-gemini-key',
       },
-      body: JSON.stringify({
+      body: JSON.stringify(comRevisaoAdaptacoes({
         modo: 'adaptar',
         conteudoBase: 'Exercício sobre fotossíntese...',
         disciplina: 'Ciências',
@@ -138,7 +161,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
           necessidades: ['tea', 'di'],
           nivelSuporte: 2,
         },
-      }),
+      })),
     });
 
     const res = await POST(req);
@@ -191,10 +214,11 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...AUTH_HEADERS_DOCENTE,
         'x-user-ai-provider': 'gemini',
         'x-user-ai-key': 'fake-gemini-key',
       },
-      body: JSON.stringify({
+      body: JSON.stringify(comRevisaoAdaptacoes({
         modo: 'criar',
         tema: 'Segunda Guerra Mundial',
         disciplina: 'História',
@@ -206,7 +230,7 @@ describe('IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adapt
           necessidades: ['dislexia', 'tdah'],
           nivelSuporte: 1,
         },
-      }),
+      })),
     });
 
     const res = await POST(req);
@@ -228,7 +252,7 @@ describe('IT-07 (RN-39): Endpoint de Geração de Imagem Pedagógica (/api/adapt
 
     const req = new Request('http://localhost/api/adaptacoes/imagem', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE },
       body: JSON.stringify({ prompt: 'Desenho de célula vegetal' }),
     });
 
@@ -271,6 +295,7 @@ describe('IT-07 (RN-39): Endpoint de Geração de Imagem Pedagógica (/api/adapt
         'Content-Type': 'application/json',
         'x-user-ai-provider': 'gemini',
         'x-user-ai-key': 'fake-key',
+        ...AUTH_HEADERS_DOCENTE,
       },
       body: JSON.stringify({
         prompt: 'Esquema de uma folha verde com gotas de água',

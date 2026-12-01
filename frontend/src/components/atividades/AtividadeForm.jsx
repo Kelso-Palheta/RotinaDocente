@@ -1,11 +1,23 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
 import { imageToBase64 } from '@/utils/atividades/storageUtils';
 import { RichTextEditor } from '@/components/ui/RichTextEditor';
 import { cleanPdfText } from '@/utils/atividades/textUtils';
 import { sugerirRubrica, gerarQuestoesComIA } from '@/utils/atividades/correcaoIA';
+import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
+import { useRevisaoArquivoOCR } from '@/hooks/ai/useRevisaoArquivoOCR';
+
+const EXTENSOES_ATIVIDADE = [
+  'pdf',
+  'docx',
+  'doc',
+  'txt',
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+];
 
 const dataValida = valor => {
   const match = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::\d{2}(?:\.\d{1,3})?)?)?$/);
@@ -284,19 +296,74 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
   const notaTotalMaxima = questoes.reduce((sum, q) => sum + (Number(q.notaMaxima) || 0), 0);
 
   const [gerandoQuestoes, setGerandoQuestoes] = useState(false);
-  const [gerarPopup, setGerarPopup] = useState(null); 
+  const [gerarPopup, setGerarPopup] = useState(null);
+
+  const revisaoOCR = useRevisaoArquivoOCR({
+    finalidade: 'documento',
+    chaveContexto: `${initialData?.id || 'nova'}`,
+    permitirImagens: true,
+    extensoesPermitidas: EXTENSOES_ATIVIDADE,
+  });
+
+  const materiaisExistentesRef = useRef(new Set());
+  const versaoPorMaterialRef = useRef(new Map());
+  const revisaoAtivaIdRef = useRef(null);
+
+  const { limpar: limparRevisaoOCR } = revisaoOCR;
+  useEffect(() => {
+    revisaoAtivaIdRef.current = null;
+  }, [initialData?.id]);
+
+  useEffect(() => {
+    const idsAtivos = new Set(materiais.map((m) => m.id));
+    materiaisExistentesRef.current = idsAtivos;
+    if (revisaoAtivaIdRef.current && !idsAtivos.has(revisaoAtivaIdRef.current)) {
+      revisaoAtivaIdRef.current = null;
+      limparRevisaoOCR();
+    }
+  }, [materiais, limparRevisaoOCR]);
 
   const toggleTurma = (id) => setTurmaIds(prev => prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]);
 
   const addMaterialTexto = () => setMateriais(prev => [...prev, { id: genId(), tipo: 'texto', nome: 'Texto colado', texto: '' }]);
 
   const lerMaterial = async (id, file) => {
-    setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: true, _erro: '' } : m));
+    if (!file || !materiaisExistentesRef.current.has(id)) return;
+    if (revisaoAtivaIdRef.current && revisaoAtivaIdRef.current !== id) {
+      setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: false, _erro: '', _aguardandoRevisaoVisual: true } : m));
+      return;
+    }
+
+    const versaoMaterial = (versaoPorMaterialRef.current.get(id) || 0) + 1;
+    versaoPorMaterialRef.current.set(id, versaoMaterial);
+    const continuaValido = () =>
+      materiaisExistentesRef.current.has(id) &&
+      versaoPorMaterialRef.current.get(id) === versaoMaterial;
+
+    setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: true, _erro: '', _aguardandoRevisaoVisual: false } : m));
     try {
-      const { texto } = await extractTextFromDocument(file, { allowImages: true });
-      if (!texto.trim()) throw new Error('Nenhum texto legível encontrado no arquivo.');
-      setMateriais(prev => prev.map(m => m.id === id ? { ...m, textoExtraido: texto, _extracting: false, _erro: '' } : m));
+      const resultado = await revisaoOCR.prepararArquivo(file, {
+        metadadosAlvo: { materialId: id, versaoMaterial },
+      });
+      if (!continuaValido() || resultado.cancelado) {
+        if (continuaValido()) {
+          setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: false } : m));
+        }
+        return;
+      }
+
+      if (resultado.tipoResultado === 'texto_local') {
+        if (!resultado.textoLocal?.trim()) {
+          throw new Error('Nenhum texto legível encontrado no arquivo.');
+        }
+        setMateriais(prev => prev.map(m => m.id === id ? { ...m, textoExtraido: resultado.textoLocal, _extracting: false, _erro: '', _aguardandoRevisaoVisual: false } : m));
+        return;
+      }
+
+      revisaoAtivaIdRef.current = id;
+      setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: false, _erro: '', _aguardandoRevisaoVisual: true } : m));
     } catch (error) {
+      if (!continuaValido()) return;
       setMateriais(prev => prev.map(m => m.id === id ? { ...m, _extracting: false, _erro: error.message } : m));
       setErro('Erro ao extrair arquivo: ' + error.message);
     }
@@ -307,17 +374,28 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
     input.onchange = async e => {
       // Registra a fila inteira antes de ler: nenhuma página pode publicar enquanto há arquivo aguardando.
       const fila = Array.from(e.target.files || []).map(file => ({ id: genId(), file }));
-      setMateriais(prev => [...prev, ...fila.map(({id,file}) => ({ id, tipo: 'arquivo', nome: file.name, textoExtraido: '', _extracting: true, arquivoLocal: file }))]);
+      for (const { id } of fila) {
+        materiaisExistentesRef.current.add(id);
+      }
+      setMateriais(prev => [...prev, ...fila.map(({id,file}) => ({ id, tipo: 'arquivo', nome: file.name, textoExtraido: '', _extracting: true, arquivoLocal: file, _aguardandoRevisaoVisual: false }))]);
       for (const {id,file} of fila) await lerMaterial(id,file);
     };
     input.click();
   };
 
   const updateMaterial = (id, field, val) => setMateriais(prev => prev.map(m => m.id === id ? { ...m, [field]: val } : m));
-  const removeMaterial = (id) => setMateriais(prev => prev.filter(m => m.id !== id));
+  const removeMaterial = (id) => {
+    materiaisExistentesRef.current.delete(id);
+    versaoPorMaterialRef.current.set(id, (versaoPorMaterialRef.current.get(id) || 0) + 1);
+    if (revisaoAtivaIdRef.current === id || revisaoOCR.revisaoArquivo?.metadadosAlvo?.materialId === id) {
+      revisaoAtivaIdRef.current = null;
+      revisaoOCR.limpar();
+    }
+    setMateriais(prev => prev.filter(m => m.id !== id));
+  };
 
   const abrirGerarPopup = (tipo) => {
-    if (materiais.some(m => m._extracting || m._erro)) { setErro('Conclua a leitura ou remova os arquivos com falha.'); return; }
+    if (revisaoOCR.revisaoArquivo || materiais.some(m => m._extracting || m._erro || m._aguardandoRevisaoVisual)) { setErro('Conclua a revisão ou remova os arquivos com falha.'); return; }
     if (!materialTotal.trim()) {
       setErro('Adicione um PDF ou cole um texto no material de apoio antes de gerar.');
       return;
@@ -333,7 +411,7 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
 
   const handleGerarQuestao = async () => {
     if (!gerarPopup) return;
-    if (materiais.some(m => m._extracting || m._erro)) { setErro('Conclua a leitura ou remova os arquivos com falha.'); return; }
+    if (revisaoOCR.revisaoArquivo || materiais.some(m => m._extracting || m._erro || m._aguardandoRevisaoVisual)) { setErro('Conclua a revisão ou remova os arquivos com falha antes de gerar.'); return; }
     if (!materialTotal.trim()) {
       setErro('Adicione um PDF ou cole o material de apoio antes de gerar.');
       return;
@@ -413,7 +491,7 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
       }
     } else if (![1,2,3,4].includes(Number(bimestre))) { setErro('Selecione um bimestre válido.'); return; }
     if (turmaIds.length === 0) { setErro('Selecione ao menos uma turma.'); return; }
-    if (materiais.some(m => m._extracting || m._erro)) { setErro('Conclua a leitura ou remova os arquivos com falha antes de salvar.'); return; }
+    if (revisaoOCR.revisaoArquivo || materiais.some(m => m._extracting || m._erro || m._aguardandoRevisaoVisual)) { setErro('Conclua a revisão ou remova os arquivos com falha antes de salvar.'); return; }
     if (!isEdit && questoes.length === 0) { setErro('Adicione ao menos uma questão.'); return; }
 
     for (let i = 0; i < questoes.length; i++) {
@@ -453,7 +531,7 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
       }
 
       const materiaisFinais = materiais
-        .map(({ _extracting, _erro, arquivoLocal, ...m }) => m)
+        .map(({ _extracting, _erro, _aguardandoRevisaoVisual, arquivoLocal, ...m }) => m)
         .filter(m => (m.textoExtraido || m.texto || '').trim());
 
       const materialApoio = materiaisFinais.length > 0
@@ -692,11 +770,56 @@ export const AtividadeForm = ({ turmas, onCreate, onUpdate, onClose, initialData
                           <span className="text-[10px] text-slate-400">({Math.round((mat.textoExtraido || mat.texto || '').length / 1000)}k chars)</span>
                         )}
                       </div>
-                      <button type="button" onClick={() => removeMaterial(mat.id)}
+                      <button type="button" aria-label={`Remover material ${mat.nome}`} onClick={() => removeMaterial(mat.id)}
                         className="text-slate-400 hover:text-[#6315D9] text-xs transition-colors">&times;</button>
                     </div>
-                    {mat._extracting && <p role="status" className="text-xs text-[#5411B8]">Lendo arquivo. Aguarde a extração antes de gerar ou salvar.</p>}
+                    {mat._extracting && <p role="status" className="text-xs text-[#5411B8]">Preparando arquivo localmente. Aguarde antes de gerar ou salvar.</p>}
                     {mat._erro && <div role="alert" className="text-xs text-[#5411B8]">{mat._erro} <button type="button" onClick={() => lerMaterial(mat.id, mat.arquivoLocal)} className="underline" aria-label={`Tentar ler ${mat.nome} novamente`}>Tentar novamente</button></div>}
+                    {mat._aguardandoRevisaoVisual && !mat._extracting && revisaoOCR.revisaoArquivo?.metadadosAlvo?.materialId !== mat.id && (
+                      <div className="text-xs text-[#5411B8] flex items-center justify-between gap-2">
+                        <span>Aguardando revisão visual antes do OCR.</span>
+                        <button type="button" onClick={() => lerMaterial(mat.id, mat.arquivoLocal)} className="underline font-semibold">
+                          Revisar imagem antes do OCR
+                        </button>
+                      </div>
+                    )}
+                    {revisaoOCR.propsPainel && revisaoOCR.revisaoArquivo?.metadadosAlvo?.materialId === mat.id && (
+                      <div className="mt-2">
+                        <PainelRevisaoArquivoIA
+                          {...revisaoOCR.propsPainel}
+                          onCancelar={() => {
+                            revisaoAtivaIdRef.current = null;
+                            revisaoOCR.limpar();
+                          }}
+                          onConfirmarOCR={() =>
+                            revisaoOCR.confirmarOCR({
+                              validarAlvoAtivo: ({ materialId, versaoMaterial }) =>
+                                materiaisExistentesRef.current.has(materialId) &&
+                                versaoPorMaterialRef.current.get(materialId) === versaoMaterial,
+                              onConcluido: ({ textoFinal, metadadosAlvo }) => {
+                                revisaoAtivaIdRef.current = null;
+                                const targetId = metadadosAlvo?.materialId;
+                                const targetVersao = metadadosAlvo?.versaoMaterial;
+                                if (
+                                  !targetId ||
+                                  !materiaisExistentesRef.current.has(targetId) ||
+                                  versaoPorMaterialRef.current.get(targetId) !== targetVersao
+                                ) {
+                                  return;
+                                }
+                                setMateriais(prev =>
+                                  prev.map(m =>
+                                    m.id === targetId
+                                      ? { ...m, textoExtraido: textoFinal, _extracting: false, _erro: '', _aguardandoRevisaoVisual: false }
+                                      : m
+                                  )
+                                );
+                              },
+                            })
+                          }
+                        />
+                      </div>
+                    )}
                     {mat.tipo === 'texto' && !mat._extracting && (
                       <textarea
                         value={mat.texto || ''}

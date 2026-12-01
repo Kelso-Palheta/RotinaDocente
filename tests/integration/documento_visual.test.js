@@ -1,4 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/utils/aiHeaders', () => ({
+  getClientAIHeaders: () => ({}),
+  obterHeadersAutenticadosIA: async () => ({
+    'x-user-ai-provider': 'gemini',
+    'x-user-ai-key': 'teste',
+    'x-user-ai-model': 'gemini-teste',
+    authorization: 'Bearer token-docente-teste',
+    'x-user-ai-auth-provider': 'firebase',
+  }),
+}));
 import { extrairPDFVisual, extrairImagemDocumento } from '../../frontend/src/infraestrutura/documentos/extracaoVisual';
 import { extractTextOnly } from '../../frontend/src/lib/redacao/ai-provider';
 const headers = { 'x-user-ai-provider': 'gemini', 'x-user-ai-key': 'teste', 'x-user-ai-model': 'gemini-teste' };

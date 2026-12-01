@@ -1,0 +1,385 @@
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/AgentesHistoricoRevisao.test.jsx	2026-11-29 21:27:00
++++ tests/unit/components/agentes/AgentesHistoricoRevisao.test.jsx	2026-11-29 21:33:45
+@@ -25,7 +25,11 @@
+   vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { responder = resolve; })));
+   const { result } = renderHook(() => useAgentChat('ensino-medio'));
+   let envio;
+-  await act(async () => { envio = result.current.sendMessage('Pergunta antiga'); });
++  act(() => {
++    result.current.sendMessage('Pergunta antiga');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
++  await act(async () => { envio = result.current.confirmarEnvioRevisado(); });
+   act(() => result.current.clearHistory());
+   await act(async () => {
+     responder(new Response(JSON.stringify({ choices: [{ message: { content: 'Resposta antiga' } }] })));
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/AgentesHistoricoRobustez.test.jsx	2026-11-29 21:27:00
++++ tests/unit/components/agentes/AgentesHistoricoRobustez.test.jsx	2026-11-29 21:33:51
+@@ -35,8 +35,12 @@
+   });
+ 
+   let envio;
++  act(() => {
++    result.current.sendMessage('Pergunta EM');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    envio = result.current.sendMessage('Pergunta EM');
++    envio = result.current.confirmarEnvioRevisado();
+   });
+ 
+   rerender({ id: 'fundamental-2' });
+@@ -66,8 +70,12 @@
+   const { result } = renderHook(() => useAgentChat('ensino-medio'));
+ 
+   let primeiroEnvio;
++  act(() => {
++    result.current.sendMessage('Pergunta 1');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    primeiroEnvio = result.current.sendMessage('Pergunta 1');
++    primeiroEnvio = result.current.confirmarEnvioRevisado();
+   });
+ 
+   act(() => result.current.clearHistory());
+@@ -76,8 +84,12 @@
+   expect(result.current.isLoading).toBe(false);
+ 
+   let segundoEnvio;
++  act(() => {
++    result.current.sendMessage('Pergunta 2');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    segundoEnvio = result.current.sendMessage('Pergunta 2');
++    segundoEnvio = result.current.confirmarEnvioRevisado();
+   });
+ 
+   expect(pendentes).toHaveLength(2);
+@@ -163,8 +175,12 @@
+ 
+   expect(result.current.storageNotice).toBeNull();
+ 
++  act(() => {
++    result.current.sendMessage('Oi');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    await result.current.sendMessage('Oi');
++    await result.current.confirmarEnvioRevisado();
+   });
+ 
+   expect(result.current.messages).toEqual([
+@@ -187,8 +203,12 @@
+ 
+   rerender({ id: 'fundamental-2' });
+ 
++  act(() => {
++    result.current.sendMessage('Nova pergunta');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    await result.current.sendMessage('Nova pergunta');
++    await result.current.confirmarEnvioRevisado();
+   });
+ 
+   expect(JSON.parse(localStorage.getItem(CHAVE_EM))).toEqual(historicoEm);
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 21:27:00
++++ tests/unit/components/agentes/AgentesHistoricoRevisaoIndependente.test.jsx	2026-11-29 21:33:53
+@@ -21,8 +21,12 @@
+   const { result, unmount } = renderHook(() => useAgentChat('ensino-medio'));
+ 
+   let envio;
++  act(() => {
++    result.current.sendMessage('Pergunta antiga');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    envio = result.current.sendMessage('Pergunta antiga');
++    envio = result.current.confirmarEnvioRevisado();
+   });
+ 
+   unmount();
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 21:27:00
++++ tests/unit/components/agentes/AgentesHistoricoDesmontagemRetry.test.jsx	2026-11-29 21:33:58
+@@ -57,8 +57,12 @@
+   });
+ 
+   let envio;
++  act(() => {
++    result.current.sendMessage('Pergunta antes de sair');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    envio = result.current.sendMessage('Pergunta antes de sair');
++    envio = result.current.confirmarEnvioRevisado();
+   });
+ 
+   expect(sinalRecebido?.aborted).toBe(false);
+@@ -90,8 +94,12 @@
+ 
+   const { result } = renderHook(() => useAgentChat('ensino-medio'));
+ 
++  act(() => {
++    result.current.sendMessage('Pergunta com falha');
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    await result.current.sendMessage('Pergunta com falha');
++    await result.current.confirmarEnvioRevisado();
+   });
+ 
+   expect(result.current.error).toMatch(/Falha temporária/i);
+@@ -100,8 +108,12 @@
+     msg('user', 'Pergunta com falha'),
+   ]);
+ 
++  act(() => {
++    result.current.retryLastMessage();
++    result.current.alternarConfirmacaoRevisao(true);
++  });
+   await act(async () => {
+-    await result.current.retryLastMessage();
++    await result.current.confirmarEnvioRevisado();
+   });
+ 
+   const conversaFinal = [
+@@ -132,12 +144,16 @@
+   const campo = screen.getByRole('textbox', { name: /Mensagem para Agente EM/i });
+   fireEvent.change(campo, { target: { value: 'Como trabalhar competência 3?' } });
+   fireEvent.click(screen.getByRole('button', { name: 'Enviar mensagem' }));
++  fireEvent.click(screen.getByRole('checkbox', { name: /Revisei todas as mensagens/i }));
++  fireEvent.click(screen.getByRole('button', { name: 'Confirmar e enviar' }));
+ 
+   expect(await screen.findByText(/Falha temporária/i)).toBeInTheDocument();
+   expect(screen.getAllByText('Como trabalhar competência 3?')).toHaveLength(1);
+ 
+   const botaoRetry = screen.getByRole('button', { name: /Tentar novamente/i });
+   fireEvent.click(botaoRetry);
++  fireEvent.click(screen.getByRole('checkbox', { name: /Revisei todas as mensagens/i }));
++  fireEvent.click(screen.getByRole('button', { name: 'Confirmar e enviar' }));
+ 
+   expect(await screen.findByText('Orientação recuperada')).toBeInTheDocument();
+   expect(screen.getAllByText('Como trabalhar competência 3?')).toHaveLength(1);
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/IsolamentoHistoricoB33b3.test.jsx	2026-11-29 21:27:00
++++ tests/unit/components/agentes/IsolamentoHistoricoB33b3.test.jsx	2026-11-29 21:34:25
+@@ -90,8 +90,12 @@
+     expect(dj.result.current.messages).toEqual([msg('user', 'Conversa Django 123')]);
+ 
+     vi.stubGlobal('fetch', vi.fn(async () => respostaOk('Resposta Django 123')));
++    act(() => {
++      dj.result.current.sendMessage('Nova pergunta Django');
++      dj.result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      await dj.result.current.sendMessage('Nova pergunta Django');
++      await dj.result.current.confirmarEnvioRevisado();
+     });
+     expect(JSON.parse(localStorage.getItem(chaveDj123))).toEqual([
+       msg('user', 'Conversa Django 123'),
+@@ -165,8 +169,12 @@
+     expect(result.current.messages).toEqual([]);
+     expect(localStorage.getItem(backupNovo)).toBe('{json quebrado');
+ 
++    act(() => {
++      result.current.sendMessage('Pergunta da conta A');
++      result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      await result.current.sendMessage('Pergunta da conta A');
++      await result.current.confirmarEnvioRevisado();
+     });
+ 
+     const corpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+@@ -244,8 +252,12 @@
+ 
+     const h1 = renderHook(() => useAgentChat('ensino-medio'));
+     let p1;
++    act(() => {
++      h1.result.current.sendMessage('Pergunta 1');
++      h1.result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      p1 = h1.result.current.sendMessage('Pergunta 1');
++      p1 = h1.result.current.confirmarEnvioRevisado();
+     });
+     await waitFor(() => expect(resolverToken).toBeTypeOf('function'));
+ 
+@@ -271,8 +283,12 @@
+ 
+     const h2 = renderHook(() => useAgentChat('ensino-medio'));
+     let p2;
++    act(() => {
++      h2.result.current.sendMessage('Pergunta 2');
++      h2.result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      p2 = h2.result.current.sendMessage('Pergunta 2');
++      p2 = h2.result.current.confirmarEnvioRevisado();
+     });
+     await waitFor(() => expect(resolverFetch).toBeTypeOf('function'));
+ 
+@@ -301,8 +317,12 @@
+ 
+     const h3 = renderHook(() => useAgentChat('ensino-medio'));
+     let p3;
++    act(() => {
++      h3.result.current.sendMessage('Pergunta 3');
++      h3.result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      p3 = h3.result.current.sendMessage('Pergunta 3');
++      p3 = h3.result.current.confirmarEnvioRevisado();
+     });
+     await waitFor(() => expect(resolverJson).toBeTypeOf('function'));
+ 
+@@ -326,11 +346,15 @@
+     const wrapper = ({ children }) => <React.StrictMode>{children}</React.StrictMode>;
+     const { result } = renderHook(() => useAgentChat('ensino-medio'), { wrapper });
+ 
++    act(() => {
++      result.current.sendMessage('Clique duplo');
++      result.current.alternarConfirmacaoRevisao(true);
++    });
+     let p1;
+     let p2;
+     await act(async () => {
+-      p1 = result.current.sendMessage('Clique duplo');
+-      p2 = result.current.sendMessage('Clique duplo');
++      p1 = result.current.confirmarEnvioRevisado();
++      p2 = result.current.confirmarEnvioRevisado();
+     });
+ 
+     expect(fetchMock).toHaveBeenCalledTimes(1);
+@@ -383,8 +407,12 @@
+       }
+       return originalSetItem.call(this, k, v);
+     });
++    act(() => {
++      result.current.sendMessage('Em memória A');
++      result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      await result.current.sendMessage('Em memória A');
++      await result.current.confirmarEnvioRevisado();
+     });
+     expect(result.current.messages).toEqual([
+       msg('user', 'Em memória A'),
+@@ -420,8 +448,12 @@
+     const { result } = renderHook(() => useAgentChat('ensino-medio'));
+ 
+     let p1;
++    act(() => {
++      result.current.sendMessage('Envio 1 abortado');
++      result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      p1 = result.current.sendMessage('Envio 1 abortado');
++      p1 = result.current.confirmarEnvioRevisado();
+     });
+     expect(sinais[0]?.aborted).toBe(false);
+ 
+@@ -431,8 +463,12 @@
+     expect(result.current.isLoading).toBe(false);
+ 
+     let p2;
++    act(() => {
++      result.current.sendMessage('Envio 2 vigente');
++      result.current.alternarConfirmacaoRevisao(true);
++    });
+     await act(async () => {
+-      p2 = result.current.sendMessage('Envio 2 vigente');
++      p2 = result.current.confirmarEnvioRevisado();
+     });
+     expect(result.current.isLoading).toBe(true);
+ 
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/agentes_api_revisao.test.js	2026-11-29 21:27:00
++++ tests/integration/agentes_api_revisao.test.js	2026-11-29 21:33:21
+@@ -13,8 +13,9 @@
+ }));
+ 
+ import { POST } from '../../frontend/src/app/api/agentes/route';
++import { comRevisaoAgentes } from '../fixtures/revisaoAgentesIA';
+ 
+-const requisicao = messages => new Request('http://localhost/api/agentes', {
++const requisicao = (messages, comRevisao = false) => new Request('http://localhost/api/agentes', {
+   method: 'POST',
+   headers: {
+     'Content-Type': 'application/json',
+@@ -24,7 +25,11 @@
+     'x-user-ai-key': 'chave-sintetica',
+     'x-user-ai-model': 'modelo-sintetico',
+   },
+-  body: JSON.stringify({ agentId: 'ensino-medio', messages }),
++  body: JSON.stringify(
++    comRevisao
++      ? comRevisaoAgentes({ agentId: 'ensino-medio', messages })
++      : { agentId: 'ensino-medio', messages }
++  ),
+ });
+ const resposta = () => new Response(JSON.stringify({ choices: [{ message: { content: 'Resposta simulada' }, finish_reason: 'stop' }] }));
+ afterEach(() => vi.unstubAllGlobals());
+@@ -40,7 +45,7 @@
+ it('AG-05: rota usa provedor e modelo pessoais conectados, sem impor Maritalk', async () => {
+   const fetch = vi.fn(async () => resposta());
+   vi.stubGlobal('fetch', fetch);
+-  const res = await POST(requisicao([{ role: 'user', content: 'Planeje uma aula.' }]));
++  const res = await POST(requisicao([{ role: 'user', content: 'Planeje uma aula.' }], true));
+   expect(res.status).toBe(200);
+   expect(new URL(fetch.mock.calls[0][0]).hostname).toBe('generativelanguage.googleapis.com');
+   expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('modelo-sintetico');
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/agentes_api_validacao.test.js	2026-11-29 21:27:00
++++ tests/integration/agentes_api_validacao.test.js	2026-11-29 21:33:24
+@@ -13,6 +13,7 @@
+ }));
+ 
+ import { POST } from '../../frontend/src/app/api/agentes/route';
++import { comRevisaoAgentes } from '../fixtures/revisaoAgentesIA';
+ 
+ const HEADERS = {
+   'Content-Type': 'application/json',
+@@ -136,11 +137,16 @@
+ it('AG-04h: conversa válida com user e assistant continua sendo encaminhada', async () => {
+   const fetch = prepararFetch();
+   const res = await POST(
+-    requisicaoComMensagens([
+-      mensagem('user', 'Pergunta anterior'),
+-      mensagem('assistant', 'Resposta anterior'),
+-      mensagem('user', 'Nova pergunta'),
+-    ])
++    requisicao(
++      comRevisaoAgentes({
++        agentId: 'ensino-medio',
++        messages: [
++          mensagem('user', 'Pergunta anterior'),
++          mensagem('assistant', 'Resposta anterior'),
++          mensagem('user', 'Nova pergunta'),
++        ],
++      })
++    )
+   );
+ 
+   expect(res.status).toBe(200);
+--- docs/evidencias/2026-11-29-ia03-b3-3b3b/baseline/ia_rotas_autenticacao.test.js	2026-11-29 21:27:00
++++ tests/integration/ia_rotas_autenticacao.test.js	2026-11-29 21:33:27
+@@ -1,5 +1,6 @@
+ import { comRevisaoAdaptacoes } from '../fixtures/revisaoConteudoIA';
+ import { comRevisaoCalendario } from '../fixtures/revisaoCalendarioIA';
++import { comRevisaoAgentes } from '../fixtures/revisaoAgentesIA';
+ import { comRevisaoRedacao, comRevisaoArquivoOCR } from '../fixtures/revisaoRotasEstritasB33';
+ /**
+  * Testes de Integração — Pacote A: Autenticação, Origem, Django Schema/64KB,
+@@ -46,10 +47,10 @@
+   mediaType: 'image/png',
+ });
+ 
+-const PAYLOAD_AGENTES = {
++const PAYLOAD_AGENTES = comRevisaoAgentes({
+   agentId: 'ensino-medio',
+   messages: [{ role: 'user', content: 'Sugira uma atividade sobre funções afins com BNCC.' }],
+-};
++});
+ 
+ const PAYLOAD_ADAPTACOES = comRevisaoAdaptacoes({
+   modo: 'adaptar',

@@ -1,0 +1,9 @@
+{
+  "data": "2026-11-27",
+  "autorizacao": "sim, autorizado — somente cenário de sessão/conta da transcrição",
+  "arquivo": "tests/integration/redacao_extracao_imagem.test.js",
+  "conteudo_fora_do_cenario_preservado": true,
+  "verificacoes_originais_preservadas": 5,
+  "sha256_antes": "c07c1e5cf63c73cf927570c380966974b8c4a674b51ce6289d9f065460204e7d",
+  "sha256_depois": "bba6407c3a08adf857d0118504be97b479d05533ebd3014d697eff7b22c25656"
+}

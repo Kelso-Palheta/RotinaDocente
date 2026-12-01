@@ -36,6 +36,7 @@ function StatusConexao({ conexao }) {
     conectado: { texto: 'Conectado', classe: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
     conectando: { texto: 'Conectando...', classe: 'bg-amber-100 text-amber-900 border-amber-300' },
     reconectando: { texto: 'Reconectando...', classe: 'bg-amber-100 text-amber-900 border-amber-300' },
+    indisponivel: { texto: 'Serviço indisponível', classe: 'bg-amber-100 text-amber-900 border-amber-300' },
     desconectado: { texto: 'Desconectado', classe: 'bg-red-100 text-red-900 border-red-300' },
   };
   const info = mapa[conexao] || mapa.desconectado;
@@ -52,6 +53,7 @@ export function SalaAlunoView({
   ocupado = false,
   erro = null,
   onResponder,
+  onAvancar,
   onReconectar,
 }) {
   const estado = normalizarEstadoSala(estadoBruto) || {};
@@ -113,7 +115,7 @@ export function SalaAlunoView({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-head text-2xl sm:text-3xl font-black text-white">
-              {estado?.titulo || 'Aula Gamificada'}
+              {estado?.titulo || 'Aula Game'}
             </h1>
             <p className="text-xs text-[#E7DBFD] mt-1">
               {FASES_ROTULO[fase] || fase}
@@ -146,7 +148,7 @@ export function SalaAlunoView({
       <div className="rounded-2xl border border-[#E2D9F7] bg-[#F3EDFF] px-4 py-3 text-xs text-[#25104A] flex flex-wrap items-center justify-between gap-2">
         <span>
           <strong className="font-extrabold">Pontuação: </strong>
-          {modalidadeInfo.regraPontuacao}
+          {estado.modoAplicacao === 'remota' && estado.modalidade === 'natacao' ? 'O percurso acompanha etapas concluídas. A pontuação por acertos é apurada no relatório do professor.' : modalidadeInfo.regraPontuacao}
         </span>
         <span className="font-bold text-[#5B4B86]">{estado.finalidade === 'avaliativa' ? 'Avaliativa: resultado depende da revisão e publicação do professor.' : 'Esta atividade não altera suas notas.'}</span>
       </div>
@@ -338,6 +340,13 @@ export function SalaAlunoView({
         </section>
       )}
 
+      {estado.modoAplicacao === 'remota' && fase === 'pergunta' && recibo && (
+        <section className="rounded-2xl border-2 border-[#00DDEB] bg-white p-4 space-y-2 text-[#25104A]">
+          <p className="font-bold">Resposta registrada. A nota será publicada após revisão do professor.</p>
+          <button type="button" disabled={bloqueado || (estado.modalidade === 'memoria' ? !recibo.completo : estado.modalidade === 'herois' ? recibo.podeTentarNovamente === true : !recibo.resposta)} onClick={onAvancar} className="btn-brand-primary rounded-xl px-5 py-3 font-bold disabled:opacity-45">{estado.rodada === estado.totalRodadas ? 'Concluir atividade' : 'Próxima questão'}</button>
+        </section>
+      )}
+      {estado.modoAplicacao === 'remota' && fase === 'encerrada' && <section role="status" className="rounded-2xl bg-white p-5 text-[#25104A]"><h2 className="font-black text-xl">{estado.concluida ? 'Atividade concluída!' : 'Atividade encerrada'}</h2><p>Suas respostas foram preservadas. Aguarde a revisão e publicação do professor.</p><a href="/aluno/notas" className="mt-3 inline-block underline font-bold">Voltar às atividades</a></section>}
       {/* FASE: FEEDBACK */}
       {fase === 'feedback' && (
         <section className="rounded-3xl border-2 border-[#6315D9] bg-white p-5 sm:p-6 space-y-4 shadow-xs">
@@ -434,7 +443,7 @@ export function SalaAlunoView({
       )}
 
       {/* FASE: RANKING OU ENCERRADA */}
-      {(fase === 'ranking' || fase === 'encerrada') && (
+      {estado.modoAplicacao !== 'remota' && (fase === 'ranking' || fase === 'encerrada') && (
         <section className="rounded-3xl border-2 border-[#E2D9F7] bg-white p-5 sm:p-6 space-y-5 shadow-xs">
           {fase === 'encerrada' && estado.modalidade === 'herois' && (
             <JogoHerois

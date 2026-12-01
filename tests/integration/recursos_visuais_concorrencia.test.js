@@ -1,0 +1,8 @@
+import {it,expect} from 'vitest';
+import {RecursosVisuaisService} from '@/aplicacao/recursos-visuais/RecursosVisuaisService';
+const ator={tipo:'professor',uid:'p1'};
+const cena={elements:[],files:{},appState:{}};
+function fixture(){const docs=new Map(),files=new Map();let n=0;const store={get:async p=>structuredClone(docs.get(p)||null),transaction:async fn=>fn({get:async p=>structuredClone(docs.get(p)||null),set:(p,v)=>docs.set(p,structuredClone(v)),delete:p=>docs.delete(p)})};const arquivos={salvar:async(_u,_id,c)=>{const key=String(++n);files.set(key,c);return key;},ler:async key=>{if(!files.has(key))throw Error('Objeto removido');return structuredClone(files.get(key));},excluir:async key=>files.delete(key)};return {docs,files,arquivos,service:new RecursosVisuaisService({store,arquivos})};}
+const entrada={id:'r1',titulo:'Original',cena,expectedRevision:0,requestId:'req1'};
+it('reuso divergente de requestId não anuncia novo conteúdo como salvo',async()=>{const{service}=fixture();await service.salvar(ator,entrada);await expect(service.salvar(ator,{...entrada,titulo:'Diferente'})).rejects.toMatchObject({status:409});expect((await service.obter(ator,'r1')).titulo).toBe('Original');});
+it('leitor recupera edição confirmada enquanto blob anterior é removido',async()=>{const{service,arquivos}=fixture();await service.salvar(ator,entrada);const ler=arquivos.ler;let first=true;arquivos.ler=async(...args)=>{if(first){first=false;await service.salvar(ator,{...entrada,expectedRevision:1,requestId:'req2',titulo:'Atual'});}return ler(...args);};expect((await service.obter(ator,'r1')).titulo).toBe('Atual');});

@@ -1,0 +1,12 @@
+import {describe,it,expect} from 'vitest';
+import {normalizarApresentacao,criarApresentacao,moverSlide,duplicarSlide,normalizarEntradaGeracao,montarPrompt,SCHEMA_GEMINI} from '@/dominio/apresentacoes/modelo';
+describe('Apresentações pedagógicas tipadas',()=>{
+ it('modelo manual é editável e independente',()=>{const a=criarApresentacao('Ciências'),b=criarApresentacao('Ciências');a.slides[0].titulo='Outro';expect(b.slides[0].titulo).not.toBe('Outro');expect(normalizarApresentacao(b).schemaVersion).toBe(1);});
+ it('duplica com identidade nova e move sem modificar origem',()=>{const a=criarApresentacao('Arte'),b=duplicarSlide(a,0,'copia');expect(b.slides).toHaveLength(a.slides.length+1);expect(b.slides[1].id).toBe('copia');expect(a.slides).not.toHaveLength(b.slides.length);const c=moverSlide(b,1,0);expect(c.slides[0].id).toBe('copia');});
+ it.each(['script','iframe','html'])('recusa layout executável %s',tipo=>{const a=criarApresentacao('Arte');a.slides[0].layout=tipo;expect(()=>normalizarApresentacao(a)).toThrow();});
+ it('não persiste chaves, listas de alunos ou campos arbitrários',()=>{const a=normalizarApresentacao({...criarApresentacao('Arte'),apiKey:'segredo',alunos:['aluno'],ownerId:'outro'});expect(JSON.stringify(a)).not.toContain('segredo');expect(a).not.toHaveProperty('ownerId');});
+ it('recusa identidades duplicadas e pontuação de quiz inválida',()=>{const a=criarApresentacao('Arte');a.slides[1].id=a.slides[0].id;expect(()=>normalizarApresentacao(a)).toThrow();const b=criarApresentacao('Arte');b.slides[0].quiz={pergunta:'P?',alternativas:['A','B','C','D'],correta:8,explicacao:'E'};expect(()=>normalizarApresentacao(b)).toThrow();});
+ it('recusa mídia remota e SVG ativo',()=>{const a=criarApresentacao('Arte');a.slides[0].midia={imagem:'https://externo/a.png'};expect(()=>normalizarApresentacao(a)).toThrow();a.slides[0].midia.imagem='data:image/svg+xml;base64,PHN2Zz4=';expect(()=>normalizarApresentacao(a)).toThrow();});
+ it('limita geração e envia somente campos didáticos',()=>{const e=normalizarEntradaGeracao({tema:'Ciclo da água',disciplina:'Ciências',anoEscolar:'5º ano',quantidade:6,material:'Texto base',alunos:['segredo']});expect(montarPrompt(e)).not.toContain('segredo');expect(()=>normalizarEntradaGeracao({...e,quantidade:100})).toThrow();expect(()=>normalizarEntradaGeracao({...e,material:'x'.repeat(24001)})).toThrow();});
+ it('esquema de IA não solicita mídia arbitrária nem código',()=>{expect(SCHEMA_GEMINI.type).toBe('OBJECT');expect(JSON.stringify(SCHEMA_GEMINI)).not.toContain('apiKey');});
+});

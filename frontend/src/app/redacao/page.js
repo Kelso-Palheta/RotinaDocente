@@ -5,10 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { usePersistenciaDiario } from '@/hooks/diario/usePersistenciaDiario';
-import { getClientAIHeaders } from '@/utils/aiHeaders';
-import { resolverLoginsAlunos, gerarLoginKey, resolverLoginUnico } from '@/utils/diario/loginAluno';
-import { db } from '@/lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { getClientAIHeaders, obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
+import { resolverAcessoAluno } from '@/infraestrutura/alunos/registroCliente';
 import { salvarRedacao } from '@/lib/redacao/repositorio';
 import RevisaoRedacao from '@/components/redacao/RevisaoRedacao';
 import { NavegacaoRedacao } from '@/components/redacao/NavegacaoRedacao';
@@ -18,6 +16,33 @@ import { RUBRICA_REDACAO } from '@/dominio/redacao/rubrica';
 import { anosRedacao } from '@/dominio/redacao/historico';
 import { anoLetivoTurma } from '@/dominio/diario/evolucao';
 import { generatePDF } from '@/lib/redacao/pdf-generator';
+import { PainelRevisaoConteudoIA } from '@/components/ai/PainelRevisaoConteudoIA';
+import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
+import {
+  criarRascunhoRevisaoRedacao,
+  atualizarCampoCopiaRevisao,
+  atualizarOpcoesRevisao,
+  definirConfirmacaoRevisao,
+  contextoBasePermaneceCompativel,
+  construirPedidoExternoRedacaoRevisado,
+  detectarAlertasLocaisIdentificacao,
+} from '@/dominio/ai/revisaoConteudoIA';
+import {
+  adicionarRetanguloPagina,
+  desfazerUltimoRetanguloPagina,
+  removerRetanguloPagina,
+  limparRetangulosPagina,
+  definirZoomPagina,
+  definirConfirmacaoPagina,
+  solicitarRegeneracaoBitmapPagina,
+  todasPaginasVisaoConfirmadas,
+} from '@/dominio/ai/revisaoArquivoIA';
+import {
+  prepararArquivoLocalParaRevisao,
+  liberarRecursosPreparacao,
+} from '@/infraestrutura/documentos/preparacaoLocalArquivo';
+import { enviarPaginasRevisadasParaOCR } from '@/aplicacao/ai/orquestradorOCRRevisado';
+import { executarEdicaoERegeneracaoBitmap } from '@/aplicacao/ai/revisaoArquivoEdicao';
 
 const COMPETENCIAS = ['c1', 'c2', 'c3', 'c4', 'c5'];
 const field = 'w-full border border-[#B9A6EF] rounded-xl p-3 bg-white text-[#25104a] focus-visible:outline-2 focus-visible:outline-[#6315d9]';
@@ -25,7 +50,6 @@ const box = 'rounded-2xl border border-[#E2D9F7] bg-white p-5 space-y-4';
 const vazio = () => ({ turmaId:'', alunoId:'', nome:'', turmaNome:'', anoLetivo:'', bimestre:1, tema:'', texto:'', motivador:'', depth:'analyzed', competencias:[...COMPETENCIAS], fonte:null });
 const chaveRascunho = uid => `redacao_rascunho_v2_${uid}`;
 const chaveContexto = (uid,form) => `${chaveRascunho(uid)}:contexto:${form.turmaId ? `${encodeURIComponent(form.turmaId)}:${encodeURIComponent(form.alunoId || 'sem-aluno')}` : 'avulsa'}`;
-const readImage = file => new Promise((resolve,reject) => { const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error('Não foi possível abrir a imagem.')); reader.readAsDataURL(file); });
 
 export default function RedacaoPage() {
   const { user, perfil, loading } = useAuth();
@@ -48,17 +72,64 @@ export default function RedacaoPage() {
   const [comentario,setComentario] = useState('');
   const [salvo,setSalvo] = useState(false);
   const [revisaoDirty,setRevisaoDirty]=useState(false);
+  const [revisaoIA,setRevisaoIA]=useState(null);
+  const [copiaEnviadaMemoria,setCopiaEnviadaMemoria]=useState(null);
+  const [revisaoArquivo,setRevisaoArquivo]=useState(null);
+  const [enviandoOCR,setEnviandoOCR]=useState(false);
+  const [erroOCR,setErroOCR]=useState('');
+  const [progressoOCR,setProgressoOCR]=useState(null);
   const uidRef = useRef(user?.uid);
   const operacao = useRef(0);
   const emAndamento = useRef(false);
+  const contextoArquivoLocalRef = useRef(null);
+  const abortArquivoRef = useRef(null);
+  const ocrEmVooRef = useRef(0);
+  const edicaoArquivoSeqRef = useRef(0);
+  const sessaoRevisaoRef = useRef(null);
   uidRef.current = user?.uid;
+
+  const limparRevisaoArquivo = () => {
+    edicaoArquivoSeqRef.current += 1;
+    sessaoRevisaoRef.current = null;
+    abortArquivoRef.current?.abort();
+    abortArquivoRef.current = null;
+    ocrEmVooRef.current = 0;
+    liberarRecursosPreparacao(contextoArquivoLocalRef.current);
+    contextoArquivoLocalRef.current = null;
+    setRevisaoArquivo(null);
+    setEnviandoOCR(false);
+    setErroOCR('');
+    setProgressoOCR(null);
+  };
 
   useEffect(() => {
     operacao.current++;
+    emAndamento.current=false;
+    edicaoArquivoSeqRef.current += 1;
+    sessaoRevisaoRef.current = null;
+    abortArquivoRef.current?.abort();
+    abortArquivoRef.current=null;
+    ocrEmVooRef.current=0;
+    liberarRecursosPreparacao(contextoArquivoLocalRef.current);
+    contextoArquivoLocalRef.current=null;
+    setRevisaoArquivo(null);
+    setEnviandoOCR(false);
+    setErroOCR('');
+    setProgressoOCR(null);
+    setRevisaoIA(null);setCopiaEnviadaMemoria(null);
     setRevisaoDirty(false);setForm(vazio()); setRegistro(null); setEtapa('input'); setDirty(false); setSalvo(false); setImagem(''); setBusy(''); setManual(false); setNotas({}); setComentario(''); setErro('');setAviso('');
     setConta(user?.uid || null);
     try { const lista=Object.keys(localStorage).filter(k=>k.startsWith(`${chaveRascunho(user?.uid)}:contexto:`)).flatMap(k=>{try{const d=JSON.parse(localStorage.getItem(k));return d?.userId===user?.uid && typeof d.form?.texto==='string'?[d]:[];}catch{return [];}});setRascunhos(lista);const d=JSON.parse(localStorage.getItem(chaveRascunho(user?.uid)) || 'null'); setRecuperavel(d?.userId===user?.uid && d?.form && typeof d.form.texto==='string' ? d : lista[0] || null); }
     catch { setRecuperavel(null);setRascunhos([]); }
+    return () => {
+      edicaoArquivoSeqRef.current += 1;
+      sessaoRevisaoRef.current = null;
+      abortArquivoRef.current?.abort();
+      abortArquivoRef.current=null;
+      ocrEmVooRef.current=0;
+      liberarRecursosPreparacao(contextoArquivoLocalRef.current);
+      contextoArquivoLocalRef.current=null;
+    };
   }, [user?.uid]);
 
   useEffect(() => {
@@ -85,43 +156,143 @@ export default function RedacaoPage() {
     if(mudouContexto && (form.texto || registro || comentario)){
       if(!window.confirm('Trocar aluno ou turma? O rascunho atual ficará guardado neste dispositivo e o novo texto começará vazio.'))return;
       try{const d={userId:user.uid,form,registro,etapa,manual,notas,comentario,updatedAt:new Date().toISOString()};localStorage.setItem(chaveContexto(user.uid,form),JSON.stringify(d));setRascunhos(prev=>[...prev.filter(r=>chaveContexto(user.uid,r.form)!==chaveContexto(user.uid,form)),d]);}catch{setErro('Não foi possível guardar o rascunho. Copie o texto antes de trocar.');return;}
-      patch={...patch,texto:'',fonte:null};setImagem('');setManual(false);setNotas({});setComentario('');setEtapa('input');
+      patch={...patch,texto:'',fonte:null};setImagem('');setManual(false);setNotas({});setComentario('');setEtapa('input');limparRevisaoArquivo();
     }
+    const fechouPrevia=['turmaId','alunoId','anoLetivo','bimestre','nome','turmaNome','fonte'].some(k=>k in patch);
+    if(fechouPrevia){setRevisaoIA(null);setCopiaEnviadaMemoria(null);}
+    else if('depth' in patch || 'competencias' in patch){setRevisaoIA(atual=>atual?atualizarOpcoesRevisao(atual,patch):null);}
+    else if('texto' in patch || 'tema' in patch || 'motivador' in patch){setRevisaoIA(atual=>atual?definirConfirmacaoRevisao(atual,false):null);}
     operacao.current++; setForm(f=>({...f,...patch})); setDirty(true); setErro(''); setRegistro(null);setSalvo(false); };
-  const recuperar=()=>{ if(busy)return;operacao.current++;setImagem('');setZoom(false);const d=recuperavel;setForm({...vazio(),...d.form});setRegistro(d.registro || null);setEtapa(d.registro?'result':'input');setManual(Boolean(d.manual));setNotas(d.notas || {});setComentario(d.comentario || '');setDirty(true);setRecuperavel(null);setSalvo(false); };
-  const novo=()=>{ if((dirty || revisaoDirty) && !window.confirm('Iniciar outra redação? O rascunho atual ficará guardado neste dispositivo.')) return;operacao.current++;setForm(vazio());setRegistro(null);setEtapa('input');setDirty(false);setSalvo(false);setRevisaoDirty(false);setManual(false);setNotas({});setComentario('');setImagem('');setErro('');setRecuperavel(null);localStorage.removeItem(chaveRascunho(user.uid)); };
+  const recuperar=()=>{ if(busy || enviandoOCR)return;operacao.current++;limparRevisaoArquivo();setRevisaoIA(null);setCopiaEnviadaMemoria(null);setImagem('');setZoom(false);const d=recuperavel;setForm({...vazio(),...d.form});setRegistro(d.registro || null);setEtapa(d.registro?'result':'input');setManual(Boolean(d.manual));setNotas(d.notas || {});setComentario(d.comentario || '');setDirty(true);setRecuperavel(null);setSalvo(false); };
+  const novo=()=>{ if((dirty || revisaoDirty) && !window.confirm('Iniciar outra redação? O rascunho atual ficará guardado neste dispositivo.')) return;operacao.current++;limparRevisaoArquivo();setRevisaoIA(null);setCopiaEnviadaMemoria(null);setForm(vazio());setRegistro(null);setEtapa('input');setDirty(false);setSalvo(false);setRevisaoDirty(false);setManual(false);setNotas({});setComentario('');setImagem('');setErro('');setRecuperavel(null);localStorage.removeItem(chaveRascunho(user.uid)); };
+
+  const atualizarEstadoLocalSessao=(transformar)=>{
+    const base=sessaoRevisaoRef.current || revisaoArquivo?.sessao;
+    if(!base)return;
+    const proxima=transformar(base);
+    sessaoRevisaoRef.current=proxima;
+    setRevisaoArquivo(atual=>atual && atual.sessao.idSessao===base.idSessao ? {...atual,sessao:proxima} : atual);
+  };
+
+  const aplicarEdicaoRevisaoArquivo=async(paginaId,transformar)=>{
+    if(!revisaoArquivo)return;
+    const tokenOpSnapshot=operacao.current;
+    const uidSnapshot=user.uid;
+    const contextoLocalSnapshot=revisaoArquivo.contextoLocal;
+    await executarEdicaoERegeneracaoBitmap({
+      baseSessao:sessaoRevisaoRef.current || revisaoArquivo.sessao,
+      paginaId,
+      transformar,
+      contextoLocal:contextoLocalSnapshot,
+      iniciarEdicao:()=>++edicaoArquivoSeqRef.current,
+      obterSessaoAtual:()=>sessaoRevisaoRef.current,
+      aplicarSessao:sessaoNova=>{
+        sessaoRevisaoRef.current=sessaoNova;
+        setRevisaoArquivo(atual=>atual && atual.sessao.idSessao===sessaoNova.idSessao ? {...atual,sessao:sessaoNova} : atual);
+      },
+      onErro:setErroOCR,
+      ehEdicaoAtual:(tokenEdicao,idSessao)=>
+        tokenEdicao===edicaoArquivoSeqRef.current &&
+        operacao.current===tokenOpSnapshot &&
+        uidRef.current===uidSnapshot &&
+        sessaoRevisaoRef.current?.idSessao===idSessao,
+    });
+  };
 
   const importar=async(e,motivador=false)=>{
     const file=e.target.files?.[0]; e.target.value='';if(!file)return;
-    const ext=file.name.split('.').pop().toLowerCase();
-    const image=file.type.startsWith('image/') || ['heic','heif'].includes(ext);
-    const max=image?7*1024*1024:15*1024*1024;
-    if(file.size>max){setErro(`Arquivo excede ${image?7:15} MB.`);return;}
-    if(!image && !['pdf','docx','txt'].includes(ext)){setErro('Envie imagem, PDF, DOCX ou TXT.');return;}
+    setRevisaoIA(null);setCopiaEnviadaMemoria(null);limparRevisaoArquivo();
     const token=++operacao.current,uid=user.uid;
     const atual=()=>token===operacao.current && uidRef.current===uid;
-    setBusy(motivador?'Lendo motivadores…':'Lendo arquivo…');setErro('');if(!motivador)setImagem('');
+    setBusy(motivador?'Preparando motivadores localmente…':'Preparando arquivo localmente…');setErro('');if(!motivador)setImagem('');
     try {
-      let text='',preview='';
-      if(ext==='pdf'){
-        const {extractTextFromPDFWithVision}=await import('@/utils/atividades/visionExtractor');
-        text=await extractTextFromPDFWithVision(file,{onProgress:p=>{if(atual())setBusy(`Lendo PDF: página ${p.page || p.pagina || ''}…`);}});
-      } else if(ext==='docx') { const {extractTextFromDocx}=await import('@/utils/atividades/docxExtractor');text=await extractTextFromDocx(file); }
-      else if(ext==='txt') text=await file.text();
-      else {
-        let blob=file;
-        if(['heic','heif'].includes(ext)){ const convert=(await import('heic2any')).default;const result=await convert({blob:file,toType:'image/jpeg',quality:.9});blob=Array.isArray(result)?result[0]:result; }
-        const url=await readImage(blob);
-        preview=url;
-        const {extractTextFromImageVision,getMediaTypeFromDataUrl}=await import('@/utils/atividades/visionExtractor');
-        text=await extractTextFromImageVision(url.split(',')[1],{mediaType:getMediaTypeFromDataUrl(url),...(motivador?{finalidade:'documento'}:{})});
+      const prep=await prepararArquivoLocalParaRevisao(file,{
+        finalidade:motivador?'motivador':'redacao',
+        onProgress:p=>{
+          if(!atual())return;
+          if(p?.fase==='convertendo_heic')setBusy('Convertendo imagem HEIC localmente…');
+          else if(p?.pagina)setBusy(`Preparando PDF localmente: página ${p.pagina}/${p.total}…`);
+        },
+      });
+      if(!atual()){
+        liberarRecursosPreparacao(prep.contextoLocal);
+        return;
       }
-      if(!atual())return;
-      if(!text?.trim())throw new Error('Nenhum texto legível. Tente uma foto mais nítida ou outro arquivo.');
-      setForm(f=>({...f,...(motivador?{motivador:text}:{texto:text,fonte:{nome:file.name,tipo:file.type}})}));
-      setDirty(true);setRegistro(null);setSalvo(false);if(!motivador){setImagem(preview);setEtapa('review');}
+      if(prep.tipoResultado==='texto_local'){
+        setForm(f=>({...f,...(motivador?{motivador:prep.textoLocal}:{texto:prep.textoLocal,fonte:{nome:prep.fonte.nome,tipo:prep.fonte.tipo}})}));
+        setDirty(true);setRegistro(null);setSalvo(false);if(!motivador)setEtapa('review');
+      } else {
+        contextoArquivoLocalRef.current=prep.contextoLocal;
+        sessaoRevisaoRef.current=prep.sessao;
+        setRevisaoArquivo({
+          sessao:prep.sessao,
+          contextoLocal:prep.contextoLocal,
+          destino:motivador?'motivador':'redacao',
+          fonteArquivo:{nome:file.name,tipo:file.type},
+        });
+      }
     }catch(error){if(atual())setErro(error.message);}
     finally {if(atual())setBusy('');}
+  };
+
+  const confirmarOCRArquivo=async()=>{
+    const sessaoParaEnvio=sessaoRevisaoRef.current || revisaoArquivo?.sessao;
+    if(!revisaoArquivo || !sessaoParaEnvio || !todasPaginasVisaoConfirmadas(sessaoParaEnvio) || enviandoOCR || ocrEmVooRef.current!==0)return;
+    const tokenOp=++operacao.current;
+    ocrEmVooRef.current=tokenOp;
+    const uid=user.uid;
+    const controller=new AbortController();
+    abortArquivoRef.current=controller;
+    const ehMesmaOperacao=()=>ocrEmVooRef.current===tokenOp && operacao.current===tokenOp && uidRef.current===uid;
+    const {destino,fonteArquivo}=revisaoArquivo;
+
+    setEnviandoOCR(true);
+    setErroOCR('');
+    setErro('');
+    setProgressoOCR(null);
+
+    try{
+      const resultado=await enviarPaginasRevisadasParaOCR(sessaoParaEnvio,{
+        signal:controller.signal,
+        contaEsperada:uid,
+        onProgresso:p=>{if(ehMesmaOperacao())setProgressoOCR(p);},
+      });
+      if(!ehMesmaOperacao())return;
+
+      if(resultado.abortado){
+        return;
+      }
+
+      if(!resultado.concluido){
+        sessaoRevisaoRef.current=resultado.sessaoAtualizada;
+        setRevisaoArquivo(atual=>atual && atual.sessao.idSessao===sessaoParaEnvio.idSessao ? {...atual,sessao:resultado.sessaoAtualizada} : atual);
+        setErroOCR(resultado.erro || 'Falha parcial no OCR. Apenas as páginas pendentes serão reenviadas.');
+        return;
+      }
+
+      const textoExtraido=resultado.textoFinal;
+      if(!textoExtraido?.trim()){
+        throw new Error('Nenhum texto legível. Tente uma foto mais nítida ou outro arquivo.');
+      }
+
+      const primeiraVisual=resultado.sessaoAtualizada?.paginas?.find(p=>p.tipo==='visual');
+      const previaFinal=primeiraVisual?.bitmapAchatadoPreviewUrl || '';
+      setForm(f=>({...f,...(destino==='motivador'?{motivador:textoExtraido}:{texto:textoExtraido,fonte:fonteArquivo})}));
+      setDirty(true);setRegistro(null);setSalvo(false);
+      if(destino!=='motivador'){setImagem(previaFinal);setEtapa('review');}
+      limparRevisaoArquivo();
+    }catch(error){
+      if(ehMesmaOperacao()){
+        setErroOCR(error.message || 'Não foi possível concluir a extração OCR.');
+      }
+    }finally{
+      if(ocrEmVooRef.current===tokenOp){
+        ocrEmVooRef.current=0;
+        if(abortArquivoRef.current===controller)abortArquivoRef.current=null;
+        setEnviandoOCR(false);
+        setProgressoOCR(null);
+      }
+    }
   };
 
   const salvar=async(data=registro)=>{
@@ -136,9 +307,24 @@ export default function RedacaoPage() {
     finally{emAndamento.current=false;if(uidRef.current===uid)setBusy('');}
   };
 
+  const abrirRevisaoIA=()=>{
+    if(emAndamento.current || busy)return;
+    if(!form.texto.trim() || !form.nome.trim() || !form.competencias.length){setErro('Informe aluno, texto e ao menos uma competência.');return;}
+    setErro('');
+    setRevisaoIA(criarRascunhoRevisaoRedacao({contaId:user.uid,turmaId:form.turmaId,alunoId:form.alunoId,bimestre:form.bimestre,nome:form.nome,turmaNome:form.turmaNome,fonte:form.fonte,texto:form.texto,tema:form.tema,motivador:form.motivador,depth:form.depth,competencias:form.competencias}));
+  };
+
   const corrigir=async(usarIA=true)=>{
     if(emAndamento.current || busy)return;
     if(!form.texto.trim() || !form.nome.trim() || !form.competencias.length){setErro('Informe aluno, texto e ao menos uma competência.');return;}
+    let snapshotRevisao=null;
+    if(usarIA){
+      if(!revisaoIA || !revisaoIA.confirmado){setErro('Revise e confirme a cópia textual antes de enviar para correção com IA.');return;}
+      if(!contextoBasePermaneceCompativel(revisaoIA,{contaId:user?.uid,turmaId:form.turmaId,alunoId:form.alunoId,bimestre:form.bimestre,nome:form.nome,turmaNome:form.turmaNome,fonte:form.fonte})){
+        setRevisaoIA(null);setErro('O contexto da redação foi alterado. Abra novamente a revisão antes de enviar.');return;
+      }
+      snapshotRevisao=revisaoIA;
+    }
     const token=++operacao.current,uid=user.uid;
     const atual=()=>token===operacao.current && uidRef.current===uid;
     emAndamento.current=true;setBusy(usarIA?'Corrigindo com IA…':'Preparando correção manual…');setErro('');
@@ -146,20 +332,25 @@ export default function RedacaoPage() {
       // A associação usa apenas a seleção explícita; nome digitado nunca seleciona outro aluno.
       let loginAluno=null,loginKey=null;
       if(aluno?.dataNascimento){
-        const resolvido=resolverLoginsAlunos(turma.alunos).find(r=>r.aluno.id===aluno.id);
-        const r=await resolverLoginUnico(aluno.nome,aluno.dataNascimento,async login=>{
-          const snap=await getDoc(doc(db,'alunoLogin',await gerarLoginKey(login)));
-          return snap.exists()?{nome:snap.data().nome}:null;
-        },{homonimo:!!resolvido?.homonimo});
-        if(r.conflito)throw new Error('Login em conflito. Confira o cadastro do aluno antes de continuar.');
-        loginAluno=r.login;loginKey=await gerarLoginKey(loginAluno);
+        const r=await resolverAcessoAluno(uid,{turmaId:turma.id,alunoId:aluno.id});
+        loginAluno=r.login;loginKey=r.loginKey;
       }
       let result,scores;
       if(usarIA){
-        const headers=getClientAIHeaders();
+        let headers;
+        try {
+          headers = await obterHeadersAutenticadosIA({ contaEsperada: uid });
+        } catch (errAuth) {
+          if (errAuth?.code === 'AI_KEY_REQUIRED') {
+            throw new Error('Conecte sua chave de IA no Hub para corrigir com IA. A correção manual continua disponível.');
+          }
+          throw errAuth;
+        }
         if(!headers['x-user-ai-key'])throw new Error('Conecte sua chave de IA no Hub para corrigir com IA. A correção manual continua disponível.');
-        const response=await fetch('/api/corrigir',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify({text:form.texto.trim(),studentName:form.nome,studentClass:form.turmaNome,essayTheme:form.tema,depth:form.depth,competencies:form.competencias,motivatorText:form.motivador})});
-        const data=await response.json();if(!response.ok)throw new Error(data.message || data.error || 'Falha na correção.');
+        if(!atual())return;
+        const corpoExterno=construirPedidoExternoRedacaoRevisado(snapshotRevisao,{loginAluno});
+        const response=await fetch('/api/corrigir',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(corpoExterno)});
+        const data=await response.json();if(!response.ok)throw new Error(data.message || data.error || data.erro || 'Falha na correção.');
         result=data.result;scores=data.scores;
         if(!result || !scores?.items?.length)throw new Error('A IA não retornou avaliação válida. O texto foi preservado.');
       }else{
@@ -169,6 +360,7 @@ export default function RedacaoPage() {
         scores={items,total:items.length===5?items.reduce((s,c)=>s+c.A,0):null,modo:items.length===5?'completa':'parcial',anulada:false};result=comentario.trim();
       }
       if(!atual())return;
+      if(usarIA && snapshotRevisao){setCopiaEnviadaMemoria(snapshotRevisao.copiaExterna);setRevisaoIA(null);}else{setCopiaEnviadaMemoria(null);}
       const data={id:crypto.randomUUID(),schemaVersion:2,rubricaVersao:RUBRICA_REDACAO.versao,rubricaFonte:RUBRICA_REDACAO.fonte,rubricaHomologada:RUBRICA_REDACAO.homologacaoOficial,userId:uid,studentName:form.nome.trim(),studentClass:form.turmaNome || 'Avulsa',turmaNome:form.turmaNome || 'Avulsa',turmaId:turma?.id || null,alunoId:aluno?.id || null,anoLetivo:anoDaRedacao,bimestre:Number(form.bimestre),essayTheme:form.tema.trim() || 'Tema livre',originalText:form.texto,motivatorText:form.motivador,fonte:form.fonte,loginAluno,loginKey,result,scoreData:scores.items,totalScore:scores.total,modo:scores.modo || (scores.total===null?'parcial':'completa'),nomeProfessor:perfil?.nome || user?.displayName || 'Professor',assessmentMode:scores.modo || (scores.total===null?'parcial':'completa'),competencias:form.competencias,anulada:!!scores.anulada,motivoAnulacao:scores.motivoAnulacao || '',metodoCorrecao:usarIA?'ia':'manual',status:'corrigido',createdAt:new Date().toISOString(),revision:0};
       setRegistro(data);setEtapa('result');setDirty(true);setSalvo(false);
       // O resultado fica visível e no rascunho antes da gravação. Erro repete apenas salvar.
@@ -232,15 +424,17 @@ export default function RedacaoPage() {
           {label('Texto original / transcrição',<textarea className={field} rows={12} value={form.texto} spellCheck={false} lang="pt-BR" maxLength={25000} onChange={e=>mudar({texto:e.target.value})}/>)}
           <p className="text-sm">{form.texto.length}/25.000 caracteres. A IA pode errar na transcrição e na avaliação; revise antes de disponibilizar.</p>
           <details><summary className="cursor-pointer font-semibold">Textos motivadores (opcional)</summary><label className="block mt-3">Enviar motivador<input type="file" className={field} accept="image/*,.heic,.pdf,.docx,.txt" onChange={e=>importar(e,true)}/></label>{label('Texto motivador',<textarea className={field} rows={5} value={form.motivador} onChange={e=>mudar({motivador:e.target.value})} maxLength={25000}/>)}</details>
+          {revisaoArquivo && <PainelRevisaoArquivoIA revisao={revisaoArquivo.sessao} contextoLocal={revisaoArquivo.contextoLocal} ocupado={Boolean(busy)} enviandoOCR={enviandoOCR} progressoOCR={progressoOCR} erroOCR={erroOCR} onAdicionarRetangulo={(pagId,rect)=>aplicarEdicaoRevisaoArquivo(pagId,s=>adicionarRetanguloPagina(s,pagId,rect))} onDesfazerRetangulo={pagId=>aplicarEdicaoRevisaoArquivo(pagId,s=>desfazerUltimoRetanguloPagina(s,pagId))} onRemoverRetangulo={(pagId,rectId)=>aplicarEdicaoRevisaoArquivo(pagId,s=>removerRetanguloPagina(s,pagId,rectId))} onLimparRetangulos={pagId=>aplicarEdicaoRevisaoArquivo(pagId,s=>limparRetangulosPagina(s,pagId))} onAlterarZoom={(pagId,z)=>atualizarEstadoLocalSessao(s=>definirZoomPagina(s,pagId,z))} onAlternarConfirmacaoPagina={(pagId,conf)=>atualizarEstadoLocalSessao(s=>definirConfirmacaoPagina(s,pagId,conf))} onRegerarBitmapPagina={pagId=>aplicarEdicaoRevisaoArquivo(pagId,s=>solicitarRegeneracaoBitmapPagina(s,pagId))} onConfirmarOCR={confirmarOCRArquivo} onCancelar={()=>{operacao.current++;limparRevisaoArquivo();}}/>}
           <button className="btn-brand-navy rounded-xl px-4 py-2" type="button" onClick={()=>setEtapa('review')}>Conferi o texto</button>
         </section>
         {etapa==='review' && <section className={box}><h2 className="font-bold">3. Corrigir redação</h2>
-          <div className="flex flex-wrap gap-3"><button type="button" className="btn-brand-primary rounded-xl px-4 py-3" onClick={()=>corrigir(true)}>Corrigir com IA</button><button type="button" className="btn-brand-navy rounded-xl px-4 py-3" onClick={()=>setManual(true)}>Corrigir manualmente</button></div>
+          <div className="flex flex-wrap gap-3"><button type="button" className="btn-brand-primary rounded-xl px-4 py-3" onClick={abrirRevisaoIA}>Corrigir com IA</button><button type="button" className="btn-brand-navy rounded-xl px-4 py-3" onClick={()=>{setRevisaoIA(null);setManual(true);}}>Corrigir manualmente</button></div>
+          {revisaoIA && <PainelRevisaoConteudoIA revisao={revisaoIA} alertasLocais={detectarAlertasLocaisIdentificacao(revisaoIA.copiaExterna,{nomeAluno:form.nome})} ocupado={Boolean(busy)} onEditarCampo={(campo,valor)=>setRevisaoIA(atual=>atualizarCampoCopiaRevisao(atual,campo,valor))} onAlternarConfirmacao={confirmado=>setRevisaoIA(atual=>definirConfirmacaoRevisao(atual,confirmado))} onConfirmarEnvio={()=>corrigir(true)} onCancelar={()=>setRevisaoIA(null)}/>}
           {manual && <div className="space-y-3"><h3 className="font-semibold">Correção manual — não usa chave de IA</h3><div className="grid grid-cols-2 sm:grid-cols-5 gap-3">{form.competencias.map(c=>label(`Nota ${c.toUpperCase()}`,<select key={c} className={field} value={notas[c]??''} onChange={e=>{setNotas(n=>({...n,[c]:e.target.value}));setDirty(true);}}><option value="">Selecionar</option>{[0,40,80,120,160,200].map(n=><option key={n} value={n}>{n}</option>)}</select>))}</div>{label('Devolutiva e justificativas por competência',<textarea rows={7} className={field} value={comentario} onChange={e=>{setComentario(e.target.value);setDirty(true);}}/>)}<button type="button" className="btn-brand-primary rounded-xl px-4 py-3" onClick={()=>corrigir(false)}>Salvar correção manual</button></div>}
         </section>}
         {etapa!=='review' && <p className="text-sm">Após conferir o texto, escolha Corrigir com IA ou Corrigir manualmente.</p>}
       </fieldset>}
-      {etapa==='result' && registro && <div className="space-y-5"><section className={box}><h2 className="font-bold">4. Revisar resultado</h2><p role="status">{salvo?'Salvo no histórico. Revise antes da publicação.':'Resultado preservado neste dispositivo; salvamento pendente.'}</p>{!salvo && <button disabled={!!busy} className="btn-brand-primary rounded-xl px-4 py-3" onClick={()=>salvar()}>Tentar salvar novamente</button>}<p className="font-bold text-xl">{registro.totalScore===null?'Avaliação parcial — sem total':`${registro.totalScore} / 1000`}</p><div className="flex flex-wrap gap-4">{registro.scoreData.map(c=><span key={c.subject}>{c.subject}: {c.A}/200</span>)}</div>{renderFeedbackText(registro.result)}<button className="btn-brand-ghost rounded-xl px-4 py-2" onClick={()=>generatePDF(registro.result,registro.studentName,registro.studentClass,registro.essayTheme,registro.scoreData,registro)}>Exportar relatório PDF</button></section>{salvo && <RevisaoRedacao key={`${registro.id}:${registro.revision}`} redacao={registro} professorUid={user.uid} onDirtyChange={setRevisaoDirty} onSaved={r=>{setRegistro(r);setDirty(false);}}/>}</div>}
+      {etapa==='result' && registro && <div className="space-y-5"><section className={box}><h2 className="font-bold">4. Revisar resultado</h2><p role="status">{salvo?'Salvo no histórico. Revise antes da publicação.':'Resultado preservado neste dispositivo; salvamento pendente.'}</p>{!salvo && <button disabled={!!busy} className="btn-brand-primary rounded-xl px-4 py-3" onClick={()=>salvar()}>Tentar salvar novamente</button>}<p className="font-bold text-xl">{registro.totalScore===null?'Avaliação parcial — sem total':`${registro.totalScore} / 1000`}</p><div className="flex flex-wrap gap-4">{registro.scoreData.map(c=><span key={c.subject}>{c.subject}: {c.A}/200</span>)}</div>{copiaEnviadaMemoria && <details className="rounded-xl border border-[#e2d9f7] bg-[#f3edff]/50 p-3 text-xs"><summary className="cursor-pointer font-semibold">Cópia textual revisada enviada nesta avaliação (somente em memória)</summary><pre className="mt-2 whitespace-pre-wrap font-sans">{copiaEnviadaMemoria.texto}</pre></details>}{renderFeedbackText(registro.result)}<button className="btn-brand-ghost rounded-xl px-4 py-2" onClick={()=>generatePDF(registro.result,registro.studentName,registro.studentClass,registro.essayTheme,registro.scoreData,registro)}>Exportar relatório PDF</button></section>{salvo && <RevisaoRedacao key={`${registro.id}:${registro.revision}`} redacao={registro} professorUid={user.uid} onDirtyChange={setRevisaoDirty} onSaved={r=>{setRegistro(r);setDirty(false);}}/>}</div>}
       {dirty && <p className="text-xs text-[#6E5F94]">Rascunho privado desta conta salvo neste dispositivo. A imagem original não é armazenada no rascunho; reenvie se recarregar.</p>}
     </div>
     {zoom && <div role="dialog" aria-modal="true" aria-label="Original ampliado" className="fixed inset-0 z-50 bg-white p-4 overflow-auto"><button className="btn-brand-navy rounded-xl p-3 mb-3" onClick={()=>setZoom(false)}>Fechar original</button><img src={imagem} alt="Redação original ampliada" className="max-w-none w-auto"/></div>}

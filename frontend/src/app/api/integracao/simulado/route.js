@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from 'firebase/firestore';
+import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
+import { projetarBimestresAluno } from '@/dominio/diario/notasIndividuais';
 
 export async function POST(request) {
   try {
@@ -173,31 +175,18 @@ export async function POST(request) {
     await setDoc(refSub, { turmas: novasTurmas, lastUpdated: nowTime }, { merge: true });
 
     // 7. Gravar Notas do Aluno de Forma Isolada (Sincronização do Portal do Aluno)
-    const recordId = `${professorUid}_${turmaAlvo.id}_${alunoAlvo.id}`;
-    const notaRef = doc(db, 'notasAluno', recordId);
+    const notaRef = doc(db, ...caminhoNotasPrivadas(professorUid, turmaAlvo.id, alunoAlvo.id).split('/'));
     
-    const notaSnap = await getDoc(notaRef);
-    const notasExistentes = notaSnap.exists() ? notaSnap.data().bimestres || {} : {};
-    
-    const novasNotasBimestre = {
-      ...notasExistentes,
-      [bKey]: {
-        ...(notasExistentes[bKey] || {}),
-        notas: {
-          ...(notasExistentes[bKey]?.notas || {}),
-          [alunoAlvo.id]: {
-            ...(notasExistentes[bKey]?.notas?.[alunoAlvo.id] || {}),
-            simulado: notaCalculada
-          }
-        }
-      }
-    };
+    // O recorte canônico inclui atividades/configuração e todas as notas do
+    // próprio aluno. Começar de um documento privado vazio perderia esses dados.
+    const turmaAtualizada = novasTurmas.find(t => t.id === turmaAlvo.id);
+    const novasNotasBimestre = { [bKey]: turmaAtualizada.bimestres[bKey] };
 
     await setDoc(notaRef, {
       nome: alunoAlvo.nome,
-      bimestres: novasNotasBimestre,
+      bimestres: projetarBimestresAluno(novasNotasBimestre, alunoAlvo.id),
       atualizadoEm: serverTimestamp()
-    }, { merge: true });
+    }, { mergeFields: ['nome', `bimestres.${bKey}`, 'atualizadoEm'] });
 
     return NextResponse.json({ 
       success: true, 

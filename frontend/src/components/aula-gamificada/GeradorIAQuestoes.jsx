@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
 import { useAIConfig } from '@/hooks/useAIConfig';
 import { ModalConectarIA } from '@/components/ai/ModalConectarIA';
+import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
+import { useRevisaoArquivoOCR } from '@/hooks/ai/useRevisaoArquivoOCR';
 import { RenderTextoSeguro } from './RenderTextoSeguro';
 import { gerarQuestoesIA, gerarRequestId, revisarQuestao, salvarQuestao } from './api';
 import {
@@ -18,6 +19,18 @@ import {
   rotuloTipoQuestao,
   textoCarta,
 } from './constantes';
+
+const EXTENSOES_QUESTOES = [
+  'pdf',
+  'docx',
+  'doc',
+  'txt',
+  'md',
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+];
 
 function assinaturaRascunho(dados, expectedRevision) {
   return JSON.stringify({ expectedRevision: expectedRevision ?? null, questao: dados });
@@ -36,6 +49,7 @@ export function GeradorIAQuestoes({
   onContinuarParaSala = null,
 }) {
   const formId = useId();
+  const contaEfetiva = uid ?? null;
   const { temChave, config } = useAIConfig();
   const [mostrarModalIA, setMostrarModalIA] = useState(false);
 
@@ -61,9 +75,13 @@ export function GeradorIAQuestoes({
   const [erroGeracao, setErroGeracao] = useState(null);
   const [rascunhosInternos, setRascunhosInternos] = useState([]);
   const rascunhos = Array.isArray(rascunhosExternos) ? rascunhosExternos : rascunhosInternos;
+  const onRascunhosChangeRef = useRef(onRascunhosChange);
+  useEffect(() => {
+    onRascunhosChangeRef.current = onRascunhosChange;
+  }, [onRascunhosChange]);
   const setRascunhos = (updater) => {
-    if (typeof onRascunhosChange === 'function') {
-      onRascunhosChange(updater);
+    if (typeof onRascunhosChangeRef.current === 'function') {
+      onRascunhosChangeRef.current(updater);
     } else {
       setRascunhosInternos(updater);
     }
@@ -71,10 +89,18 @@ export function GeradorIAQuestoes({
 
   // Controle de contexto, versão e cancelamento de pedidos assíncronos
   const montadoRef = useRef(true);
-  const uidRef = useRef(uid);
+  const uidRef = useRef(contaEfetiva);
   const versaoExtracaoRef = useRef(0);
   const versaoGeracaoRef = useRef(0);
   const abortGeracaoRef = useRef(null);
+
+  const revisaoOCR = useRevisaoArquivoOCR({
+    finalidade: 'documento',
+    contaId: contaEfetiva,
+    chaveContexto: `${fonte}:${planejamentoInicial?.id || ''}`,
+    permitirImagens: true,
+    extensoesPermitidas: EXTENSOES_QUESTOES,
+  });
 
   const infoJogo = obterModalidadeInfo(modalidade, listaJogos);
   const tiposCompativeis = infoJogo.tiposQuestoes || ['multipla_escolha'];
@@ -89,12 +115,25 @@ export function GeradorIAQuestoes({
   };
 
   useEffect(() => {
-    if (uidRef.current !== uid) {
-      setRascunhos([]);
+    if (uidRef.current !== contaEfetiva) {
+      versaoExtracaoRef.current += 1;
+      versaoGeracaoRef.current += 1;
+      abortGeracaoRef.current?.abort();
+      if (typeof onRascunhosChangeRef.current === 'function') {
+        onRascunhosChangeRef.current([]);
+      } else {
+        setRascunhosInternos([]);
+      }
       setErroGeracao(null);
+      setArquivoSelecionado(null);
+      setNomeArquivo('');
+      setTextoMaterial('');
+      setTextoConfirmado(false);
+      setErroExtracao(null);
+      setExtraindo(false);
     }
-    uidRef.current = uid;
-  }, [uid]);
+    uidRef.current = contaEfetiva;
+  }, [contaEfetiva]);
 
   useEffect(() => {
     montadoRef.current = true;
@@ -111,7 +150,7 @@ export function GeradorIAQuestoes({
     (Number(quantidades.medio) || 0) +
     (Number(quantidades.dificil) || 0);
 
-  const bloqueadoPorPedido = gerando || extraindo;
+  const bloqueadoPorPedido = gerando || extraindo || revisaoOCR.preparando || revisaoOCR.enviandoOCR;
 
   const processarArquivo = async (file) => {
     if (!file) return;
@@ -128,14 +167,16 @@ export function GeradorIAQuestoes({
     setExtraindo(true);
 
     try {
-      const resultado = await extractTextFromDocument(file, { allowImages: true });
-      if (!montadoRef.current || versaoExtracaoRef.current !== versao || uidRef.current !== uidSnapshot) {
+      const resultado = await revisaoOCR.prepararArquivo(file);
+      if (!montadoRef.current || versaoExtracaoRef.current !== versao || uidRef.current !== uidSnapshot || resultado.cancelado) {
         return;
       }
-      const textoExtraido = resultado?.texto || '';
-      setTextoMaterial(textoExtraido);
-      if (!textoExtraido) {
-        setErroExtracao('O arquivo foi lido, mas não retornou texto legível. Revise ou envie outro material.');
+      if (resultado.tipoResultado === 'texto_local') {
+        const textoExtraido = resultado.textoLocal || '';
+        setTextoMaterial(textoExtraido);
+        if (!textoExtraido) {
+          setErroExtracao('O arquivo foi lido, mas não retornou texto legível. Revise ou envie outro material.');
+        }
       }
     } catch (err) {
       if (!montadoRef.current || versaoExtracaoRef.current !== versao || uidRef.current !== uidSnapshot) {
@@ -155,6 +196,11 @@ export function GeradorIAQuestoes({
     e.preventDefault();
     if (bloqueadoPorPedido) return;
     setErroGeracao(null);
+
+    if (revisaoOCR.revisaoArquivo) {
+      setErroGeracao('Conclua ou cancele a revisão visual do arquivo antes de gerar rascunhos.');
+      return;
+    }
 
     const discLimpa = disciplina.trim();
     const anoLimpo = anoEscolar.trim();
@@ -618,8 +664,25 @@ export function GeradorIAQuestoes({
 
                 {extraindo && (
                   <p role="status" className="text-xs font-bold text-[#6315D9]">
-                    Extraindo texto de {nomeArquivo || 'material anexado'}…
+                    Preparando {nomeArquivo || 'material anexado'} localmente…
                   </p>
+                )}
+
+                {revisaoOCR.propsPainel && (
+                  <PainelRevisaoArquivoIA
+                    {...revisaoOCR.propsPainel}
+                    ocupado={gerando || extraindo || revisaoOCR.preparando}
+                    onConfirmarOCR={() =>
+                      revisaoOCR.confirmarOCR({
+                        onConcluido: ({ textoFinal, fonteArquivo }) => {
+                          if (!montadoRef.current) return;
+                          setNomeArquivo(fonteArquivo?.nome || nomeArquivo);
+                          setTextoMaterial(textoFinal);
+                          setTextoConfirmado(false);
+                        },
+                      })
+                    }
+                  />
                 )}
 
                 {erroExtracao && (

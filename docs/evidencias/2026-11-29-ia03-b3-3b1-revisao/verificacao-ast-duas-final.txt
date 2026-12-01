@@ -1,0 +1,4 @@
+# Verificação AST das Asserções Preservadas (2 Fixtures Autorizadas — Correção B3.3b1)
+
+- [OK] tests/unit/components/adaptacoes/ProvaConcorrenciaVisual.test.jsx: 3/3 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/adaptacoes/TrocaDocumentoVisual.test.jsx: 3/3 asserções AST idênticas (0 inversões)

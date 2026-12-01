@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from '../../frontend/node_modules/sharp/lib/index.js';
+import { createRequire } from 'node:module';
+const sharp = createRequire(new URL('../../frontend/package.json', import.meta.url))('sharp');
 const raiz=process.cwd().endsWith('frontend')?path.resolve('..'):process.cwd();
 const pasta=path.join(raiz,'content/revisao-enem/aulas/conteudos');
 const manifesto=path.join(raiz,'content/revisao-enem/aulas/visuais.json');

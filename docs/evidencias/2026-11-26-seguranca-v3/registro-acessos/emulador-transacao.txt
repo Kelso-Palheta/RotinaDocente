@@ -1,0 +1,11 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+(node:35713) MetadataLookupWarning: received unexpected error = All promises were rejected code = ETIMEDOUT, ENOTFOUND
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:23:53
+   Duration  4.02s (transform 121ms, setup 0ms, import 490ms, tests 3.35s, environment 0ms)
+

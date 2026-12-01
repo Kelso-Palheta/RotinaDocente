@@ -375,7 +375,7 @@ export function TelaProjecao({ estado, controles }) {
             </div>
 
             <div className="max-h-[600px] overflow-y-auto space-y-3.5 pr-2">
-              {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking}/>}
+              {estado?.schemaVersion === 2 && <PodioRevisao ranking={ranking} modo="faixas"/>}
               {ranking.map((item, idx) => {
                 const ehPodio = item.posicao <= 3;
                 return (

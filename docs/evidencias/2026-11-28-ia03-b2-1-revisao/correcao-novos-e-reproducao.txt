@@ -1,0 +1,13 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+Error: Not implemented: window.scrollTo
+    at module.exports (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/jsdom/lib/jsdom/browser/Window.js:962:7
+    at handleConfirmarEnvioIA (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/app/adaptacoes/page.js:727:14) undefined
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  20:37:12
+   Duration  3.35s (transform 1.24s, setup 314ms, import 2.65s, tests 2.27s, environment 1.73s)
+

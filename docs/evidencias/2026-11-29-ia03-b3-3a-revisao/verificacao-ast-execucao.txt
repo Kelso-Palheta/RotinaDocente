@@ -1,0 +1,8 @@
+# Verificação AST das Asserções Preservadas (5 Testes Autorizados — IA-03 B3.3a)
+
+- [OK] tests/integration/redacao_extracao_imagem.test.js: 51/51 asserções AST conferidas (0 inversões autorizadas)
+- [OK] tests/integration/redacao_rn73_api.test.js: 7/7 asserções AST conferidas (0 inversões autorizadas)
+- [OK] tests/integration/ia_minimizacao_redacao_b1.test.js: 37/37 asserções AST conferidas (0 inversões autorizadas)
+- [OK] tests/integration/ia_rotas_autenticacao.test.js: 82/82 asserções AST conferidas (0 inversões autorizadas)
+- [OK] tests/integration/ia_ocr_revisado_b2_2.test.js: 32/32 asserções AST conferidas (2 inversões autorizadas)
+

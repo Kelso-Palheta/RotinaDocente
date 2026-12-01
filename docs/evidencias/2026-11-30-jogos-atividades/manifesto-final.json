@@ -1,0 +1,28 @@
+{
+  "testes_aprovados": 2790,
+  "testes_ignorados": 11,
+  "falhas": 0,
+  "testes_novos": 47,
+  "arquivos_aprovados": 597,
+  "arquivos_ignorados": 5,
+  "build_paginas": 50,
+  "publicado": false,
+  "sha256": {
+    "frontend/src/dominio/aula-gamificada/aplicacaoAtividade.js": "7bc5c9c8759490b8a149e52064bff59f026d3a0e90c8bd07f11a3f143f20a798",
+    "frontend/src/aplicacao/aula-gamificada/CicloAtividadesService.js": "c635f0c25b4cb12c2846ad32f668673bd66e256b709371c18aa8583bcc7a92a1",
+    "frontend/src/aplicacao/aula-gamificada/AulaGamificadaService.js": "d20bdbb07e00c4054e4751f2da4c601fd9cd20fd3ebfc693ad3ea0e9e8f9652a",
+    "frontend/src/app/aluno/notas/page.js": "0017eadaf15c1710d5740fcc3cfff52c9c8948f24ab11889fff112ccf60f4838",
+    "frontend/src/app/api/aluno/boletim/route.js": "d1e0695ecb759d82b77bb18d847bb1455f0e306ef34d9f191b27fe04879d62a0",
+    "frontend/src/infraestrutura/aula-gamificada/httpServidor.js": "b6b07baf682a33c0cbb3c8a9ffa89e9b19d5ca7ca98745e41270af424de610a4",
+    "frontend/src/components/aula-gamificada/AtividadeJogoCard.jsx": "1bfc8559c3ba0334483e4a71fd31ee04670cefc28dc86630ff4a645b18105559",
+    "frontend/src/components/aula-gamificada/GerirSalaBotoes.jsx": "68710090f81d0ab9553930fbf2a8b3c7d9b7020f34286195bb881050efa19593",
+    "frontend/src/components/aula-gamificada/PrepararSala.jsx": "54b01bdec78cf83bfa28b9de15821603ee24e54baa2e7e2c97da416474d8f910",
+    "frontend/src/components/aula-gamificada/SalaAlunoView.jsx": "7ba0aec5abe57eef71938249bf03409a6a3dced968f5382e645ada92c24242ba",
+    "frontend/src/components/aula-gamificada/SalaDocenteView.jsx": "cb01c1f18d3a0f1d69bb8b5d04ff9b33b155e807a875df47d13bce9d38aa4b9c",
+    "frontend/src/components/aula-gamificada/AcessoAlunoView.jsx": "c1aa7e3875a5eba331f3bcd14d602fd4e3e26dd51ea30206647e31d62388aa31",
+    "frontend/src/components/aula-gamificada/useSalaGamificada.js": "07e0b16343a51b3a0b4192e4d38c70f6798d164becc244804b0780892d49db51",
+    "frontend/src/components/aula-gamificada/api.js": "a6f4a16d60fc0e6cd26a1ff2ec81e7b1ccfed2c51d097a7ad2be09d2d895a30f",
+    "frontend/src/components/aula-gamificada/constantes.js": "6dd8b9c75774835259363f7d25d125fc2b8ce1a822632e4d8b8d0a6dde9024e9",
+    "frontend/src/components/aula-gamificada/jogos/JogoNatacao.jsx": "6a4aaa004c030008540f81abbc460656698f8ed695b898af87a7e72f097e2f68"
+  }
+}

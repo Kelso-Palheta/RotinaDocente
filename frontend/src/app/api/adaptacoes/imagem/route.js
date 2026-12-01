@@ -1,31 +1,49 @@
-import { NextResponse } from 'next/server';
 import { extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import { ImagemPedagogicaBuilder } from '@/dominio/adaptacoes/ImagemPedagogicaBuilder';
 import { gerarImagemV2 } from '@/infraestrutura/adaptacoes/validarImagemServidor';
+import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) return auth.resposta;
+
   try {
     const userConfig = extractUserAIConfigFromHeaders(request.headers);
 
     if (!userConfig || !userConfig.apiKey) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
         },
-        { status: 400 }
+        400
       );
     }
 
-    const body = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return respostaJsonPrivadaIA({ error: 'Requisição inválida.' }, 400);
+    }
+
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return respostaJsonPrivadaIA({ error: 'Requisição inválida.' }, 400);
+    }
+
     if (body.versaoVisual === 2) {
       try {
-        return NextResponse.json(await gerarImagemV2(body, userConfig, request.signal));
+        return respostaJsonPrivadaIA(await gerarImagemV2(body, userConfig, request.signal), 200);
       } catch (error) {
-        return NextResponse.json({ error: error.seguro ? error.message : 'Falha ao processar a imagem. Tente novamente.' }, { status: error.status || (error.name === 'TimeoutError' || error.name === 'AbortError' ? 504 : 502) });
+        const status = error?.status || (error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 504 : 502);
+        console.error('[/api/adaptacoes/imagem] Falha na geração v2:', status);
+        return respostaJsonPrivadaIA(
+          { error: error?.seguro ? error.message : 'Falha ao processar a imagem. Tente novamente.' },
+          status
+        );
       }
     }
     const { prompt = '', descricaoApoio = '', disciplina = 'Geral', necessidades = [] } = body;
@@ -38,9 +56,9 @@ export async function POST(request) {
       .join(' — ');
 
     if (!textoBase?.trim()) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         { error: 'A descrição do apoio visual é obrigatória para gerar a imagem.' },
-        { status: 400 }
+        400
       );
     }
 
@@ -83,16 +101,18 @@ export async function POST(request) {
                   pred.bytesBase64Encoded,
                   pred.mimeType || 'image/jpeg'
                 );
-                return NextResponse.json({
-                  sucesso: true,
-                  imagemUrl: dataUrl,
-                  modelo,
-                  promptUtilizado: promptRefinado,
-                });
+                return respostaJsonPrivadaIA(
+                  {
+                    sucesso: true,
+                    imagemUrl: dataUrl,
+                    modelo,
+                    promptUtilizado: promptRefinado,
+                  },
+                  200
+                );
               }
             } else {
-              const errBody = await res.text();
-              ultimoErro = new Error(`Erro ${res.status} [${modelo}]: ${errBody}`);
+              ultimoErro = new Error('GEMINI_IMAGE_UPSTREAM_ERROR');
             }
           } else {
             // Chamada estilo generateContent com responseModalities IMAGE
@@ -123,24 +143,26 @@ export async function POST(request) {
                   imagePart.inlineData.data,
                   mimeType
                 );
-                return NextResponse.json({
-                  sucesso: true,
-                  imagemUrl: dataUrl,
-                  modelo,
-                  promptUtilizado: promptRefinado,
-                });
+                return respostaJsonPrivadaIA(
+                  {
+                    sucesso: true,
+                    imagemUrl: dataUrl,
+                    modelo,
+                    promptUtilizado: promptRefinado,
+                  },
+                  200
+                );
               }
             } else {
-              const errBody = await res.text();
-              ultimoErro = new Error(`Erro ${res.status} [${modelo}]: ${errBody}`);
+              ultimoErro = new Error('GEMINI_IMAGE_UPSTREAM_ERROR');
             }
           }
-        } catch (err) {
-          ultimoErro = err;
+        } catch {
+          ultimoErro = new Error('GEMINI_IMAGE_UPSTREAM_ERROR');
         }
       }
 
-      throw ultimoErro || new Error('Não foi possível gerar a imagem com os modelos Gemini disponíveis.');
+      throw ultimoErro || new Error('GEMINI_IMAGE_UPSTREAM_ERROR');
     }
 
     // 2. Provedor OpenAI (DALL-E 3)
@@ -161,34 +183,36 @@ export async function POST(request) {
       });
 
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`OpenAI DALL-E error (${res.status}): ${errText}`);
+        throw new Error('OPENAI_IMAGE_UPSTREAM_ERROR');
       }
 
       const data = await res.json();
       const b64 = data.data?.[0]?.b64_json;
-      if (!b64) throw new Error('OpenAI não retornou dados de imagem em base64.');
+      if (!b64) throw new Error('OPENAI_IMAGE_EMPTY_RESPONSE');
 
       const dataUrl = ImagemPedagogicaBuilder.formatarDataUrl(b64, 'image/png');
-      return NextResponse.json({
-        sucesso: true,
-        imagemUrl: dataUrl,
-        modelo: 'dall-e-3',
-        promptUtilizado: promptRefinado,
-      });
+      return respostaJsonPrivadaIA(
+        {
+          sucesso: true,
+          imagemUrl: dataUrl,
+          modelo: 'dall-e-3',
+          promptUtilizado: promptRefinado,
+        },
+        200
+      );
     }
 
-    return NextResponse.json(
+    return respostaJsonPrivadaIA(
       {
-        error: `O provedor "${provider}" não suporta geração de imagens diretamente. Conecte uma chave do Google Gemini (AI Studio) ou OpenAI.`,
+        error: 'O provedor informado não suporta geração de imagens diretamente. Conecte uma chave do Google Gemini (AI Studio) ou OpenAI.',
       },
-      { status: 400 }
+      400
     );
-  } catch (error) {
-    console.error('[/api/adaptacoes/imagem] Erro:', error);
-    return NextResponse.json(
-      { error: error.message || 'Erro ao gerar ilustração pedagógica.' },
-      { status: 500 }
+  } catch {
+    console.error('[/api/adaptacoes/imagem] Erro interno na geração de imagem.');
+    return respostaJsonPrivadaIA(
+      { error: 'Não foi possível gerar a ilustração pedagógica. Tente novamente.' },
+      500
     );
   }
 }

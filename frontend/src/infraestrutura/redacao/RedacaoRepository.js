@@ -1,7 +1,8 @@
 import { db } from '@/lib/firebase';
-import { doc, runTransaction } from 'firebase/firestore';
+import { doc, getDoc, runTransaction } from 'firebase/firestore';
 import { validarNotasRegistro as validarNotas } from '@/dominio/redacao/validacaoRegistro';
 import { dadosIguais } from '@/dominio/diario/comparacao';
+import { registrarAcessoAluno } from '@/infraestrutura/alunos/registroCliente';
 
 const limpar = value => JSON.parse(JSON.stringify(value));
 const identidade = (uid,id) => {
@@ -47,19 +48,22 @@ export async function revisarRedacao(uid,id,patch,revision) {
   });
 }
 export async function publicarRedacao(uid,id,revision) {
+  const snap = await getDoc(identidade(uid,id));
+  if (!snap.exists()) throw new Error('Redação não encontrada.');
+  const previa = snap.data();
+  if ((previa.revision || 0) !== (revision || 0)) throw new Error('Conflito: a redação mudou. Recarregue antes de publicar.');
+  if (previa.status !== 'revisado') throw new Error('Revise a redação antes de publicar.');
+  validarNotas(previa);
+  if (!previa.alunoId || !previa.turmaId || !previa.loginKey) throw new Error('Associe aluno, turma e acesso antes de publicar.');
+  const acesso = await registrarAcessoAluno(uid,{turmaId:previa.turmaId,alunoId:previa.alunoId,loginKey:previa.loginKey,modulo:'redacao',preservarContexto:true});
+  const normalizar = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+  if (normalizar(acesso.nome) !== normalizar(previa.studentName) || (previa.loginAluno && acesso.login !== previa.loginAluno)) throw new Error('O acesso pertence a outra identidade. Confira a associação.');
   return alterar(uid,id,revision,'publicar',async (atual,tx)=> {
     if(atual.status!=='revisado') throw new Error('Revise a redação antes de publicar.');
     validarNotas(atual);
     if(!atual.alunoId || !atual.turmaId || !atual.loginKey) throw new Error('Associe aluno, turma e acesso antes de publicar.');
-    const baseRef=doc(db,'alunoLogin',atual.loginKey);
-    const vinculoRef=doc(db,'alunoLogin',atual.loginKey,'vinculos',uid);
-    const [base,vinculo]=await Promise.all([tx.get(baseRef),tx.get(vinculoRef)]);
-    const normalizar=value=>String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
-    if(base.exists() && (normalizar(base.data().nome)!==normalizar(atual.studentName) || (atual.loginAluno && base.data().login!==atual.loginAluno))) throw new Error('O acesso pertence a outra identidade. Confira o login antes de publicar.');
-    if(vinculo.exists() && (vinculo.data().turmaId!==atual.turmaId || vinculo.data().alunoId!==atual.alunoId || (vinculo.data().professorUid && vinculo.data().professorUid!==uid))) throw new Error('O vínculo de acesso possui outro contexto. Confira o Diário antes de publicar.');
-    if(!base.exists() && !atual.loginAluno) throw new Error('Login do aluno ausente. Confirme o acesso antes de publicar.');
-    if(!base.exists()) tx.set(baseRef,{nome:atual.studentName,login:atual.loginAluno});
-    if(!vinculo.exists()) tx.set(vinculoRef,{professorUid:uid,alunoId:atual.alunoId,turmaId:atual.turmaId,turmaNome:atual.studentClass || atual.turmaId,anoLetivo:atual.anoLetivo || null,modulo:'redacao',nomeProfessor:atual.nomeProfessor || 'Professor'});
+    const vinculo = await tx.get(doc(db,'alunoLogin',atual.loginKey,'vinculos',uid));
+    if (!vinculo.exists() || vinculo.data().professorUid !== uid || vinculo.data().turmaId !== atual.turmaId || vinculo.data().alunoId !== atual.alunoId) throw new Error('O vínculo possui outro contexto. Confira o Diário antes de publicar.');
     return {status:'publicado',publicado:true,publicadoEm:new Date().toISOString(),publicadoPor:uid};
   });
 }

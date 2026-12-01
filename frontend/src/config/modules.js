@@ -64,10 +64,10 @@ export const PLATFORM_MODULES = [
   },
 ];
 
-/** Entrada independente da Aula Gamificada (preserva a ordem canônica dos 9 módulos do Hub). */
+/** Entrada independente da Aula Game (preserva a ordem canônica dos 9 módulos do Hub). */
 export const AULA_GAMIFICADA_MODULE = {
   id: "aula-gamificada",
-  nome: "Aula Gamificada",
+  nome: "Aula Game",
   icon: "Gamepad2",
   path: "/aula-gamificada",
   descricao: "Sete jogos ao vivo para todas as disciplinas com banco privado, geração IA e projeção",

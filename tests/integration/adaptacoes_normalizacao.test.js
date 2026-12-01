@@ -1,4 +1,18 @@
+import { comRevisaoAdaptacoes } from '../fixtures/revisaoConteudoIA';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-adaptacoes', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
 import { POST } from '../../frontend/src/app/api/adaptacoes/gerar/route';
 
 describe('IT-11 (RN-48): Normalização da resposta bruta da IA em POST /api/adaptacoes/gerar', () => {
@@ -18,10 +32,12 @@ describe('IT-11 (RN-48): Normalização da resposta bruta da IA em POST /api/ada
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        origin: 'http://localhost',
+        authorization: 'Bearer token-docente-teste',
         'x-user-ai-provider': 'gemini',
         'x-user-ai-key': 'fake-gemini-key',
       },
-      body: JSON.stringify({
+      body: JSON.stringify(comRevisaoAdaptacoes({
         modo: 'adaptar',
         conteudoBase: 'Exercício de matemática sobre frações.',
         disciplina: 'Matemática',
@@ -29,7 +45,7 @@ describe('IT-11 (RN-48): Normalização da resposta bruta da IA em POST /api/ada
         necessidades: ['tea'],
         aluno: { nome: 'Ana', necessidades: ['tea'] },
         ...corpoExtra,
-      }),
+      })),
     });
 
   const mockarRespostaIA = (conteudo) => {

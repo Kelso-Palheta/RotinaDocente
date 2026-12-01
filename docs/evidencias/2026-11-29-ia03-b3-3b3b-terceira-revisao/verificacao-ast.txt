@@ -1,0 +1,14 @@
+# Verificação AST das Asserções Preservadas (8 Testes Autorizados — IA-03 B3.3b3b)
+
+Zero normalização aplicada às asserções expect(...): todas devem ser idênticas ao baseline.
+
+- [OK] tests/unit/components/agentes/AgentesHistoricoRevisao.test.jsx: 7/7 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoRobustez.test.jsx: 26/26 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoRevisaoIndependente.test.jsx: 1/1 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/AgentesHistoricoDesmontagemRetry.test.jsx: 13/13 asserções AST idênticas (0 inversões)
+- [OK] tests/unit/components/agentes/IsolamentoHistoricoB33b3.test.jsx: 66/66 asserções AST idênticas (0 inversões)
+- [OK] tests/integration/agentes_api_revisao.test.js: 5/5 asserções AST idênticas (0 inversões)
+- [OK] tests/integration/agentes_api_validacao.test.js: 28/28 asserções AST idênticas (0 inversões)
+- [OK] tests/integration/ia_rotas_autenticacao.test.js: 82/82 asserções AST idênticas (0 inversões)
+
+Total: 228/228 cadeias expect(...) preservadas (0 inversões).

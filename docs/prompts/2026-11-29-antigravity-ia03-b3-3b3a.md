@@ -1,0 +1,13 @@
+# Antigravity — IA-03 B3.3b3a: histórico dos agentes separado por conta
+
+Leia integralmente `specs/IA_AGENTES_REVISAO_B3_3B3_SPEC.md` e execute `docs/plans/2026-11-29-ia03-agentes-historico-contas-b3-3b3a.md`. Respeite AGENTS; baseline independente 2655 testes aprovados, 11 ignorados, zero falhas.
+
+Hoje `useAgentChat` guarda histórico/backup por agentId sem conta. Antes de revisão externa, isolar ambos por identidade canônica Firebase/Django + agente, com chaves v2 exatas da spec. Sem sessão válida: não ler conteúdo, gravar/apagar ou enviar IA. Histórico global antigo e backup devem permanecer byte a byte intactos e INATIVOS, sem atribuição/migração automática ou envio; recuperação futura exige etapa própria.
+
+Hook real deve capturar origem imutável e revalidar antes de storage/send/retry/clear e após headers/fetch/JSON, inclusive conta trocada sem rerender. Usar contaEsperada da origem; aborto e descarte de respostas/erros/finally obsoletos sem recriar histórico apagado ou misturar contas. Integrar reatividade do contexto de auth existente sem mudar auth global. Manter StrictMode, backup/corrupção/quota, avisos, retry sem duplicação, cópia/exportação/limpeza da conversa ativa e dois agentes existentes. Nenhum token/API key em storage de conversa ou chave.
+
+AUTORIZAÇÃO RECEBIDA EM 29/11/2026: somente fixtures de sessão e chaves de histórico/backup em `tests/unit/components/agentes/AgentesHistoricoRevisao.test.jsx`, `AgentesHistoricoRobustez.test.jsx`, `AgentesHistoricoRevisaoIndependente.test.jsx` e `AgentesHistoricoDesmontagemRetry.test.jsx`. Preservar verificações de conteúdo/recuperação/retry/descarte. Baseline/AST com normalização virtual SOMENTE das chaves autorizadas; não alterar asserts/quantidades/timeouts/skips. Testes novos devem provar legado intocado/inativo. Nenhum outro teste autorizado.
+
+TDD em domínio de chaves, hook real e UI quando necessário; provas de contas distintas e sessões sem rerender em todos os awaits/storage, zero ação sem sessão, legado preservado, concorrência/retry/cancelamento. Regredir UI/agentes/API e B2/B3; lint/build/suíte completa após última edição com workers explícitos. Atualizar specs/pendências; entregar `docs/analises/2026-11-29-ia03-b3-3b3a-conclusao.md` para revisão independente.
+
+NÃO executar B3.3b3b (revisão da cópia de todas as mensagens/contrato HTTP) ainda, nem alterar `/api/agentes`, prompts, parâmetros/provedores ou limites. Não declarar conversa anonimizada: revisão de conteúdo continua pendente. Sem nova dependência, IA/dados reais/segredos, banco/migração, cobrança/Storage, commit/push/deploy, gate ou mensagens externas.

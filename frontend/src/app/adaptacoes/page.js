@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { db } from "@/lib/firebase";
 import { useAIConfig } from "@/hooks/useAIConfig";
+import { obterHeadersAutenticadosIA } from "@/utils/aiHeaders";
 import {criarDocumentoVisual} from "@/dominio/adaptacoes/documentoVisual";
 import { AlunoAdaptadoRepository } from "@/infraestrutura/adaptacoes/AlunoAdaptadoRepository";
 import { AtividadeAdaptadaRepository } from "@/infraestrutura/adaptacoes/AtividadeAdaptadaRepository";
@@ -19,8 +20,34 @@ import { VisualizadorAtividadeAdaptada } from "@/components/adaptacoes/Visualiza
 import { PainelBancoQuestoes } from "@/components/adaptacoes/PainelBancoQuestoes";
 import { PainelMontadorProvas } from "@/components/adaptacoes/PainelMontadorProvas";
 import { ModalConectarIA } from "@/components/ai/ModalConectarIA";
+import { PainelRevisaoConteudoIA } from "@/components/ai/PainelRevisaoConteudoIA";
+import PainelRevisaoArquivoIA from "@/components/ai/PainelRevisaoArquivoIA";
+import {
+  criarRascunhoRevisaoAdaptacoes,
+  atualizarCampoCopiaRevisao,
+  atualizarOpcoesRevisao,
+  definirConfirmacaoRevisao,
+  contextoBasePermaneceCompativel,
+  construirPedidoExternoAdaptacoesRevisado,
+  detectarAlertasLocaisIdentificacao,
+} from "@/dominio/ai/revisaoConteudoIA";
+import {
+  adicionarRetanguloPagina,
+  desfazerUltimoRetanguloPagina,
+  removerRetanguloPagina,
+  limparRetangulosPagina,
+  definirZoomPagina,
+  definirConfirmacaoPagina,
+  solicitarRegeneracaoBitmapPagina,
+  todasPaginasVisaoConfirmadas,
+} from "@/dominio/ai/revisaoArquivoIA";
+import {
+  prepararArquivoLocalParaRevisao,
+  liberarRecursosPreparacao,
+} from "@/infraestrutura/documentos/preparacaoLocalArquivo";
+import { enviarPaginasRevisadasParaOCR } from "@/aplicacao/ai/orquestradorOCRRevisado";
+import { executarEdicaoERegeneracaoBitmap } from "@/aplicacao/ai/revisaoArquivoEdicao";
 import { BadgeNecessidades } from "@/components/diario/SeletorNecessidadesDiario";
-import { extractTextFromDocument } from "@/utils/atividades/documentExtractor";
 import { doc, getDoc } from "firebase/firestore";
 import { paraPerfilInclusivo, listarAlunosParaSeletor, filtrarAlunosComNecessidades } from "@/dominio/diario/AlunoDiario";
 import {
@@ -141,15 +168,91 @@ function AdaptacoesDaConta() {
   const [resultado, setResultado] = useState(null);
   const [salvoNoBanco, setSalvoNoBanco] = useState(false);
   const [avisoRascunho,setAvisoRascunho]=useState("");
+  const [revisaoIA, setRevisaoIA] = useState(null);
+  const [copiaEnviadaMemoria, setCopiaEnviadaMemoria] = useState(null);
+  const [arquivoAnexado, setArquivoAnexado] = useState(null);
+  const [extraindoArquivo, setExtraindoArquivo] = useState(false);
+  const [dragAtivo, setDragAtivo] = useState(false);
+  const fileInputRef = useRef(null);
+  const [revisaoArquivo, setRevisaoArquivo] = useState(null);
+  const [enviandoOCR, setEnviandoOCR] = useState(false);
+  const [erroOCR, setErroOCR] = useState("");
+  const [progressoOCR, setProgressoOCR] = useState(null);
+  const operacaoIARef = useRef(0);
+  const operacaoEmVooRef = useRef(0);
+  const operacaoArquivoSeqRef = useRef(0);
+  const ocrArquivoEmVooRef = useRef(0);
+  const edicaoArquivoSeqRef = useRef(0);
+  const sessaoRevisaoRef = useRef(null);
+  const abortArquivoRef = useRef(null);
+  const contextoArquivoLocalRef = useRef(null);
+  const timersProgressoRef = useRef([]);
+  const uidAtualRef = useRef(user?.uid || null);
+
+  const limparTimersProgressoIA = React.useCallback(() => {
+    for (const timerId of timersProgressoRef.current) {
+      clearTimeout(timerId);
+    }
+    timersProgressoRef.current = [];
+  }, []);
+
+  const limparRevisaoArquivo = React.useCallback(() => {
+    operacaoArquivoSeqRef.current += 1;
+    ocrArquivoEmVooRef.current = 0;
+    edicaoArquivoSeqRef.current += 1;
+    sessaoRevisaoRef.current = null;
+    abortArquivoRef.current?.abort();
+    abortArquivoRef.current = null;
+    liberarRecursosPreparacao(contextoArquivoLocalRef.current);
+    contextoArquivoLocalRef.current = null;
+    setExtraindoArquivo(false);
+    setRevisaoArquivo(null);
+    setEnviandoOCR(false);
+    setErroOCR("");
+    setProgressoOCR(null);
+  }, []);
+
+  const invalidarOperacaoIA = React.useCallback(() => {
+    operacaoIARef.current += 1;
+    limparTimersProgressoIA();
+    if (operacaoEmVooRef.current !== 0) {
+      operacaoEmVooRef.current = 0;
+      setGerando(false);
+      setProgressoMsg("");
+    }
+    limparRevisaoArquivo();
+    setRevisaoIA(null);
+    setCopiaEnviadaMemoria(null);
+  }, [limparTimersProgressoIA, limparRevisaoArquivo]);
+
+  React.useEffect(() => {
+    uidAtualRef.current = user?.uid || null;
+    return () => {
+      uidAtualRef.current = null;
+      operacaoIARef.current += 1;
+      operacaoEmVooRef.current = 0;
+      operacaoArquivoSeqRef.current += 1;
+      ocrArquivoEmVooRef.current = 0;
+      edicaoArquivoSeqRef.current += 1;
+      sessaoRevisaoRef.current = null;
+      abortArquivoRef.current?.abort();
+      abortArquivoRef.current = null;
+      liberarRecursosPreparacao(contextoArquivoLocalRef.current);
+      contextoArquivoLocalRef.current = null;
+      limparTimersProgressoIA();
+    };
+  }, [user?.uid, limparTimersProgressoIA]);
   const contaRascunho=useRef(null);
   React.useEffect(()=>{
     const timer=setTimeout(()=>{
     if(!user?.uid || contaRascunho.current===user.uid)return;
+    const trocouConta=Boolean(contaRascunho.current);
     contaRascunho.current=user.uid;
+    if(trocouConta)invalidarOperacaoIA();
     setResultado(null);setTurmasDiario(null);setEstudantePEI(null);setEstudanteDiario(null);
     try{const raw=localStorage.getItem(`rd_adaptacoes_visual_v2_${user.uid}`);if(raw){const v=JSON.parse(raw);if(v?.versaoVisual===2){setResultado(v);setAvisoRascunho("Rascunho visual recuperado desta conta. Confira antes de publicar.");}}}catch{setAvisoRascunho("Não foi possível recuperar o rascunho local.");}
     },0);return()=>clearTimeout(timer);
-  },[user?.uid]);
+  },[user?.uid, invalidarOperacaoIA]);
   React.useEffect(()=>{
     if(!user?.uid || resultado?.versaoVisual!==2)return;
     const timer=setTimeout(()=>{try{localStorage.setItem(`rd_adaptacoes_visual_v2_${user.uid}`,JSON.stringify(resultado));setAvisoRascunho("Rascunho visual salvo neste navegador.");}catch{setAvisoRascunho("Espaço local insuficiente. Mantenha a tela aberta e salve no banco ou baixe o rascunho.");}},750);
@@ -158,41 +261,191 @@ function AdaptacoesDaConta() {
 
 
   // Upload e extração de documentos PDF e Word (RN-40)
-  const [arquivoAnexado, setArquivoAnexado] = useState(null);
-  const [extraindoArquivo, setExtraindoArquivo] = useState(false);
-  const [dragAtivo, setDragAtivo] = useState(false);
-  const fileInputRef = useRef(null);
-
   const handleProcessarArquivo = async (file) => {
     if (!file) return;
+    invalidarOperacaoIA();
+    const tokenArquivo = ++operacaoArquivoSeqRef.current;
+    const uidSnapshot = user?.uid || null;
+    const mesmoArquivo = () =>
+      tokenArquivo === operacaoArquivoSeqRef.current &&
+      uidAtualRef.current === uidSnapshot;
+
     setExtraindoArquivo(true);
     setErro("");
 
     try {
-      const resultado = await extractTextFromDocument(file, { allowImages: true });
-      if (!resultado.texto || !resultado.texto.trim()) {
-        throw new Error(
-          "Nenhum texto pôde ser extraído do documento. Verifique se o arquivo não é uma digitalização/imagem sem texto reconhecível."
-        );
-      }
-      setConteudoBase(resultado.texto);
-      setArquivoAnexado({
-        nome: resultado.nomeArquivo,
-        tamanhoBytes: resultado.tamanhoBytes,
-        tipo: resultado.tipo,
-        totalCaracteres: resultado.totalCaracteres,
+      const prep = await prepararArquivoLocalParaRevisao(file, {
+        finalidade: "documento",
       });
+      if (!mesmoArquivo()) {
+        liberarRecursosPreparacao(prep.contextoLocal);
+        return;
+      }
+
+      if (prep.tipoResultado === "texto_local") {
+        setConteudoBase(prep.textoLocal);
+        setArquivoAnexado({
+          nome: prep.fonte.nome,
+          tamanhoBytes: prep.fonte.tamanhoBytes,
+          tipo: prep.fonte.tipo,
+          totalCaracteres: prep.fonte.totalCaracteres,
+        });
+      } else {
+        contextoArquivoLocalRef.current = prep.contextoLocal;
+        sessaoRevisaoRef.current = prep.sessao;
+        setRevisaoArquivo({
+          sessao: prep.sessao,
+          contextoLocal: prep.contextoLocal,
+          fonteArquivo: {
+            nome: file.name || "documento",
+            tamanhoBytes: file.size || 0,
+            tipo: file.name?.split(".").pop()?.toLowerCase() || "imagem",
+          },
+        });
+      }
     } catch (err) {
-      setErro(err.message || "Erro ao ler o documento anexado.");
+      if (mesmoArquivo()) {
+        setErro(err.message || "Erro ao ler o documento anexado.");
+      }
     } finally {
-      setExtraindoArquivo(false);
+      if (tokenArquivo === operacaoArquivoSeqRef.current) {
+        setExtraindoArquivo(false);
+      }
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
     }
   };
 
+  const atualizarEstadoLocalSessao = (transformar) => {
+    const base = sessaoRevisaoRef.current || revisaoArquivo?.sessao;
+    if (!base) return;
+    const proxima = transformar(base);
+    sessaoRevisaoRef.current = proxima;
+    setRevisaoArquivo((atual) =>
+      atual && atual.sessao.idSessao === base.idSessao
+        ? { ...atual, sessao: proxima }
+        : atual
+    );
+  };
+
+  const handleEdicaoRevisaoArquivo = async (paginaId, transformar) => {
+    if (!revisaoArquivo) return;
+    const tokenOpSnapshot = operacaoArquivoSeqRef.current;
+    const uidSnapshot = uidAtualRef.current || user?.uid || null;
+    const contextoLocalSnapshot = revisaoArquivo.contextoLocal;
+
+    await executarEdicaoERegeneracaoBitmap({
+      baseSessao: sessaoRevisaoRef.current || revisaoArquivo.sessao,
+      paginaId,
+      transformar,
+      contextoLocal: contextoLocalSnapshot,
+      iniciarEdicao: () => ++edicaoArquivoSeqRef.current,
+      obterSessaoAtual: () => sessaoRevisaoRef.current,
+      aplicarSessao: (sessaoNova) => {
+        sessaoRevisaoRef.current = sessaoNova;
+        setRevisaoArquivo((atual) =>
+          atual && atual.sessao.idSessao === sessaoNova.idSessao
+            ? { ...atual, sessao: sessaoNova }
+            : atual
+        );
+      },
+      onErro: setErroOCR,
+      ehEdicaoAtual: (tokenEdicao, idSessao) =>
+        tokenEdicao === edicaoArquivoSeqRef.current &&
+        operacaoArquivoSeqRef.current === tokenOpSnapshot &&
+        uidAtualRef.current === uidSnapshot &&
+        sessaoRevisaoRef.current?.idSessao === idSessao,
+    });
+  };
+
+  const handleConfirmarOCR = async () => {
+    const sessaoParaEnvio = sessaoRevisaoRef.current || revisaoArquivo?.sessao;
+    if (
+      !revisaoArquivo ||
+      !sessaoParaEnvio ||
+      !todasPaginasVisaoConfirmadas(sessaoParaEnvio) ||
+      enviandoOCR ||
+      ocrArquivoEmVooRef.current !== 0
+    ) {
+      return;
+    }
+
+    const tokenOp = ++operacaoArquivoSeqRef.current;
+    ocrArquivoEmVooRef.current = tokenOp;
+    const uidSnapshot = user?.uid || null;
+    const controller = new AbortController();
+    abortArquivoRef.current = controller;
+    const mesmaOperacao = () =>
+      ocrArquivoEmVooRef.current === tokenOp &&
+      operacaoArquivoSeqRef.current === tokenOp &&
+      uidAtualRef.current === uidSnapshot;
+
+    const { fonteArquivo } = revisaoArquivo;
+    setEnviandoOCR(true);
+    setErroOCR("");
+    setErro("");
+    setProgressoOCR(null);
+
+    try {
+      const res = await enviarPaginasRevisadasParaOCR(sessaoParaEnvio, {
+        signal: controller.signal,
+        contaEsperada: uidSnapshot,
+        onProgresso: (p) => {
+          if (mesmaOperacao()) setProgressoOCR(p);
+        },
+      });
+      if (!mesmaOperacao()) return;
+
+      if (res.abortado) return;
+
+      if (!res.concluido) {
+        sessaoRevisaoRef.current = res.sessaoAtualizada;
+        setRevisaoArquivo((atual) =>
+          atual && atual.sessao.idSessao === sessaoParaEnvio.idSessao
+            ? { ...atual, sessao: res.sessaoAtualizada }
+            : atual
+        );
+        setErroOCR(
+          res.erro ||
+            "Falha parcial na extração OCR. Apenas as páginas pendentes serão reenviadas."
+        );
+        return;
+      }
+
+      const textoExtraido = res.textoFinal;
+      if (!textoExtraido?.trim()) {
+        throw new Error(
+          "Nenhum texto pôde ser extraído do documento. Tente outra foto ou arquivo."
+        );
+      }
+
+      setConteudoBase(textoExtraido);
+      setArquivoAnexado({
+        nome: fonteArquivo.nome,
+        tamanhoBytes: fonteArquivo.tamanhoBytes,
+        tipo: fonteArquivo.tipo,
+        totalCaracteres: textoExtraido.trim().length,
+      });
+      limparRevisaoArquivo();
+    } catch (err) {
+      if (mesmaOperacao()) {
+        setErroOCR(err.message || "Falha ao extrair texto das imagens revisadas.");
+      }
+    } finally {
+      if (ocrArquivoEmVooRef.current === tokenOp) {
+        ocrArquivoEmVooRef.current = 0;
+        if (abortArquivoRef.current === controller) {
+          abortArquivoRef.current = null;
+        }
+        setEnviandoOCR(false);
+        setProgressoOCR(null);
+      }
+    }
+  };
+
   const handleRemoverArquivo = () => {
+    invalidarOperacaoIA();
     setArquivoAnexado(null);
     setConteudoBase("");
     if (fileInputRef.current) {
@@ -202,9 +455,15 @@ function AdaptacoesDaConta() {
 
   // Toggle de formato de questão
   const handleToggleTipoQuestao = (tipoId) => {
-    setTiposQuestoes((prev) =>
-      prev.includes(tipoId) ? prev.filter((t) => t !== tipoId) : [...prev, tipoId]
-    );
+    setTiposQuestoes((prev) => {
+      const proximos = prev.includes(tipoId)
+        ? prev.filter((t) => t !== tipoId)
+        : [...prev, tipoId];
+      setRevisaoIA((atual) =>
+        atual ? atualizarOpcoesRevisao(atual, { tiposQuestoes: proximos }) : null
+      );
+      return proximos;
+    });
   };
 
   // Salvar no repositório persistente do professor (RN-38)
@@ -402,6 +661,7 @@ function AdaptacoesDaConta() {
 
   // Carregar prova salva
   const handleCarregarProva = (provaData) => {
+    invalidarOperacaoIA();
     setProvaEmConstrucao(provaData);
     setAbaPrincipal("montador_provas");
   };
@@ -415,14 +675,23 @@ function AdaptacoesDaConta() {
 
   // Toggle de categoria no Seletor
   const handleToggleNecessidade = (id) => {
-    setNecessidades((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+    setNecessidades((prev) => {
+      const proximas = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      if (proximas.length === 0) {
+        invalidarOperacaoIA();
+      } else {
+        setRevisaoIA((atual) =>
+          atual ? atualizarOpcoesRevisao(atual, { necessidades: proximas }) : null
+        );
+      }
+      return proximas;
+    });
   };
 
 
   // Quando o professor escolhe um aluno do banco PEI
   const handleSelectAlunoPEI = (aluno) => {
+    invalidarOperacaoIA();
     if (aluno.origem === "diario") {
       setEstudanteDiario({
         id: aluno.id || "",
@@ -442,6 +711,7 @@ function AdaptacoesDaConta() {
   };
 
   const handleLimparAlunoPEI = () => {
+    invalidarOperacaoIA();
     setEstudantePEI(null);
     setEstudanteDiario(null);
     setNomeAluno("");
@@ -495,6 +765,7 @@ function AdaptacoesDaConta() {
   const handleSelecionarAlunoDiario = (opcao) => {
     const perfil = paraPerfilInclusivo(opcao.aluno);
     if (!perfil) return;
+    invalidarOperacaoIA();
     setEstudantePEI(null);
     setEstudanteDiario({
       id: opcao.aluno.id || "",
@@ -510,12 +781,31 @@ function AdaptacoesDaConta() {
   };
 
   React.useEffect(()=>{const timer=setTimeout(()=>{if(user?.uid)carregarTurmasDiario();},0);return()=>clearTimeout(timer);},[user?.uid,carregarTurmasDiario]);
-  // Submissão
-  const handleGerar = async (e) => {
+
+  const obterContextoBaseAdaptacoes = () => ({
+    contaId: user?.uid || "",
+    alunoId: estudanteDiario?.id || estudantePEI?.id || "",
+    turmaId: turmaDiarioId || "",
+    vinculoOrigem: estudanteDiario ? "diario" : estudantePEI ? "pei" : "avulso",
+    arquivoNome: arquivoAnexado?.nome || "",
+    modo,
+  });
+
+  const calcularQtdQuestoesEfetiva = (modoAlvo = modo, adaptarTodasAlvo = adaptarTodasQuestoes, qtdAlvo = quantidadeQuestoes) =>
+    modoAlvo === "adaptar" && adaptarTodasAlvo
+      ? "todas"
+      : Math.max(1, Math.min(15, Number(qtdAlvo) || 5));
+
+  // Abre prévia de revisão da cópia externa (sem chamadas externas)
+  const handleGerar = (e) => {
     e.preventDefault();
+    if (operacaoEmVooRef.current !== 0 || gerando) return;
     setErro("");
 
-    if(extraindoArquivo){setErro("Aguarde a leitura do material antes de gerar.");return;}
+    if (extraindoArquivo) {
+      setErro("Aguarde a leitura do material antes de gerar.");
+      return;
+    }
     if (!temChave) {
       setModalIAAberto(true);
       return;
@@ -536,66 +826,124 @@ function AdaptacoesDaConta() {
       return;
     }
 
+    const qtdFinal = calcularQtdQuestoesEfetiva();
+    setRevisaoIA(
+      criarRascunhoRevisaoAdaptacoes({
+        ...obterContextoBaseAdaptacoes(),
+        versaoVisual: 2,
+        conteudoBase,
+        tema,
+        habilidadeBNCC,
+        disciplina,
+        anoEscolar,
+        quantidadeQuestoes: qtdFinal,
+        tiposQuestoes,
+        necessidades,
+      })
+    );
+  };
+
+  // Submissão efetiva somente da cópia revisada após confirmação explícita
+  const handleConfirmarEnvioIA = async () => {
+    if (operacaoEmVooRef.current !== 0 || gerando || extraindoArquivo) return;
+    setErro("");
+
+    if (!revisaoIA || !revisaoIA.confirmado) {
+      setErro("Confirme a revisão da cópia textual antes de enviar ao provedor de IA.");
+      return;
+    }
+    if (!contextoBasePermaneceCompativel(revisaoIA, obterContextoBaseAdaptacoes())) {
+      invalidarOperacaoIA();
+      setErro("O contexto ou modo da adaptação foi alterado. Revise novamente a cópia antes de enviar.");
+      return;
+    }
+
+    const snapshotRevisao = revisaoIA;
+    const contaOrigem = user?.uid || null;
+    const alunoIdOrigem = estudanteDiario?.id || estudantePEI?.id || "";
+    const turmaIdOrigem = turmaDiarioId || "";
+    const nomeLocalOrigem = nomeAluno || (estudantePEI ? estudantePEI.nome : "Estudante");
+    const necessidadesOrigem = [...necessidades];
+
+    const opAtual = ++operacaoIARef.current;
+    operacaoEmVooRef.current = opAtual;
+    const operacaoAtiva = () =>
+      operacaoEmVooRef.current === opAtual &&
+      operacaoIARef.current === opAtual &&
+      (uidAtualRef.current || null) === contaOrigem;
+
+    limparTimersProgressoIA();
     setGerando(true);
     setProgressoMsg("Harmonizando diretrizes pedagógicas DUA...");
 
+    let t1;
+    let t2;
     try {
+      const authHeaders = await obterHeadersAutenticadosIA({ contaEsperada: contaOrigem });
+      if (!operacaoAtiva()) return;
       const headers = {
         "Content-Type": "application/json",
-        ...getAIHeaders(),
+        ...authHeaders,
       };
 
-      setTimeout(() => {
-        setProgressoMsg("Construindo apoios visuais, linguagem acessível e scaffolding...");
+      t1 = setTimeout(() => {
+        if (operacaoAtiva()) {
+          setProgressoMsg("Construindo apoios visuais, linguagem acessível e scaffolding...");
+        }
       }, 1200);
 
-      setTimeout(() => {
-        setProgressoMsg("Estruturando o Guia de Mediação Docente (RN-35)...");
+      t2 = setTimeout(() => {
+        if (operacaoAtiva()) {
+          setProgressoMsg("Estruturando o Guia de Mediação Docente (RN-35)...");
+        }
       }, 2500);
+      timersProgressoRef.current = [t1, t2];
 
-      const qtdFinal =
-        modo === "adaptar" && adaptarTodasQuestoes
-          ? "todas"
-          : Math.max(1, Math.min(15, Number(quantidadeQuestoes) || 5));
+      const corpoExterno = construirPedidoExternoAdaptacoesRevisado(snapshotRevisao, {
+        alunoLocal: {
+          nome: nomeLocalOrigem,
+          necessidades: necessidadesOrigem,
+        },
+        necessidades: necessidadesOrigem,
+      });
 
       const res = await fetch("/api/adaptacoes/gerar", {
         method: "POST",
         headers,
-        body: JSON.stringify({
-          versaoVisual:2,
-          modo,
-          conteudoBase,
-          tema,
-          habilidadeBNCC,
-          disciplina,
-          anoEscolar,
-          quantidadeQuestoes: qtdFinal,
-          tiposQuestoes,
-          aluno: {
-            nome: nomeAluno || (estudantePEI ? estudantePEI.nome : "Estudante"),
-            necessidades,
-            nivelSuporte,
-            hiperfoco,
-            observacoes,
-          },
-        }),
+        body: JSON.stringify(corpoExterno),
       });
 
       const data = await res.json();
+      if (!operacaoAtiva()) return;
 
       if (!res.ok) {
         throw new Error(data.error || data.message || "Erro ao gerar adaptação.");
-      }
+       }
 
-      setResultado({...criarDocumentoVisual(data),aluno:{...data.aluno,id:estudanteDiario?.id||estudantePEI?.id||""},turmaId:turmaDiarioId||""});
+      setCopiaEnviadaMemoria(snapshotRevisao.copiaExterna);
+      setRevisaoIA(null);
+      setResultado({
+        ...criarDocumentoVisual(data),
+        aluno: { ...data.aluno, id: alunoIdOrigem },
+        turmaId: turmaIdOrigem,
+      });
       setSalvoNoBanco(false);
-      // Rola para o topo suavemente
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
-      setErro(err.message || "Falha na comunicação com o assistente de IA.");
+      if (operacaoAtiva()) {
+        setErro(err.message || "Falha na comunicação com o assistente de IA.");
+      }
     } finally {
-      setGerando(false);
-      setProgressoMsg("");
+      clearTimeout(t1);
+      clearTimeout(t2);
+      if (operacaoEmVooRef.current === opAtual) {
+        operacaoEmVooRef.current = 0;
+        timersProgressoRef.current = [];
+        if ((uidAtualRef.current || null) === contaOrigem) {
+          setGerando(false);
+          setProgressoMsg("");
+        }
+      }
     }
   };
 
@@ -678,7 +1026,12 @@ function AdaptacoesDaConta() {
             <button
               type="button"
               id="tab-nav-gerador"
-              onClick={() => setAbaPrincipal("gerador")}
+              onClick={() => {
+                if (abaPrincipal !== "gerador") {
+                  invalidarOperacaoIA();
+                  setAbaPrincipal("gerador");
+                }
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 abaPrincipal === "gerador"
                   ? "bg-white text-[#6315d9] shadow-xs"
@@ -692,7 +1045,12 @@ function AdaptacoesDaConta() {
             <button
               type="button"
               id="tab-nav-banco-questoes"
-              onClick={() => setAbaPrincipal("banco_questoes")}
+              onClick={() => {
+                if (abaPrincipal !== "banco_questoes") {
+                  invalidarOperacaoIA();
+                  setAbaPrincipal("banco_questoes");
+                }
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 abaPrincipal === "banco_questoes"
                   ? "bg-white text-[#25104A] shadow-xs"
@@ -709,7 +1067,12 @@ function AdaptacoesDaConta() {
             <button
               type="button"
               id="tab-nav-montador-provas"
-              onClick={() => setAbaPrincipal("montador_provas")}
+              onClick={() => {
+                if (abaPrincipal !== "montador_provas") {
+                  invalidarOperacaoIA();
+                  setAbaPrincipal("montador_provas");
+                }
+              }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                 abaPrincipal === "montador_provas"
                   ? "bg-white text-[#5411B8] shadow-xs"
@@ -727,7 +1090,10 @@ function AdaptacoesDaConta() {
           {abaPrincipal === "gerador" && (provaEmConstrucao.questoes || []).length > 0 && (
             <button
               type="button"
-              onClick={() => setAbaPrincipal("montador_provas")}
+              onClick={() => {
+                invalidarOperacaoIA();
+                setAbaPrincipal("montador_provas");
+              }}
               className="text-xs font-bold text-[#5411B8] bg-[#F3EDFF] hover:bg-[#E7DBFD] border border-[#E2D9F7] px-3.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
             >
               <span>Ver Prova em Montagem ({provaEmConstrucao.questoes.length})</span>
@@ -776,7 +1142,10 @@ function AdaptacoesDaConta() {
                 <button
                   id="btn-nova-adaptacao"
                   type="button"
-                  onClick={() => setResultado(null)}
+                  onClick={() => {
+                    setResultado(null);
+                    setCopiaEnviadaMemoria(null);
+                  }}
                   className="px-4 py-2 border border-[#e2d9f7] hover:border-[#6315d9]/40 bg-white text-[#25104a] rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-2xs"
                 >
                   ← Fazer Nova Adaptação / Voltar ao Formulário
@@ -785,6 +1154,17 @@ function AdaptacoesDaConta() {
                   Adaptação gerada com sucesso via DUA
                 </span>
               </div>
+
+              {copiaEnviadaMemoria && (
+                <details className="rounded-2xl border border-[#e2d9f7] bg-[#f3edff]/60 p-3.5 text-xs print:hidden">
+                  <summary className="cursor-pointer font-bold text-[#25104a]">
+                    Cópia textual revisada enviada nesta geração (somente em memória)
+                  </summary>
+                  <pre className="mt-2 whitespace-pre-wrap font-sans text-[#25104a]">
+                    {copiaEnviadaMemoria.conteudoBase || copiaEnviadaMemoria.tema}
+                  </pre>
+                </details>
+              )}
 
               <VisualizadorAtividadeAdaptada
                 resultado={resultado}
@@ -847,7 +1227,12 @@ function AdaptacoesDaConta() {
                     <button
                       id="tab-modo-adaptar"
                       type="button"
-                      onClick={() => setModo("adaptar")}
+                      onClick={() => {
+                        if (modo !== "adaptar") {
+                          invalidarOperacaoIA();
+                          setModo("adaptar");
+                        }
+                      }}
                       className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                         modo === "adaptar"
                           ? "bg-white text-[#5411b8] shadow-xs"
@@ -860,7 +1245,12 @@ function AdaptacoesDaConta() {
                     <button
                       id="tab-modo-criar"
                       type="button"
-                      onClick={() => setModo("criar")}
+                      onClick={() => {
+                        if (modo !== "criar") {
+                          invalidarOperacaoIA();
+                          setModo("criar");
+                        }
+                      }}
                       className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                         modo === "criar"
                           ? "bg-white text-[#5411b8] shadow-xs"
@@ -883,7 +1273,10 @@ function AdaptacoesDaConta() {
                       type="text"
                       required
                       value={disciplina}
-                      onChange={(e) => setDisciplina(e.target.value)}
+                      onChange={(e) => {
+                        setDisciplina(e.target.value);
+                        setRevisaoIA((atual) => (atual ? definirConfirmacaoRevisao(atual, false) : null));
+                      }}
                       placeholder="Ex: Ciências, História, Matemática..."
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-xl px-3.5 py-2 text-xs text-[#25104a] outline-none transition-all"
                     />
@@ -897,7 +1290,10 @@ function AdaptacoesDaConta() {
                       type="text"
                       required
                       value={anoEscolar}
-                      onChange={(e) => setAnoEscolar(e.target.value)}
+                      onChange={(e) => {
+                        setAnoEscolar(e.target.value);
+                        setRevisaoIA((atual) => (atual ? definirConfirmacaoRevisao(atual, false) : null));
+                      }}
                       placeholder="Ex: 6º Ano, 1º Ano EM..."
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-xl px-3.5 py-2 text-xs text-[#25104a] outline-none transition-all"
                     />
@@ -910,7 +1306,10 @@ function AdaptacoesDaConta() {
                     <input
                       type="text"
                       value={habilidadeBNCC}
-                      onChange={(e) => setHabilidadeBNCC(e.target.value)}
+                      onChange={(e) => {
+                        setHabilidadeBNCC(e.target.value);
+                        setRevisaoIA((atual) => (atual ? definirConfirmacaoRevisao(atual, false) : null));
+                      }}
                       placeholder="Ex: EF07CI07, EM13LP01..."
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-xl px-3.5 py-2 text-xs text-[#25104a] outline-none transition-all"
                     />
@@ -945,7 +1344,7 @@ function AdaptacoesDaConta() {
                           ref={fileInputRef}
                           type="file"
                           id="upload-documento-atividade"
-                          accept=".pdf,.docx,.doc,.txt,.jpg,.jpeg,.png,.webp"
+                          accept=".pdf,.docx,.doc,.txt,.md,.jpg,.jpeg,.png,.webp,.heic,.heif"
                           className="hidden"
                           onChange={(e) => {
                             if (e.target.files && e.target.files[0]) {
@@ -991,6 +1390,7 @@ function AdaptacoesDaConta() {
                         </button>
                       </div>
                     )}
+
 
                     {/* Card de Documento Anexado com Sucesso */}
                     {arquivoAnexado && (
@@ -1040,6 +1440,57 @@ function AdaptacoesDaConta() {
                       </div>
                     )}
 
+                    {revisaoArquivo && (
+                      <div className="mb-4">
+                        <PainelRevisaoArquivoIA
+                          revisao={revisaoArquivo.sessao}
+                          contextoLocal={revisaoArquivo.contextoLocal}
+                          ocupado={gerando}
+                          enviandoOCR={enviandoOCR}
+                          progressoOCR={progressoOCR}
+                          erroOCR={erroOCR}
+                          onAdicionarRetangulo={(pagId, rect) =>
+                            handleEdicaoRevisaoArquivo(pagId, (s) =>
+                              adicionarRetanguloPagina(s, pagId, rect)
+                            )
+                          }
+                          onDesfazerRetangulo={(pagId) =>
+                            handleEdicaoRevisaoArquivo(pagId, (s) =>
+                              desfazerUltimoRetanguloPagina(s, pagId)
+                            )
+                          }
+                          onRemoverRetangulo={(pagId, rectId) =>
+                            handleEdicaoRevisaoArquivo(pagId, (s) =>
+                              removerRetanguloPagina(s, pagId, rectId)
+                            )
+                          }
+                          onLimparRetangulos={(pagId) =>
+                            handleEdicaoRevisaoArquivo(pagId, (s) =>
+                              limparRetangulosPagina(s, pagId)
+                            )
+                          }
+                          onAlterarZoom={(pagId, z) =>
+                            atualizarEstadoLocalSessao((s) =>
+                              definirZoomPagina(s, pagId, z)
+                            )
+                          }
+                          onAlternarConfirmacaoPagina={(pagId, conf) =>
+                            atualizarEstadoLocalSessao((s) =>
+                              definirConfirmacaoPagina(s, pagId, conf)
+                            )
+                          }
+                          onRegerarBitmapPagina={(pagId) =>
+                            handleEdicaoRevisaoArquivo(pagId, (s) =>
+                              solicitarRegeneracaoBitmapPagina(s, pagId)
+                            )
+                          }
+                          onConfirmarOCR={handleConfirmarOCR}
+                          onCancelar={limparRevisaoArquivo}
+                        />
+                      </div>
+                    )}
+
+
                     {/* Feedback de Carregamento / Extração */}
                     {extraindoArquivo && (
                       <div className="mb-3 p-3 rounded-2xl bg-[#F3EDFF] border border-[#E2D9F7] text-[#25104A] text-xs flex items-center gap-2.5 animate-pulse">
@@ -1049,6 +1500,7 @@ function AdaptacoesDaConta() {
                         </span>
                       </div>
                     )}
+
 
                     {/* Dropzone discreta quando ainda não há arquivo nem texto */}
                     {!arquivoAnexado && !conteudoBase && !extraindoArquivo && (
@@ -1081,12 +1533,16 @@ function AdaptacoesDaConta() {
                       </div>
                     )}
 
+
                     <textarea
                       id="input-conteudo-base"
                       rows={6}
                       required={modo === "adaptar"}
                       value={conteudoBase}
-                      onChange={(e) => setConteudoBase(e.target.value)}
+                      onChange={(e) => {
+                        setConteudoBase(e.target.value);
+                        setRevisaoIA((atual) => (atual ? definirConfirmacaoRevisao(atual, false) : null));
+                      }}
                       placeholder="Cole aqui o enunciado original da prova, lista de exercícios ou texto didático, ou anexe seu arquivo PDF, Word ou imagem no botão acima..."
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-2xl p-4 text-xs sm:text-sm text-[#25104a] outline-none resize-y transition-all leading-relaxed"
                     />
@@ -1101,6 +1557,7 @@ function AdaptacoesDaConta() {
                         <button
                           type="button"
                           onClick={() => {
+                            invalidarOperacaoIA();
                             setConteudoBase("");
                             setArquivoAnexado(null);
                           }}
@@ -1122,7 +1579,10 @@ function AdaptacoesDaConta() {
                       rows={3}
                       required={modo === "criar"}
                       value={tema}
-                      onChange={(e) => setTema(e.target.value)}
+                      onChange={(e) => {
+                        setTema(e.target.value);
+                        setRevisaoIA((atual) => (atual ? definirConfirmacaoRevisao(atual, false) : null));
+                      }}
                       placeholder="Ex: Fontes renováveis de energia, Revolução Industrial, Operações com frações no cotidiano..."
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-2xl p-4 text-xs sm:text-sm text-[#25104a] outline-none resize-none transition-all leading-relaxed"
                     />
@@ -1149,7 +1609,14 @@ function AdaptacoesDaConta() {
                             type="radio"
                             name="adaptar_qtd"
                             checked={adaptarTodasQuestoes}
-                            onChange={() => setAdaptarTodasQuestoes(true)}
+                            onChange={() => {
+                              setAdaptarTodasQuestoes(true);
+                              setRevisaoIA((atual) =>
+                                atual
+                                  ? atualizarOpcoesRevisao(atual, { quantidadeQuestoes: "todas" })
+                                  : null
+                              );
+                            }}
                             className="text-[#6315d9] focus:ring-[#6315d9]"
                           />
                           <span>Adaptar todas as questões do conteúdo original</span>
@@ -1159,7 +1626,16 @@ function AdaptacoesDaConta() {
                             type="radio"
                             name="adaptar_qtd"
                             checked={!adaptarTodasQuestoes}
-                            onChange={() => setAdaptarTodasQuestoes(false)}
+                            onChange={() => {
+                              setAdaptarTodasQuestoes(false);
+                              setRevisaoIA((atual) =>
+                                atual
+                                  ? atualizarOpcoesRevisao(atual, {
+                                      quantidadeQuestoes: calcularQtdQuestoesEfetiva("adaptar", false, quantidadeQuestoes),
+                                    })
+                                  : null
+                              );
+                            }}
                             className="text-[#6315d9] focus:ring-[#6315d9]"
                           />
                           <span>Definir quantidade específica de questões</span>
@@ -1172,7 +1648,12 @@ function AdaptacoesDaConta() {
                             <button
                               key={num}
                               type="button"
-                              onClick={() => setQuantidadeQuestoes(num)}
+                              onClick={() => {
+                                setQuantidadeQuestoes(num);
+                                setRevisaoIA((atual) =>
+                                  atual ? atualizarOpcoesRevisao(atual, { quantidadeQuestoes: num }) : null
+                                );
+                              }}
                               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                                 quantidadeQuestoes === num
                                   ? "bg-[#6315d9] text-white shadow-xs"
@@ -1187,7 +1668,17 @@ function AdaptacoesDaConta() {
                             min="1"
                             max="15"
                             value={quantidadeQuestoes}
-                            onChange={(e) => setQuantidadeQuestoes(Number(e.target.value) || 1)}
+                            onChange={(e) => {
+                              const novaQtd = Number(e.target.value) || 1;
+                              setQuantidadeQuestoes(novaQtd);
+                              setRevisaoIA((atual) =>
+                                atual
+                                  ? atualizarOpcoesRevisao(atual, {
+                                      quantidadeQuestoes: calcularQtdQuestoesEfetiva("adaptar", false, novaQtd),
+                                    })
+                                  : null
+                              );
+                            }}
                             className="w-16 bg-[#f3edff] border border-[#e2d9f7] rounded-xl px-2 py-1.5 text-xs font-bold text-center text-[#25104a] outline-none"
                           />
                         </div>
@@ -1199,7 +1690,12 @@ function AdaptacoesDaConta() {
                         <button
                           key={num}
                           type="button"
-                          onClick={() => setQuantidadeQuestoes(num)}
+                          onClick={() => {
+                            setQuantidadeQuestoes(num);
+                            setRevisaoIA((atual) =>
+                              atual ? atualizarOpcoesRevisao(atual, { quantidadeQuestoes: num }) : null
+                            );
+                          }}
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                             quantidadeQuestoes === num
                               ? "bg-[#6315d9] text-white shadow-xs"
@@ -1216,7 +1712,17 @@ function AdaptacoesDaConta() {
                           min="1"
                           max="15"
                           value={quantidadeQuestoes}
-                          onChange={(e) => setQuantidadeQuestoes(Number(e.target.value) || 1)}
+                          onChange={(e) => {
+                            const novaQtd = Number(e.target.value) || 1;
+                            setQuantidadeQuestoes(novaQtd);
+                            setRevisaoIA((atual) =>
+                              atual
+                                ? atualizarOpcoesRevisao(atual, {
+                                    quantidadeQuestoes: calcularQtdQuestoesEfetiva("criar", false, novaQtd),
+                                  })
+                                : null
+                            );
+                          }}
                           className="w-16 bg-[#f3edff] border border-[#e2d9f7] rounded-xl px-2 py-1.5 text-xs font-bold text-center text-[#25104a] outline-none"
                         />
                       </div>
@@ -1351,7 +1857,10 @@ function AdaptacoesDaConta() {
                       id="input-nome-aluno"
                       type="text"
                       value={nomeAluno}
-                      onChange={(e) => setNomeAluno(e.target.value)}
+                      onChange={(e) => {
+                        setNomeAluno(e.target.value);
+                        invalidarOperacaoIA();
+                      }}
                       placeholder="Ex: Lucas S. (ou deixe em branco para Estudante)"
                       className="w-full bg-[#f3edff] border border-[#e2d9f7] focus:bg-white focus:border-[#6315d9] rounded-xl px-3.5 py-2 text-xs text-[#25104a] outline-none transition-all"
                     />
@@ -1380,6 +1889,24 @@ function AdaptacoesDaConta() {
                   onChangeHiperfoco={setHiperfoco}
                 />
               </div>
+
+              {revisaoIA && (
+                <PainelRevisaoConteudoIA
+                  revisao={revisaoIA}
+                  alertasLocais={detectarAlertasLocaisIdentificacao(revisaoIA.copiaExterna, {
+                    nomeAluno: nomeAluno || estudantePEI?.nome || estudanteDiario?.nome || "",
+                  })}
+                  ocupado={gerando}
+                  onEditarCampo={(campo, valor) =>
+                    setRevisaoIA((atual) => atualizarCampoCopiaRevisao(atual, campo, valor))
+                  }
+                  onAlternarConfirmacao={(confirmado) =>
+                    setRevisaoIA((atual) => definirConfirmacaoRevisao(atual, confirmado))
+                  }
+                  onConfirmarEnvio={handleConfirmarEnvioIA}
+                  onCancelar={() => setRevisaoIA(null)}
+                />
+              )}
 
               {/* Botão de Disparo */}
               <div className="p-6 bg-white border border-[#e2d9f7] rounded-3xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -1485,7 +2012,10 @@ function AdaptacoesDaConta() {
                 <select
                   id="select-turma-diario"
                   value={turmaDiarioId}
-                  onChange={(e) => setTurmaDiarioId(e.target.value)}
+                  onChange={(e) => {
+                    invalidarOperacaoIA();
+                    setTurmaDiarioId(e.target.value);
+                  }}
                   className="w-full bg-[#f3edff] border border-[#e2d9f7] rounded-xl px-3 py-2 text-xs text-[#25104a] outline-none focus:border-[#6315d9] focus:ring-2 focus:ring-[#6315d9]/25 transition-all mb-3"
                 >
                   {turmasDiario.map((t) => (
@@ -1587,6 +2117,7 @@ function AdaptacoesDaConta() {
         alunoRepository={repository}
         userId={user?.uid || "anonimo"}
         onCarregarAtividade={(ativ) => {
+          invalidarOperacaoIA();
           setResultado(ativ);
           setSalvoNoBanco(true);
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1601,6 +2132,7 @@ function AdaptacoesDaConta() {
         turmaSelecionadaId={turmaDiarioId}
         user={user}
         onImportarAtividade={({ tema: t, disciplina: d, anoEscolar: a, conteudoBase: c }) => {
+          invalidarOperacaoIA();
           if (t) setTema(t);
           if (d) setDisciplina(d);
           if (a) setAnoEscolar(a);

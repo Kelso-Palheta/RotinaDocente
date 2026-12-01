@@ -541,6 +541,8 @@ export function normalizarEstadoSala(bruto) {
     experiencia: bruto.experiencia ?? sala?.experiencia ?? 'padrao',
     formatoParticipacao,
     modoRespostaGrupo,
+    modoAplicacao: bruto.modoAplicacao ?? sala?.modoAplicacao ?? 'ao_vivo',
+    prazoEmMs: bruto.prazoEmMs ?? sala?.prazoEmMs ?? null,
     finalidade: bruto.finalidade ?? sala?.finalidade ?? 'revisao',
     avaliacao: bruto.avaliacao ?? sala?.avaliacao ?? null,
     fase,

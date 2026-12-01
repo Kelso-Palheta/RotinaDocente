@@ -16,6 +16,9 @@ import { api } from "@/lib/api-client";
 
 import { mesmaSessaoDjango } from "@/dominio/auth/sessaoDjango";
 
+import {AIConfigContaRepository} from '@/infraestrutura/ai/AIConfigContaRepository';
+import {registrarContaDjangoIA,registrarContaFirebaseIA,encerrarContaIA} from '@/infraestrutura/ai/sessaoClienteIA';
+const chavesIA = new AIConfigContaRepository();
 const AuthContext = createContext(null);
 
 const MODULOS_PADRAO = [
@@ -43,6 +46,7 @@ async function buscarPerfilDjango() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const contaIARef = useRef(auth?.currentUser?.uid || null);
   const [perfil, setPerfil] = useState(null);
   const [creditos, setCreditos] = useState({
     tipo_plano: "gratuito",
@@ -60,6 +64,7 @@ export function AuthProvider({ children }) {
     if (!montadoRef.current || sessao !== sessaoRef.current || !mesmaSessaoDjango(tokens, api.getTokens())) return;
     const { perfilDjango, saldoDjango } = dados;
     if (perfilDjango) {
+      registrarContaDjangoIA(String(perfilDjango.id),tokens.access);
       setUser({
         uid: String(perfilDjango.id),
         email: perfilDjango.email,
@@ -102,13 +107,21 @@ export function AuthProvider({ children }) {
       });
     }
 
+    if (!auth) {
+      if (montadoRef.current && !tokens.access) setLoading(false);
+      return;
+    }
+
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!assinaturaAtiva) return;
+      if (contaIARef.current && contaIARef.current !== firebaseUser?.uid) chavesIA.limparLocal(`firebase:${contaIARef.current}`);
+      contaIARef.current = firebaseUser?.uid || null;
       // Firebase sem usuário não encerra uma restauração Django ainda em curso.
       if (!firebaseUser && api.getTokens().access) return;
       const sessao = ++sessaoRef.current;
       const ativa = () => montadoRef.current && sessao === sessaoRef.current;
       if (!ativa()) return;
+      registrarContaFirebaseIA(firebaseUser?.uid);
       setUser(firebaseUser);
       setPerfil(null);
       try {
@@ -230,6 +243,7 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     sessaoRef.current += 1;
+    encerrarContaIA();
     api.clearTokens();
     if (typeof window !== "undefined") {
       try {
@@ -249,6 +263,7 @@ export function AuthProvider({ children }) {
       creditos_utilizados_mes: 0,
       creditos_avulsos_extras: 0,
     });
+    chavesIA.limparLocal(`firebase:${auth?.currentUser?.uid}`);
     return signOut(auth);
   };
 

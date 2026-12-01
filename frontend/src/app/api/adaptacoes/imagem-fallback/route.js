@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
 import { ImagemPedagogicaBuilder } from '@/dominio/adaptacoes/ImagemPedagogicaBuilder';
+import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
 
 // A geração de imagens pode levar dezenas de segundos (RN-39).
 export const maxDuration = 60;
@@ -12,20 +12,23 @@ function contentTypeDe(res) {
 }
 
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) return auth.resposta;
+
   try {
     const body = await request.json().catch(() => ({}));
-    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
 
     if (!prompt) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         { error: 'O prompt da ilustração é obrigatório.' },
-        { status: 400 }
+        400
       );
     }
     if (prompt.length > LIMITE_PROMPT) {
-      return NextResponse.json(
+      return respostaJsonPrivadaIA(
         { error: `O prompt excede o limite de ${LIMITE_PROMPT} caracteres.` },
-        { status: 400 }
+        400
       );
     }
 
@@ -46,18 +49,19 @@ export async function POST(request) {
           const buffer = Buffer.from(await res.arrayBuffer());
           if (buffer.length > 0) {
             const mimeType = contentType.split(';')[0] || 'image/jpeg';
-            return NextResponse.json({
-              sucesso: true,
-              imagemUrl: `data:${mimeType};base64,${buffer.toString('base64')}`,
-              servico: 'flux',
-            });
+            return respostaJsonPrivadaIA(
+              {
+                sucesso: true,
+                imagemUrl: `data:${mimeType};base64,${buffer.toString('base64')}`,
+                servico: 'flux',
+              },
+              200
+            );
           }
         }
-        console.warn(
-          `[/api/adaptacoes/imagem-fallback] Flux indisponível (${res.status} ${contentType}). Tentando legado.`
-        );
-      } catch (fluxErr) {
-        console.warn('[/api/adaptacoes/imagem-fallback] Erro no Flux:', fluxErr?.message);
+        console.warn('[/api/adaptacoes/imagem-fallback] Flux indisponível:', Number(res.status) || 0);
+      } catch {
+        console.warn('[/api/adaptacoes/imagem-fallback] Erro na chamada ao Flux.');
       }
     }
 
@@ -67,28 +71,29 @@ export async function POST(request) {
       const res = await fetch(urlLegado, { signal: AbortSignal.timeout(TIMEOUT_FETCH_MS) });
       const contentType = contentTypeDe(res);
       if (res.ok && contentType.startsWith('image/')) {
-        return NextResponse.json({
-          sucesso: true,
-          imagemUrl: urlLegado,
-          servico: 'legado',
-        });
+        return respostaJsonPrivadaIA(
+          {
+            sucesso: true,
+            imagemUrl: urlLegado,
+            servico: 'legado',
+          },
+          200
+        );
       }
-      console.warn(
-        `[/api/adaptacoes/imagem-fallback] Legado indisponível (${res.status} ${contentType}).`
-      );
-    } catch (legadoErr) {
-      console.warn('[/api/adaptacoes/imagem-fallback] Erro no legado:', legadoErr?.message);
+      console.warn('[/api/adaptacoes/imagem-fallback] Legado indisponível:', Number(res.status) || 0);
+    } catch {
+      console.warn('[/api/adaptacoes/imagem-fallback] Erro na chamada ao legado.');
     }
 
-    return NextResponse.json(
+    return respostaJsonPrivadaIA(
       { error: 'Não foi possível gerar a ilustração no momento. Tente novamente em instantes.' },
-      { status: 502 }
+      502
     );
-  } catch (error) {
-    console.error('[/api/adaptacoes/imagem-fallback] Erro:', error);
-    return NextResponse.json(
-      { error: error?.message || 'Erro ao gerar a ilustração.' },
-      { status: 500 }
+  } catch {
+    console.error('[/api/adaptacoes/imagem-fallback] Erro interno.');
+    return respostaJsonPrivadaIA(
+      { error: 'Erro ao gerar a ilustração.' },
+      500
     );
   }
 }

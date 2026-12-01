@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: professor dono lê atividade e token; outro professor recebe recusa
+ok 1 - professor dono lê atividade e token; outro professor recebe recusa
+  ---
+  duration_ms: 64.113667
+  type: 'test'
+  ...
+# Subtest: consulta por professor autorizado funciona; consulta ampla não expõe outras contas
+ok 2 - consulta por professor autorizado funciona; consulta ampla não expõe outras contas
+  ---
+  duration_ms: 21.927416
+  type: 'test'
+  ...
+# Subtest: entregas legadas são consultadas pela atividade e corrigidas somente pelo dono
+ok 3 - entregas legadas são consultadas pela atividade e corrigidas somente pelo dono
+  ---
+  duration_ms: 55.824166
+  type: 'test'
+  ...
+# Subtest: atividade e vários acessos podem ser publicados no mesmo lote
+ok 4 - atividade e vários acessos podem ser publicados no mesmo lote
+  ---
+  duration_ms: 164.700417
+  type: 'test'
+  ...
+# Subtest: não permite transferir autoria nem emitir acesso em atividade de outra conta
+ok 5 - não permite transferir autoria nem emitir acesso em atividade de outra conta
+  ---
+  duration_ms: 35.049791
+  type: 'test'
+  ...
+# Subtest: coleção global legada nega leitura, escrita, exclusão e consulta a qualquer professor
+ok 6 - coleção global legada nega leitura, escrita, exclusão e consulta a qualquer professor
+  ---
+  duration_ms: 142.50075
+  type: 'test'
+  ...
+# Subtest: proprietário mantém leitura, criação, atualização, consulta e exclusão privadas
+ok 7 - proprietário mantém leitura, criação, atualização, consulta e exclusão privadas
+  ---
+  duration_ms: 87.417542
+  type: 'test'
+  ...
+# Subtest: outro UID e prefixos semelhantes não permitem ler/listar/criar/alterar/excluir notas
+ok 8 - outro UID e prefixos semelhantes não permitem ler/listar/criar/alterar/excluir notas
+  ---
+  duration_ms: 113.934542
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 478.742958

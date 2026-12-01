@@ -1,4 +1,5 @@
-import { getClientAIHeaders } from '@/utils/aiHeaders';
+import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
+import { comporHeadersOCRSeguro } from '@/infraestrutura/ai/comporHeadersOCR';
 
 /**
  * RN-47: Transcrição de redação manuscrita via modelo de visão (rota /api/extrair).
@@ -13,7 +14,7 @@ export function getMediaTypeFromDataUrl(dataUrl) {
 /**
  * Envia a imagem da redação para a rota /api/extrair e devolve o texto transcrito.
  * @param {string} imageBase64 Imagem sem o prefixo `data:...;base64,`.
- * @param {{ mediaType?: string, headers?: Record<string,string> }} [options]
+ * @param {{ mediaType?: string, headers?: Record<string,string>, signal?: AbortSignal, contaEsperada?: string, finalidade?: string }} [options]
  * @returns {Promise<string>} Texto transcrito, sem espaços nas bordas.
  */
 export async function extractTextFromImageVision(imageBase64, options = {}) {
@@ -21,7 +22,11 @@ export async function extractTextFromImageVision(imageBase64, options = {}) {
     throw new Error('Nenhuma imagem de redação foi selecionada para extração.');
   }
 
-  const headers = options.headers || getClientAIHeaders();
+  const headers = await comporHeadersOCRSeguro(options.headers, {
+    signal: options.signal,
+    contaEsperada: options.contaEsperada,
+    obterAutenticados: obterHeadersAutenticadosIA,
+  });
   if (!headers['x-user-ai-key']) {
     throw new Error(
       'AI_KEY_REQUIRED: Conecte sua chave de IA nas configurações para transcrever a redação manuscrita.'
@@ -36,6 +41,7 @@ export async function extractTextFromImageVision(imageBase64, options = {}) {
       mediaType: options.mediaType || 'image/jpeg',
       ...(options.finalidade === 'documento' ? { finalidade: 'documento' } : {}),
     }),
+    ...(options.signal ? { signal: options.signal } : {}),
   });
 
   const data = await res.json().catch(() => ({}));
@@ -69,33 +75,55 @@ async function renderPageToDataUrl(page) {
  * 1. Preserva a camada digital de cada página, sem IA;
  * 2. Nas páginas sem camada de texto, renderiza os pixels e
  *    transcreve pela visão de IA, uma chamada por página.
- * @param {{ numPages: number, getPage: (i:number)=>Promise<any> }} pdf
- * @param {{ headers?: Record<string,string>, maxPages?: number, renderPage?: (page:any)=>Promise<string>, onProgress?: (progress:{page:number,total:number})=>void }} [options]
- * @returns {Promise<string>}
  */
 export async function extractTextFromPDFDocument(pdf, options = {}) {
   const pages = [];
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
-    const text = content.items.map(item => `${item.str || ''}${item.hasEOL ? '\n' : ' '}`).join('').trim();
+    const text = content.items.map((item) => `${item.str || ''}${item.hasEOL ? '\n' : ' '}`).join('').trim();
     pages.push({ page, text });
   }
   // Texto digital curto continua sendo texto; apenas páginas vazias exigem OCR.
-  const scanned = pages.filter(page => !page.text);
+  const scanned = pages.filter((page) => !page.text);
   const maxPages = options.maxPages ?? MAX_VISION_PAGES;
-  if (scanned.length > maxPages) throw new Error(`PDF escaneado com ${scanned.length} páginas excede o limite de ${maxPages} páginas para transcrição por IA. Envie apenas as páginas da redação.`);
-  const headers = options.headers || getClientAIHeaders();
-  if (scanned.length && !headers['x-user-ai-key']) throw new Error('AI_KEY_REQUIRED: Conecte sua chave de IA nas configurações para transcrever a redação manuscrita.');
+  if (scanned.length > maxPages) {
+    throw new Error(
+      `PDF escaneado com ${scanned.length} páginas excede o limite de ${maxPages} páginas para transcrição por IA. Envie apenas as páginas da redação.`
+    );
+  }
+  if (!scanned.length) {
+    return pages.map((entry) => entry.text).join('\n\n').trim();
+  }
+
+  const headers = await comporHeadersOCRSeguro(options.headers, {
+    signal: options.signal,
+    contaEsperada: options.contaEsperada,
+    obterAutenticados: obterHeadersAutenticadosIA,
+  });
+  if (!headers['x-user-ai-key']) {
+    throw new Error(
+      'AI_KEY_REQUIRED: Conecte sua chave de IA nas configurações para transcrever a redação manuscrita.'
+    );
+  }
+
   const renderPage = options.renderPage || renderPageToDataUrl;
   const parts = [];
   for (let index = 0; index < pages.length; index++) {
-    options.onProgress?.({page:index+1,total:pages.length});
+    options.onProgress?.({ page: index + 1, total: pages.length });
     const entry = pages[index];
-    if (entry.text) parts.push(entry.text);
-    else {
+    if (entry.text) {
+      parts.push(entry.text);
+    } else {
       const dataUrl = await renderPage(entry.page);
-      parts.push(await extractTextFromImageVision(String(dataUrl).split(',')[1] || '', {mediaType:getMediaTypeFromDataUrl(dataUrl),headers}));
+      parts.push(
+        await extractTextFromImageVision(String(dataUrl).split(',')[1] || '', {
+          mediaType: getMediaTypeFromDataUrl(dataUrl),
+          headers,
+          signal: options.signal,
+          contaEsperada: options.contaEsperada,
+        })
+      );
     }
   }
   return parts.join('\n\n').trim();
@@ -103,8 +131,6 @@ export async function extractTextFromPDFDocument(pdf, options = {}) {
 
 /**
  * Carrega um arquivo PDF e delega para extractTextFromPDFDocument.
- * @param {File|{arrayBuffer:()=>Promise<ArrayBuffer>}} file
- * @param {Parameters<typeof extractTextFromPDFDocument>[1]} [options]
  */
 export async function extractTextFromPDFWithVision(file, options = {}) {
   const { getPdfjsLib } = await import('./pdfExtractor');

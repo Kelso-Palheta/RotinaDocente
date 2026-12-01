@@ -5,7 +5,7 @@ import { ModuloAulaGamificada } from '@/components/aula-gamificada/ModuloAulaGam
 afterEach(cleanup);
 it('docente tem três áreas no mesmo módulo', () => {
   render(<ModuloAulaGamificada />);
-  expect(screen.getByRole('heading', { name: 'Aula Gamificada' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Aula Game' })).toBeTruthy();
   expect(screen.getByRole('link', { name: /Revisão interativa/ }).getAttribute('href')).toBe('/revisao');
   expect(screen.getByRole('link', { name: /Sala de jogos/ }).getAttribute('href')).toBe('/aula-gamificada/salas');
   expect(screen.getByRole('link', { name: /Revisar sozinho/ }).getAttribute('href')).toBe('/aula-gamificada/revisao-autonoma');

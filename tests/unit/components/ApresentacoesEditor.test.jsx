@@ -1,0 +1,21 @@
+import React from 'react';
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
+import {EstudioApresentacoesConteudo} from '@/components/apresentacoes/EstudioApresentacoesConteudo';
+vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({provider:'gemini',temChave:true,getAIHeaders:()=>({'x-user-ai-key':'teste'})})}));
+vi.mock('@/components/ai/ModalConectarIA',()=>({ModalConectarIA:()=>null}));
+vi.mock('@/components/aula-gamificada/api',()=>({listarPlanos:async()=>({planos:[]}),obterPlano:vi.fn()}));
+vi.mock('@/components/apresentacoes/SlideVisual',()=>({default:({slide})=><div>{slide.titulo}</div>}));
+afterEach(cleanup);
+it('cria, edita e salva localmente sem chamar Gemini; preserva rascunho em erro',async()=>{
+ const repo={listar:vi.fn().mockResolvedValue([]),salvar:vi.fn().mockRejectedValue(Error('Sem espaço neste navegador.'))};
+ render(<EstudioApresentacoesConteudo uid="docente" obterToken={async()=> 'token'} repositorio={repo}/>);
+ await waitFor(()=>expect(repo.listar).toHaveBeenCalledWith('docente'));
+ fireEvent.click(screen.getByRole('button',{name:'Criar em branco'}));
+ fireEvent.change(screen.getByLabelText('Título da apresentação'),{target:{value:'Minhas células'}});
+ fireEvent.click(screen.getByRole('button',{name:'Salvar neste navegador'}));
+ await screen.findByText('Sem espaço neste navegador.');
+ expect(screen.getByLabelText('Título da apresentação')).toHaveValue('Minhas células');
+ expect(repo.salvar.mock.calls[0][0]).toBe('docente');
+ expect(screen.getByText(/Alterações não salvas/)).toBeVisible();
+});

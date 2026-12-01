@@ -1,0 +1,11 @@
+--- tests/unit/components/planejamento/AssistenciaPlano.test.jsx
++++ tests/unit/components/planejamento/AssistenciaPlano.test.jsx
+@@ -11,7 +11,7 @@
+ it('AU prévia acessível não altera plano até aceite; payload não envia plano integral',async()=>{
+  const aplicar=vi.fn(),requisitar=vi.fn(async(url,op)=>({ok:true,json:async()=>({sugestao:{contexto:JSON.parse(op.body).contexto,texto:'Comparar duas obras'}})}));
+  render(<AssistenciaPlano obterCredenciais={credenciais} plano={plano} onAplicar={aplicar} obterToken={async()=> 'token'} requisitar={requisitar}/>);iniciar();
+- await screen.findByText('Comparar duas obras');expect(aplicar).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Aplicar no rascunho'}));expect(aplicar.mock.calls[0][0].objetivo).toBe('Comparar duas obras');expect(plano.objetivo).toBe('Objetivo anterior');expect(requisitar.mock.calls[0][1].headers.authorization).toBe('Bearer token');
++ await screen.findByText('Comparar duas obras');expect(aplicar).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('checkbox',{name:/Confirmar substituição do texto existente/i}));fireEvent.click(screen.getByRole('button',{name:'Aplicar no rascunho'}));expect(aplicar.mock.calls[0][0].objetivo).toBe('Comparar duas obras');expect(plano.objetivo).toBe('Objetivo anterior');expect(requisitar.mock.calls[0][1].headers.authorization).toBe('Bearer token');
+ });
+ it('AU resposta tardia não reaparece após edição manual ou troca de conta',async()=>{
+  let resolver;const requisitar=vi.fn(()=>new Promise(r=>{resolver=r;}));const aplicar=vi.fn();

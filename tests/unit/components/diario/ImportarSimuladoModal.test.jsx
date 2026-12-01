@@ -1,11 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ImportarSimuladoModal } from '@/components/diario/ImportarSimuladoModal';
-import { extrairNotasSimulado } from '@/utils/diario/importarSimuladoIA';
-vi.mock('@/utils/diario/importarSimuladoIA',()=>({extrairNotasSimulado:vi.fn()}));
+import { lerArquivosSimuladoLocalmente } from '@/aplicacao/diario/importacaoSimuladoLocalService';
+import { criarEstadoRevisaoSimulado } from '@/dominio/diario/importacaoSimuladoLocal';
+vi.mock('@/aplicacao/diario/importacaoSimuladoLocalService',()=>({lerArquivosSimuladoLocalmente:vi.fn()}));
 const turma={id:'t1',nome:'202',alunos:[{id:'a',nome:'ANA LUCIA'},{id:'b',nome:'BRUNO SOUZA'}],bimestres:{'3':{config:{simuladoMaxLanca:10},notas:{b:{simulado:0}}}}};
 afterEach(()=>{cleanup();vi.clearAllMocks();});
 it('mostra prévia antes de aplicar e envia somente correspondências válidas com simulado vazio',async()=>{
- vi.mocked(extrairNotasSimulado).mockResolvedValue([{nome:'Ana Lucia',nota:'7,5'},{nome:'Bruno Souza',nota:8},{nome:'Desconhecido',nota:9}]);
+ vi.mocked(lerArquivosSimuladoLocalmente).mockImplementation(async(arqs,opts)=>({abortado:false,revisao:criarEstadoRevisaoSimulado({origem:opts.origem,turma:opts.turma,bimestre:opts.bimestre,arquivos:[{nomeArquivo:arqs?.[0]?.name||'notas.png',fonte:'imagem_ocr_local',registrosDiretos:[{nome:'Ana Lucia',nota:'7,5'},{nome:'Bruno Souza',nota:8},{nome:'Desconhecido',nota:9}]}]})}));
  const onConfirm=vi.fn();
  render(<ImportarSimuladoModal turma={turma} bimestre={3} onConfirm={onConfirm} onClose={()=>{}} />);
  expect(screen.getByText(/3º bimestre/)).toBeInTheDocument();
@@ -16,11 +17,12 @@ it('mostra prévia antes de aplicar e envia somente correspondências válidas c
  expect(onConfirm).not.toHaveBeenCalled();
  expect(screen.getByText(/Nota existente/)).toBeInTheDocument();
  expect(screen.getByText('Aluno não encontrado')).toBeInTheDocument();
+ fireEvent.click(screen.getByLabelText(/Confirmo que conferi/i));
  fireEvent.click(apply);
- expect(onConfirm).toHaveBeenCalledWith([{nome:'Ana Lucia',nota:'7,5'}]);
+ await waitFor(()=>{expect(onConfirm).toHaveBeenCalledWith([{nome:'Ana Lucia',nota:'7,5'}]);});
 });
 it('permite revisar nome e nota antes de confirmar',async()=>{
- vi.mocked(extrairNotasSimulado).mockResolvedValue([{nome:'Ana',nota:99}]);
+ vi.mocked(lerArquivosSimuladoLocalmente).mockImplementation(async(arqs,opts)=>({abortado:false,revisao:criarEstadoRevisaoSimulado({origem:opts.origem,turma:opts.turma,bimestre:opts.bimestre,arquivos:[{nomeArquivo:arqs?.[0]?.name||'n.pdf',fonte:'pdf_digital_local',registrosDiretos:[{nome:'Ana',nota:99}]}]})}));
  render(<ImportarSimuladoModal turma={turma} bimestre={3} onConfirm={vi.fn()} onClose={()=>{}} />);
  fireEvent.change(screen.getByLabelText('Arquivos com notas do simulado'),{target:{files:[new File(['x'],'n.pdf',{type:'application/pdf'})]}});
  fireEvent.click(screen.getByRole('button',{name:'Ler arquivos'}));
@@ -28,6 +30,7 @@ it('permite revisar nome e nota antes de confirmar',async()=>{
  expect(screen.getByRole('button',{name:/Aplicar/})).toBeDisabled();
  fireEvent.change(name,{target:{value:'ANA LUCIA'}});
  fireEvent.change(screen.getByLabelText('Nota extraída 1'),{target:{value:'8,5'}});
+ fireEvent.click(screen.getByLabelText(/Confirmo que conferi/i));
  expect(screen.getByRole('button',{name:/Aplicar 1 nota/})).toBeEnabled();
 });
 it('cancelar não altera notas',()=>{

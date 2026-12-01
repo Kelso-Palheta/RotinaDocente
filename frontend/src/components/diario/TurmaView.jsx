@@ -308,7 +308,8 @@ export const TurmaView = ({
       </div>
 
       {showImportSimulado && (
-        <ImportarSimuladoModal key={`${turma.id}-${bimestre}`} turma={turma} bimestre={bimestre}
+        <ImportarSimuladoModal key={`${user?.uid || user?.id || 'anon'}-${turma.id}-${bimestre}`}
+          turma={turma} bimestre={bimestre} contaId={user?.uid || user?.id || null}
           onConfirm={registros => onImportarSimulado(turma.id, bimestre, registros)}
           onClose={() => setShowImportSimulado(false)} />
       )}

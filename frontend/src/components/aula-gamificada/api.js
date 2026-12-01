@@ -46,6 +46,14 @@ async function requisitar(caminho, { method = 'GET', body, obterToken, incluirBY
 
   const dados = await resposta.json().catch(() => ({}));
 
+function parseRetryAfterSegundos(valor) {
+  if (typeof valor !== 'string') return null;
+  const limpo = valor.trim();
+  if (!/^\d+$/.test(limpo)) return null;
+  const seg = Number(limpo);
+  return Number.isFinite(seg) && seg > 0 ? seg : null;
+}
+
   if (!resposta.ok) {
     const mensagem =
       dados?.message ||
@@ -54,6 +62,13 @@ async function requisitar(caminho, { method = 'GET', body, obterToken, incluirBY
     const erro = new Error(mensagem);
     erro.status = resposta.status;
     erro.code = dados?.error || `HTTP_${resposta.status}`;
+    const retryAfterSeconds = parseRetryAfterSegundos(resposta.headers?.get?.('retry-after'));
+    if (retryAfterSeconds !== null) {
+      erro.retryAfterSeconds = retryAfterSeconds;
+    }
+    if (erro.code === 'SERVICE_QUOTA_EXCEEDED') {
+      erro.quotaExceeded = true;
+    }
     erro.payload = dados;
     throw erro;
   }
@@ -298,4 +313,14 @@ export function salvarPlano({ plano, expectedRevision, requestId, obterToken, si
 
 export function gerarPlanoAnualIA({entrada,obterToken,signal,fetcher} = {}) {
   return requisitar('/planos/gerar-anual',{method:'POST',body:entrada,obterToken,incluirBYOK:true,signal,fetcher});
+}
+
+export function obterAtividadesJogos({signal,fetcher} = {}) {
+  return requisitar('/atividades/minhas',{signal,fetcher});
+}
+export function avancarAtividadeRemota({codigo,rodada,requestId,signal,fetcher} = {}) {
+  return requisitar(`/salas/${encodeURIComponent(codigo)}/avancar`,{method:'POST',body:{rodada,requestId},signal,fetcher});
+}
+export function gerirSala({codigo,acao,requestId,prazoEmMs,obterToken,signal,fetcher} = {}) {
+  return requisitar(`/salas/${encodeURIComponent(codigo)}/${acao}`,{method:'POST',body:{confirmar:true,requestId,...(prazoEmMs?{prazoEmMs}:{})},obterToken,signal,fetcher});
 }

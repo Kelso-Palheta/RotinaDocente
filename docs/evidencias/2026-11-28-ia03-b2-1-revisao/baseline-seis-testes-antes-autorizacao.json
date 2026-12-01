@@ -1,0 +1,8 @@
+{
+  "tests/unit/components/redacao/CriacaoSegura.test.jsx": "595990dd9676d0004476163b0778fb778c319a4e6c737b0ce054b89b66f29738",
+  "tests/integration/adaptacoes_api.test.js": "5b0d3211e24690a2cf374b0e554830eb9a17345e6dbe75fb86708554eb9d170a",
+  "tests/integration/adaptacoes_geracao_visual_v2.test.js": "35c59ec5b14f53f94a486dd08c8fa5de82008c1758de647d716e522b9b2b3aa6",
+  "tests/integration/adaptacoes_normalizacao.test.js": "eec9115d2954547d48999d7f2cb843ead257c7394ecdcc61cd762c7aa4a0615d",
+  "tests/integration/ia_minimizacao_adaptacoes_b1.test.js": "a774b336dfd6b9c76a2fe124634d0476fb472287651ffb4ace18e247980f2d37",
+  "tests/integration/ia_rotas_autenticacao.test.js": "4d003837093a12a571aeb8d2bbfd086240a7bf5fe558bf8c98b3d7096fb50017"
+}

@@ -1,6 +1,24 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import path from 'path';
 import fs from 'fs';
+
+const verificarTokenDocente = async (token, checkRevoked) => {
+  if (token === 'token-docente-teste' && checkRevoked === true) {
+    return { uid: 'prof-fixture-documento', email: 'prof@escola.test' };
+  }
+  throw new Error('INVALID_TOKEN');
+};
+vi.mock('@/lib/firebase-admin', () => ({ getAdminApp: () => ({}) }));
+vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken: verificarTokenDocente }) }));
+vi.mock('../../frontend/node_modules/firebase-admin/lib/esm/auth/index.js', () => ({
+  getAuth: () => ({ verifyIdToken: verificarTokenDocente }),
+}));
+
+const AUTH_HEADERS_DOCENTE = {
+  origin: 'http://localhost',
+  authorization: 'Bearer token-docente-teste',
+};
+
 import {
   extractTextFromDocument,
   extractTextFromDocx,
@@ -126,7 +144,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
       const { POST } = await import('../../frontend/src/app/api/adaptacoes/extrair-documento/route');
       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...AUTH_HEADERS_DOCENTE },
         body: JSON.stringify({}),
       });
 
@@ -152,6 +170,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
 
       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
         method: 'POST',
+        headers: AUTH_HEADERS_DOCENTE,
         body: formData,
       });
 
@@ -170,6 +189,7 @@ describe('IT-01 (RN-40): Extração de Texto de Documentos (PDF, Word DOCX/DOC e
 
       const req = new Request('http://localhost/api/adaptacoes/extrair-documento', {
         method: 'POST',
+        headers: AUTH_HEADERS_DOCENTE,
         body: formData,
       });
 

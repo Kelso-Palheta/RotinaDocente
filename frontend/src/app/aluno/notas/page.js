@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getNotasAluno, getAtividadesDoAluno, getEntregasDoAluno, getRedacaoAluno } from '@/lib/firebase-aluno';
+import { AtividadeJogoCard } from '@/components/aula-gamificada/AtividadeJogoCard';
 import { AcessoAulaGamificada } from '@/components/aula-gamificada/AcessoAulaGamificada';
 import { DevolutivasAluno } from '@/components/aluno/DevolutivasAluno';
 import { montarHistoricoFeedback, rotuloPeriodo } from '@/dominio/atividades/correcaoManual';
@@ -86,6 +87,8 @@ export default function AlunoNotasPage() {
   const router = useRouter();
   const [dados, setDados] = useState(null);
   const [atividades, setAtividades] = useState([]);
+  const [jogos, setJogos] = useState([]);
+  const [erroJogos, setErroJogos] = useState(false);
   const [entregas, setEntregas] = useState([]);
   const [tokens, setTokens] = useState({});
   const [loading, setLoading] = useState(true);
@@ -129,6 +132,8 @@ export default function AlunoNotasPage() {
         if (!aindaAtual()) return;
         setDados(anterior => ({ ...alunoData, notas: data.falhas?.notas ? anterior?.notas || {} : data.notas || {} }));
         setFalhas(data.falhas || {});
+        if (!data.falhas?.jogos) setJogos(Array.isArray(data.jogos) ? data.jogos : []);
+        setErroJogos(Boolean(data.falhas?.jogos));
         if (!data.falhas?.redacoes) {
           setRedacoes(data.redacoes || (data.redacao ? [data.redacao] : []));
           setRedacao(data.redacao || null);
@@ -218,16 +223,21 @@ export default function AlunoNotasPage() {
   const coresSituacao = { good: 'text-green-600', bad: 'text-red-600', warn: 'text-blue-600', none: 'text-slate-400' };
 
   const agora = new Date();
-  const pendentes = atividades.filter(atv => {
+  const idsJogos = new Set(jogos.map(j=>j.id));
+  const atividadesVisiveis = [...atividades.filter(a=>!idsJogos.has(a.id)), ...jogos];
+  const pendentes = atividadesVisiveis.filter(atv => {
+    if(atv.salaCodigo) return atv.categoria === 'pendentes';
     const prazo = interpretarDataEntrega(atv.dataEntrega);
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !entrega && prazo && prazo >= agora;
   });
-  const realizadas = atividades.filter(atv => {
+  const realizadas = atividadesVisiveis.filter(atv => {
+    if(atv.salaCodigo) return atv.categoria === 'realizadas';
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !!entrega;
   });
-  const encerradas = atividades.filter(atv => {
+  const encerradas = atividadesVisiveis.filter(atv => {
+    if(atv.salaCodigo) return atv.categoria === 'encerradas';
     const prazo = interpretarDataEntrega(atv.dataEntrega);
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !entrega && prazo && prazo < agora;
@@ -365,12 +375,13 @@ export default function AlunoNotasPage() {
         <DevolutivasAluno historico={historicoAtividades} />
 
         {/* Atividades Online */}
-        {atividades.length > 0 && (
+        {(atividadesVisiveis.length > 0 || erroJogos) && (
           <div>
             <h2 className="text-xs font-extrabold text-[#5b4b86] uppercase tracking-wider mb-3 font-head">
               Atividades e Tarefas
             </h2>
 
+            {erroJogos && <AvisoSecao onRetry={()=>setTentativa(n=>n+1)} tentando={recarregando}>Não foi possível carregar os jogos avaliativos. Tente novamente.</AvisoSecao>}
             {/* Abas */}
             <div className="flex gap-1.5 mb-4 bg-white border border-[#e2d9f7] rounded-2xl p-1 shadow-2xs">
               {[
@@ -405,7 +416,7 @@ export default function AlunoNotasPage() {
                   {falhas.atividades || falhas.entregas ? 'Não foi possível confirmar todas as atividades desta categoria. Tente novamente.' : 'Nenhuma atividade nesta categoria.'}
                 </p>
               ) : (
-                abaAtual.map(atv => (
+                abaAtual.map(atv => atv.salaCodigo ? <AtividadeJogoCard key={atv.id} atividade={atv} /> : (
                   <AtividadeCard
                     key={atv.id}
                     atividade={atv}

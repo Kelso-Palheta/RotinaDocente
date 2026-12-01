@@ -374,7 +374,7 @@ describe('UT-20 (RN-31, RN-32, RN-35): AdaptacaoPromptBuilder', () => {
     expect(prompt).toContain('atividadeAdaptada');
   });
 
-  it('deve incluir diretrizes harmonizadas e ancoragem de hiperfoco quando fornecido', async () => {
+  it('deve preservar apoios funcionais sem enviar diagnóstico ou hiperfoco livre', async () => {
     const { AdaptacaoPromptBuilder } = await import(
       '../../frontend/src/dominio/adaptacoes/AdaptacaoPromptBuilder'
     );
@@ -392,8 +392,10 @@ describe('UT-20 (RN-31, RN-32, RN-35): AdaptacaoPromptBuilder', () => {
       },
     });
 
-    expect(prompt).toContain('Super-heróis da Marvel');
-    expect(prompt).toContain('TEA');
+    expect(prompt).not.toContain('Super-heróis da Marvel');
+    expect(prompt).not.toMatch(/\bTEA\b/);
+    expect(prompt).toContain('linguagem direta, objetiva e estritamente literal');
+    expect(prompt).toContain('passos sequenciais curtos e numerados');
     expect(prompt).toContain('Ecossistemas e Cadeia Alimentar');
   });
 

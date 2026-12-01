@@ -1,0 +1,16 @@
+import React from 'react';
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup,waitFor} from '@testing-library/react';
+import {EstudioApresentacoesConteudo} from '@/components/apresentacoes/EstudioApresentacoesConteudo';
+const {extrair}=vi.hoisted(()=>({extrair:vi.fn()}));
+vi.mock('@/infraestrutura/documentos/extracaoVisual',()=>({extrairArquivoPDF:extrair}));
+vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({provider:'gemini',temChave:true,getAIHeaders:()=>({'x-user-ai-key':'teste'})})}));
+vi.mock('@/components/ai/ModalConectarIA',()=>({ModalConectarIA:()=>null}));
+vi.mock('@/components/aula-gamificada/api',()=>({listarPlanos:async()=>({planos:[]}),obterPlano:vi.fn()}));
+vi.mock('@/components/apresentacoes/SlideVisual',()=>({default:()=>null}));
+const token=async()=> 'token',repo={listar:async()=>[]};
+afterEach(()=>{cleanup();vi.restoreAllMocks();extrair.mockReset();});
+const montar=()=>render(<EstudioApresentacoesConteudo uid="docente" obterToken={token} repositorio={repo}/>);
+it('anexo visível extrai PDF, mantém nome e preenche texto revisável',async()=>{extrair.mockResolvedValue('Conteúdo pedagógico do PDF.');montar();const input=screen.getByLabelText('Anexar PDF, DOCX ou TXT');expect(input.closest('details')).toBeNull();fireEvent.change(input,{target:{files:[new File(['PDF'],'aula.pdf',{type:'application/pdf'})]}});await waitFor(()=>expect(screen.getByLabelText('Texto do material')).toHaveValue('Conteúdo pedagógico do PDF.'));expect(screen.getByText(/aula.pdf/)).toBeVisible();expect(extrair).toHaveBeenCalledWith(expect.any(File),{headers:{}});expect(screen.getByText(/Extração concluída/)).toBeVisible();});
+it('falha no PDF não reaproveita material anterior',async()=>{extrair.mockRejectedValue(Error('PDF inválido.'));montar();fireEvent.change(screen.getByLabelText('Texto do material'),{target:{value:'ANTERIOR'}});fireEvent.change(screen.getByLabelText('Anexar PDF, DOCX ou TXT'),{target:{files:[new File(['erro'],'novo.pdf',{type:'application/pdf'})]}});await screen.findByText('PDF inválido.');expect(screen.getByLabelText('Texto do material')).toHaveValue('');});
+it('seleção de série e sugestões adicionam objetivos sem chamada IA nem sobrescrita',async()=>{const fetch=vi.spyOn(globalThis,'fetch');montar();fireEvent.change(screen.getByLabelText('Série / ano escolar'),{target:{value:'1º ano EM'}});fireEvent.change(screen.getByLabelText('Tema da apresentação'),{target:{value:'Representatividade Negra'}});fireEvent.change(screen.getByLabelText('Objetivos de aprendizagem'),{target:{value:'Objetivo do professor'}});const sugestao=screen.getByRole('button',{name:/Analisar.*Representatividade Negra/});fireEvent.click(sugestao);expect(screen.getByLabelText('Objetivos de aprendizagem').value).toContain('Objetivo do professor\n');expect(screen.getByLabelText('Objetivos de aprendizagem').value).toContain('Analisar');expect(fetch).not.toHaveBeenCalled();});

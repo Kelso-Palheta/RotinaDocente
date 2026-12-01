@@ -1,0 +1,97 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |dom| ../tests/unit/components/ConsumidoresOCRB31IsolamentoRevisao.test.jsx (2 tests | 2 failed) 88ms
+     × não envia arquivo da conta A se a sessão ativa mudou antes da confirmação, sem rerender 27ms
+     × não envia a segunda página se a conta mudou enquanto a primeira estava pendente, sem rerender 59ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/ConsumidoresOCRB31IsolamentoRevisao.test.jsx > IA-03 B3.1 — Consumidores pedagógicos de OCR com revisão visual local > não envia arquivo da conta A se a sessão ativa mudou antes da confirmação, sem rerender
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 2 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      "/api/extrair",
+      Object {
+        "body": "{"imageBase64":"FLAT_P1_SIGILOSO_CONTA_A","mediaType":"image/jpeg","finalidade":"documento","revisaoArquivo":{"versao":"ia-revisao-arquivo-b2.2-v1","finalidade":"documento","mediaType":"image/jpeg","numeroPagina":1,"totalPaginasVisao":2,"quantidadeCoberturas":0,"confirmadoPeloDocente":true,"garanteAnonimizacao":false,"digestBitmapBase64":"3ae66136f4ef341ef751802d62e9910c3acb0e26f7a5da57d5b5bfa4f47c8e9f","digestSnapshot":"ed10bca073c41f554597eb05805cff7babffd8efb9da8f19826e9ad4caad77e8"}}",
+        "headers": Object {
+          "Content-Type": "application/json",
+          "authorization": "Bearer token-b31",
+          "x-user-ai-auth-provider": "firebase",
+          "x-user-ai-key": "chave-b31",
+          "x-user-ai-provider": "gemini",
+        },
+        "method": "POST",
+        "signal": AbortSignal {
+          Symbol(kEvents): Map {},
+          Symbol(events.maxEventTargetListeners): 0,
+          Symbol(events.maxEventTargetListenersWarned): false,
+          Symbol(kHandlers): Map {},
+          Symbol(kAborted): false,
+          Symbol(kReason): undefined,
+          Symbol(kComposite): false,
+        },
+      },
+    ]
+
+  2nd vi.fn() call:
+
+    Array [
+      "/api/extrair",
+      Object {
+        "body": "{"imageBase64":"FLAT_P2_SIGILOSO_CONTA_A","mediaType":"image/jpeg","finalidade":"documento","revisaoArquivo":{"versao":"ia-revisao-arquivo-b2.2-v1","finalidade":"documento","mediaType":"image/jpeg","numeroPagina":2,"totalPaginasVisao":2,"quantidadeCoberturas":0,"confirmadoPeloDocente":true,"garanteAnonimizacao":false,"digestBitmapBase64":"06ca588173cf93daeecb57e1ed703033fbcf9af1e9bc22c78f89e9da2ce5390e","digestSnapshot":"5bb84d43b5aff1bee37109f364553dd2be8833b892f7437663a01f98fab0c4dc"}}",
+        "headers": Object {
+          "Content-Type": "application/json",
+          "authorization": "Bearer token-b31",
+          "x-user-ai-auth-provider": "firebase",
+          "x-user-ai-key": "chave-b31",
+          "x-user-ai-provider": "gemini",
+        },
+        "method": "POST",
+        "signal": AbortSignal {
+          Symbol(kEvents): Map {},
+          Symbol(events.maxEventTargetListeners): 0,
+          Symbol(events.maxEventTargetListenersWarned): false,
+          Symbol(kHandlers): Map {},
+          Symbol(kAborted): false,
+          Symbol(kReason): undefined,
+          Symbol(kComposite): false,
+        },
+      },
+    ]
+
+
+Number of calls: 2
+
+ ❯ ../tests/unit/components/ConsumidoresOCRB31IsolamentoRevisao.test.jsx:221:27
+    219|     mocks.contaAtualIA='docente-b31-2';
+    220|     await act(async()=>{await view.result.current.confirmarOCR();});
+    221|     expect(fetchMock).not.toHaveBeenCalled();
+       |                           ^
+    222|   });
+    223|   it('não envia a segunda página se a conta mudou enquanto a primeira …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |dom| ../tests/unit/components/ConsumidoresOCRB31IsolamentoRevisao.test.jsx > IA-03 B3.1 — Consumidores pedagógicos de OCR com revisão visual local > não envia a segunda página se a conta mudou enquanto a primeira estava pendente, sem rerender
+AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+ ❯ ../tests/unit/components/ConsumidoresOCRB31IsolamentoRevisao.test.jsx:235:23
+    233|       await operacao;
+    234|     });
+    235|     expect(fetchMock).toHaveBeenCalledTimes(1);
+       |                       ^
+    236|   });
+    237| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  22:09:33
+   Duration  1.23s (transform 240ms, setup 153ms, import 378ms, tests 88ms, environment 467ms)
+

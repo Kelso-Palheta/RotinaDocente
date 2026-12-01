@@ -24,8 +24,24 @@ vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()
 vi.mock('@/hooks/diario/usePersistenciaDiario',()=>({usePersistenciaDiario:()=>({turmas:[m.turma],carregando:false,erro:'',tentarNovamente:vi.fn()})}));
 vi.mock('@/lib/redacao/repositorio',()=>({salvarRedacao:m.save}));
 vi.mock('@/components/redacao/RevisaoRedacao',()=>({default:()=> <div>Revisão docente disponível</div>}));
-vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({'x-user-ai-key':'ficticia','x-user-ai-provider':'gemini'})}));
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({'x-user-ai-key':'ficticia','x-user-ai-provider':'gemini'}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-key':'ficticia','x-user-ai-provider':'gemini',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 vi.mock('@/utils/atividades/visionExtractor',()=>({extractTextFromImageVision:async()=> 'Transcrição de imagem fictícia.',getMediaTypeFromDataUrl:()=> 'image/png',extractTextFromPDFWithVision:async()=> 'Texto digital de PDF fictício.'}));
+vi.mock('@/infraestrutura/documentos/preparacaoLocalArquivo', async () => {
+ const { prepararUploadSintetico } = await import('../../../fixtures/arquivoRevisadoIA');
+ return { prepararArquivoLocalParaRevisao: vi.fn(async (file, options) => prepararUploadSintetico(file, options)), liberarRecursosPreparacao: vi.fn(), regerarBitmapAchatadoPagina: vi.fn() };
+});
+vi.mock('@/aplicacao/ai/orquestradorOCRRevisado', async () => {
+ const { concluirOCRSintetico } = await import('../../../fixtures/arquivoRevisadoIA');
+ return { enviarPaginasRevisadasParaOCR: vi.fn(async sessao => concluirOCRSintetico(sessao, 'Transcrição de imagem fictícia.')) };
+});
+vi.mock('@/infraestrutura/alunos/registroCliente', () => ({
+ resolverAcessoAluno: async (_uid,{alunoId}) => {
+  const {resolverLoginsAlunos,gerarLoginKey}=await import('@/utils/diario/loginAluno');
+  const r=resolverLoginsAlunos(m.turma.alunos).find(r=>r.aluno.id===alunoId);
+  if(!r?.login)throw new Error('Aluno não encontrado no Diário simulado.');
+  return {login:r.login,loginKey:await gerarLoginKey(r.login)};
+ },
+}));
 import Correcao from '@/app/redacao/page';
 afterEach(()=>{m.user.uid='prof-ficticio';localStorage.clear();cleanup();sessionStorage.clear();vi.clearAllMocks();vi.unstubAllGlobals();});
 it('abrir módulo não escreve cache antigo nas turmas da nuvem',async()=>{
@@ -54,6 +70,8 @@ it('falha ao salvar conserva resultado e repete somente gravação com mesmo ID'
  m.save.mockRejectedValueOnce(new Error('offline')).mockImplementation(async(uid,id,data)=>({...data,revision:1}));
  render(<Correcao/>);await screen.findByLabelText('Nome do aluno');preencher();
  fireEvent.click(screen.getByRole('button',{name:'Corrigir com IA'}));
+ fireEvent.click(screen.getByRole('checkbox',{name:/Conferi a cópia textual/i}));
+ fireEvent.click(screen.getByRole('button',{name:/Enviar cópia revisada para IA/i}));
  await screen.findByRole('button',{name:'Tentar salvar novamente'});
  expect(screen.getByText('Feedback fictício da IA')).toBeInTheDocument();
  const id=m.save.mock.calls[0][1];
@@ -88,8 +106,12 @@ it('troca explícita de turma guarda rascunho anterior e inicia texto vazio',asy
 });
 
 it('trocar imagem por PDF remove a referência visual anterior',async()=>{
+ vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
  render(<Correcao/>);await screen.findByLabelText('Nome do aluno');
  fireEvent.change(screen.getByLabelText('Enviar redação'),{target:{files:[new File(['pixel'],'fonte.png',{type:'image/png'})]}});
+ await screen.findByRole('region',{name:/Revisão local de arquivo antes do OCR/i});
+ fireEvent.click(screen.getByRole('checkbox',{name:/Confirmo a imagem achatada desta página/i}));
+ fireEvent.click(screen.getByRole('button',{name:/Confirmar e extrair texto/i}));
  await screen.findByAltText('Fonte original da redação; ampliar para conferir');
  await waitFor(()=>expect(screen.getByLabelText('Texto original / transcrição')).toHaveValue('Transcrição de imagem fictícia.'));
  fireEvent.change(screen.getByLabelText('Enviar redação'),{target:{files:[new File(['pdf'],'novo.pdf',{type:'application/pdf'})]}});
@@ -102,6 +124,8 @@ it('falha ao limpar cache não transforma gravação confirmada em falha na nuve
  render(<Correcao/>);await screen.findByLabelText('Nome do aluno');preencher();
  vi.spyOn(Storage.prototype,'removeItem').mockImplementation(()=>{throw new Error('Bloqueado');});
  fireEvent.click(screen.getByRole('button',{name:'Corrigir com IA'}));
+ fireEvent.click(screen.getByRole('checkbox',{name:/Conferi a cópia textual/i}));
+ fireEvent.click(screen.getByRole('button',{name:/Enviar cópia revisada para IA/i}));
  await screen.findByText('Revisão docente disponível');
  expect(screen.queryByRole('button',{name:'Tentar salvar novamente'})).not.toBeInTheDocument();
  expect(screen.getByText('Salvo no histórico. Revise antes da publicação.')).toBeInTheDocument();

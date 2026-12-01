@@ -1,0 +1,18 @@
+'use client';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import SlideVisual from './SlideVisual';
+const btn='min-h-11 rounded-xl border border-[#C4B3EA] bg-white px-4 py-2 font-bold text-[#25104A] disabled:opacity-40';
+export default function PlayerSlides({projeto,onFechar}){
+ const [indice,setIndice]=useState(0),[etapa,setEtapa]=useState(1),[auto,setAuto]=useState(false),[revelar,setRevelar]=useState(false),[aviso,setAviso]=useState(''),host=useRef(null),audio=useRef(null);const slide=projeto.slides[indice],limite=Math.max(1,slide.pontos.length);
+ const ir=useCallback((n,manterAuto=false)=>{setIndice(n);setEtapa(1);setRevelar(false);if(!manterAuto)setAuto(false);},[]);
+ const avancar=useCallback(()=>{if(etapa<limite)setEtapa(e=>e+1);else if(indice<projeto.slides.length-1)ir(indice+1,true);else setAuto(false);},[etapa,limite,indice,projeto.slides.length,ir]);
+ useEffect(()=>{if(!auto)return;const t=setTimeout(avancar,6000);return()=>clearTimeout(t);},[auto,avancar]);
+ useEffect(()=>{const f=e=>{if(/INPUT|TEXTAREA|SELECT|VIDEO|AUDIO/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='ArrowRight'||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();avancar();}if(e.key==='ArrowLeft'){e.preventDefault();if(etapa>1)setEtapa(v=>v-1);else if(indice>0)ir(indice-1);}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f);},[avancar,etapa,indice,ir]);
+ useEffect(()=>{const elemento=audio.current;return()=>elemento?.pause();},[indice]);
+ const telaCheia=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(host.current.requestFullscreen)await host.current.requestFullscreen();else setAviso('Tela cheia indisponível neste navegador. Use a orientação horizontal.');}catch{setAviso('O navegador não permitiu tela cheia.');}};
+ return <section ref={host} aria-label="Apresentação" className="space-y-4 overflow-auto rounded-3xl bg-[#25104A] p-3 sm:p-5"><div className="flex flex-wrap gap-2"><button type="button" className={btn} onClick={onFechar}>Fechar apresentação</button><button type="button" className={btn} onClick={telaCheia}>Tela cheia</button><span className="self-center text-white" role="status">Slide {indice+1}/{projeto.slides.length} · etapa {etapa}/{limite}</span></div>
+ <SlideVisual key={slide.id} slide={slide} tema={projeto.temaVisual} etapa={etapa} revelar={revelar} numero={indice+1} total={projeto.slides.length}/>
+ <nav aria-label="Controles da apresentação" className="flex flex-wrap gap-2"><button className={btn} type="button" disabled={!indice} onClick={()=>ir(indice-1)}>← Slide</button><button className={btn} type="button" disabled={etapa<=1} onClick={()=>{setEtapa(e=>e-1);setAuto(false);}}>← Etapa</button><button className={btn} type="button" aria-label="Avançar etapa" onClick={avancar}>Etapa →</button><button className={btn} type="button" disabled={indice===projeto.slides.length-1} onClick={()=>ir(indice+1)}>Slide →</button><button className={btn} type="button" onClick={()=>{setEtapa(1);setRevelar(false);setAuto(false);}}>Repetir</button><button className={btn} type="button" aria-pressed={auto} onClick={()=>setAuto(a=>!a)}>{auto?'Pausar':'Reprodução automática'}</button>{slide.quiz&&<button className={btn} type="button" onClick={()=>setRevelar(r=>!r)}>{revelar?'Ocultar resposta':'Revelar resposta'}</button>}</nav>
+ {slide.midia.audio&&<audio ref={audio} key={`audio_${slide.id}`} controls preload="none" src={slide.midia.audio} aria-label="Narração deste slide"/>}{aviso&&<p role="status" className="text-white">{aviso}</p>}
+ </section>;
+}

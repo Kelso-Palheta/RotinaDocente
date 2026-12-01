@@ -163,9 +163,9 @@ export const RespostaForm = ({ atividade, onSubmit, loading, bloquearEnvio, text
   if (atividade?.origem === 'aula_gamificada') {
     return (
       <div className="rounded-2xl border border-[#E2D9F7] bg-[#F3EDFF] p-5 text-sm font-bold text-[#25104A] space-y-2">
-        <p>Esta avaliação foi realizada ao vivo na Aula Gamificada e não utiliza envio convencional.</p>
+        <p>Esta avaliação foi realizada ao vivo na Aula Game e não utiliza envio convencional.</p>
         <Link href="/aluno/aula-gamificada" className="inline-block text-xs font-extrabold text-[#6315D9] underline">
-          Acessar Minhas Avaliações na Aula Gamificada →
+          Acessar Minhas Avaliações na Aula Game →
         </Link>
       </div>
     );

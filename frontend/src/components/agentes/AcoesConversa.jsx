@@ -49,7 +49,11 @@ const botaoPrimario = {
  * Ações de reutilização da conversa: exportação confirmada e ajuda do histórico.
  * Não recebe nem acessa o hook; usa apenas `messages` do agente já selecionado.
  */
-export default function AcoesConversa({ agente, messages }) {
+export default function AcoesConversa({
+  agente,
+  messages,
+  validarSessaoAtiva = () => true,
+}) {
   const [dialogo, setDialogo] = useState(null);
   const [erroExportacao, setErroExportacao] = useState('');
   const gatilhoRef = useRef(null);
@@ -81,6 +85,10 @@ export default function AcoesConversa({ agente, messages }) {
   };
 
   const exportar = () => {
+    if (typeof validarSessaoAtiva === 'function' && !validarSessaoAtiva()) {
+      setErroExportacao('A sessão docente mudou. Recarregue o contexto antes de exportar.');
+      return;
+    }
     try {
       baixarConversaTxt(agente, messages);
       setDialogo(null);

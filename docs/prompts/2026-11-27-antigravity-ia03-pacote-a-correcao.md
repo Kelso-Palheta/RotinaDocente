@@ -1,0 +1,18 @@
+# Antigravity — corrigir Pacote A antes de aprovação
+
+Projeto `/Users/kelsopalheta/Developer/RotinaDocente`. Ler AGENTS, `docs/prompts/2026-11-27-antigravity-ia03-pacote-a.md` e `docs/analises/2026-11-27-ia03-pacote-a-revisao.md`. Escopo permanece sete rotas/clientes. Sem commit/push/deploy, novo provedor ou alteração do gate IA-03. Não iniciar Pacote B.
+
+A revisão independente executou os 44 testes novos: passam, mas as cinco reproduções adicionais falham. Não enfraquecer as reproduções nem modificar testes existentes. Usar os artefatos `docs/evidencias/2026-11-27-ia03-pacote-a-revisao/{fronteiras-auth,cliente-auth,ocr-auth}.test.js` como base de **novos** testes na suíte.
+
+## Corrigir em TDD
+
+1. **Origin**: comparar esquema + host + porta normalizados. Host real válido prevalece; ignorar forwarded host arbitrário; sem Host em request sintético, URL da requisição é referência. Negar protocolo divergente e null/external. Não introduzir exceção silenciosa para Origin ausente; documentar contrato e compatibilidade com chamadas legítimas. Cobrir localhost/IP/LAN/porta padrão e headers malformados.
+2. **Cliente fail-closed**: troca de conta ou ausência de sessão/token/cancelamento não pode retornar chave antiga, mesmo sem Bearer. Interromper operação com erro controlado e zero fetch; verificar invariância de sessão/chave nos call sites. Não recombinar headers lidos da conta corrente com snapshot antigo. Erros sem tokens/segredos.
+3. **OCR com headers explícitos**: options.headers BYOK não dispensa sessão corrente verificada. Fazer composição segura, protegendo Authorization/emissor e propriedade da chave; preservar limites e compatibilidade pública dos utilitários. `headers:{}` no Studio mantém intenção de não chamar visão/IA; não transformar isso em autorização para usar chave global ou consumir IA automaticamente.
+4. **Django**: perfil 200 vazio/malformado/sem ID canônico válido não autoriza. Validar o schema real da API Professor, sem inventar verificação de idade ou papel. Ler no máximo64KB em stream, com timeout, redirects negados e sem logar token; garantir503 em falha de infraestrutura e401 em token inválido. Firebase também deve produzir identidade canônica válida na saída do adapter.
+5. **Erros/cache**: remover log/retorno de payloads e error.message externos em todas as sete rotas. Usar mensagens públicas fixas/tipadas e logs mínimos seguros; nenhum segredo/prompt bruto. Respostas privadas no-store, inclusive erros de autenticação, preservando contratos de sucesso e budgets existentes.
+6. **Provar sucesso**: testes novos com identidade Firebase/Django válidas, payload de domínio correto e gateway falso; exigir status de sucesso e saída esperada nas sete rotas, sem chamada real ao Google. Cobrir também negações antes do provedor, revogação, conta trocada durante getIdToken, origem divergente, perfil Django inválido e limite de resposta, headers explícitos e segredo fictício em erro. “Status diferente de401” não prova fluxo funcionando.
+
+As dez fixtures legadas listadas no relatório de execução **ainda não têm autorização para mudar**. Termine as correções e apresente mapa preciso de adaptação exclusivamente de autenticação, sem modificar assertivas de domínio nem editar arquivos de tests existentes. O chat solicitará autorização limitada ao usuário depois de revisar o resultado. Não contornar a segurança para passar fixture sem sessão.
+
+Atualizar spec/TASKS/relatório/evidências sem declarar pacote aprovado. Registrar falhas conhecidas; testes focados novos e lint/build. Suíte completa final deve ficar registrada após adaptação autorizada das fixtures. Sem alegar conformidade contratual pelo fechamento das rotas.

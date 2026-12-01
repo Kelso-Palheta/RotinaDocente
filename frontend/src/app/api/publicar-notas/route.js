@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { gerarLoginKey, resolverLoginsAlunos, resolverLoginUnico } from '@/utils/diario/loginAluno';
+import { resolverLoginsAlunos } from '@/utils/diario/loginAluno';
+import { getAuth } from 'firebase-admin/auth';
+import { getAdminApp } from '@/lib/firebase-admin';
+import { projetarBimestresAluno } from '@/dominio/diario/notasIndividuais';
+import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
+import { criarRegistroAcessoServidor } from '@/infraestrutura/alunos/registroServidor';
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'dashboard-gestao-notas';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -19,19 +24,6 @@ async function firestorePatch(path, fields, token, mask = []) {
     throw new Error(`Firestore ${res.status}: ${err.slice(0, 200)}`);
   }
   return res.json();
-}
-
-async function firestoreGetNome(path, token) {
-  const headers = {};
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-  const res = await fetch(`${FIRESTORE_BASE}/${path}`, { headers });
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Firestore ${res.status}: ${err.slice(0, 200)}`);
-  }
-  const json = await res.json();
-  return { nome: json.fields?.nome?.stringValue || '' };
 }
 
 function toFirestoreValue(v) {
@@ -62,7 +54,17 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Acesso não autorizado. Token de autenticação ausente.' }, { status: 401 });
     }
 
-    const { userId, nomeProfessor, turmas, periodo = 'ano', alvos = null } = await request.json();
+    let uid;
+    try {
+      const identidade = await getAuth(getAdminApp()).verifyIdToken(token, true);
+      uid = identidade.uid;
+      if (typeof uid !== 'string' || !uid || /[\/\\\x00-\x1f]/.test(uid)) throw new Error();
+    } catch {
+      return NextResponse.json({ error: 'Sessão inválida ou expirada.' }, { status: 401 });
+    }
+
+    const { userId, turmas, periodo = 'ano', alvos = null } = await request.json();
+    if (userId !== uid) return NextResponse.json({ error: 'Acesso negado.' }, { status: 403 });
     if (periodo !== 'ano' && ![1, 2, 3, 4].includes(Number(periodo))) return NextResponse.json({ error: 'Período inválido.' }, { status: 400 });
     if (alvos !== null && (!Array.isArray(alvos) || alvos.some(a => !a?.turmaId || !a?.alunoId))) return NextResponse.json({ error: 'Alvos inválidos.' }, { status: 400 });
 
@@ -89,64 +91,36 @@ export async function POST(request) {
     const errosDetails = [];
     const resultados = [];
 
-    const publishSingleStudent = async ({ aluno, turma, homonimo }) => {
+    const publishSingleStudent = async ({ aluno, turma }) => {
       if (!aluno.dataNascimento) {
         return { status: 'semData', aluno: { nome: aluno.nome, turma: turma.nome } };
       }
 
       try {
-        const buscarDoc = async (loginCandidato) => {
-          const key = await gerarLoginKey(loginCandidato);
-          return firestoreGetNome(`alunoLogin/${key}`, token);
-        };
-        const resolucao = await resolverLoginUnico(aluno.nome, aluno.dataNascimento, buscarDoc, { homonimo });
-        if (resolucao.conflito || !resolucao.login) {
-          return {
-            status: 'error',
-            error: 'Colisão de login com outro aluno — resolva homônimos manualmente',
-            nome: aluno.nome,
-          };
-        }
-        const loginStr = resolucao.login;
-        const loginKey = await gerarLoginKey(loginStr);
+        const acesso = await criarRegistroAcessoServidor().registrar(uid, { turmaId: turma.id, alunoId: aluno.id, modulo: 'diario' });
         const now = new Date().toISOString();
 
-        const recordId = `${userId}_${turma.id}_${aluno.id}`;
+        const caminhoNotas = caminhoNotasPrivadas(userId, turma.id, aluno.id);
         const notaFields = toFirestoreValue({
-          nome: aluno.nome,
-          bimestres: periodo === 'ano' ? turma.bimestres || {} : { [periodo]: turma.bimestres?.[periodo] || { atividades: [], notas: {} } },
+          nome: acesso.nome,
+          bimestres: projetarBimestresAluno(periodo === 'ano' ? turma.bimestres || {} : { [periodo]: turma.bimestres?.[periodo] || { atividades: [], notas: {} } }, aluno.id),
           recuperacao: periodo === 'ano' ? turma.recuperacao?.[aluno.id] || {} : (() => {
             const campo = Number(periodo) <= 2 ? 'rec1' : 'rec2';
             const valor = turma.recuperacao?.[aluno.id]?.[campo];
-            return valor === undefined ? {} : { [campo]: valor };
+            return { [campo]: valor ?? null };
           })(),
           atualizadoEm: now,
+          ...(periodo === 'ano' ? { publicacaoCompleta: true } : {}),
         }).mapValue.fields;
 
-        // Executa as 3 operações do aluno em paralelo
-        await Promise.all([
-          firestorePatch(`alunoLogin/${loginKey}`, {
-            nome: { stringValue: aluno.nome },
-            login: { stringValue: loginStr },
-          }, token),
-          firestorePatch(`alunoLogin/${loginKey}/vinculos/${userId}`, {
-            professorUid: { stringValue: userId },
-            turmaId: { stringValue: turma.id },
-            turmaNome: { stringValue: turma.nome },
-            alunoId: { stringValue: aluno.id },
-            modulo: { stringValue: 'diario' },
-            nomeProfessor: { stringValue: nomeProfessor || 'Professor' },
-            atualizadoEm: { stringValue: now },
-          }, token),
-          firestorePatch(`notasAluno/${recordId}`, notaFields, token, periodo === 'ano' ? [] : [
+        await firestorePatch(caminhoNotas, notaFields, token, periodo === 'ano' ? [] : [
             'nome', 'atualizadoEm', `bimestres.\`${periodo}\``, `recuperacao.${Number(periodo) <= 2 ? 'rec1' : 'rec2'}`,
-          ]),
-        ]);
+          ]);
 
         return { status: 'ok' };
       } catch (e) {
-        console.error(`Erro aluno ${aluno.nome}:`, e.message);
-        return { status: 'error', error: e.message, nome: aluno.nome };
+        const error = [400, 404, 409].includes(e.status) ? 'Confira o aluno, a turma e o acesso no Diário salvo.' : 'Não foi possível publicar. Tente novamente.';
+        return { status: 'error', error, nome: aluno.nome };
       }
     };
 

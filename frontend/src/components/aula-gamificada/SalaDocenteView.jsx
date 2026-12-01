@@ -24,6 +24,7 @@ import { CorrecaoAbertaDocente } from './CorrecaoAbertaDocente';
 import JogoHerois from './jogos/JogoHerois';
 import JogoTabuleiro from './jogos/JogoTabuleiro';
 import RelatorioAvaliacao from './RelatorioAvaliacao';
+import { GerirSalaBotoes } from './GerirSalaBotoes';
 import ControlesGrupoDocente from './ControlesGrupoDocente';
 import {
   BarraControleAudiovisual,
@@ -50,7 +51,7 @@ function ControlesTransicao({ estado, ocupado, bloqueado, onComando, segundos })
       aria-label="Controles da sala"
       className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#B9A6EF]/40 bg-[#3A1A73]/80 p-3"
     >
-      {fase === 'espera' && (
+      {fase === 'espera' && estado?.modoAplicacao !== 'remota' && (
         <button
           type="button"
           disabled={bloqueado || ocupado}
@@ -186,7 +187,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
               href="/aula-gamificada/salas"
               className="min-h-10 inline-flex items-center rounded-xl border border-[#B9A6EF]/50 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10"
             >
-              ← Aula Gamificada
+              ← Aula Game
             </Link>
             {!projecao && (
               <>
@@ -221,10 +222,20 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
               className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                 conexao === 'conectado'
                   ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                  : 'bg-amber-950 text-amber-300 border border-amber-700'
+                  : conexao === 'desconectado'
+                    ? 'bg-red-950 text-red-200 border border-red-700'
+                    : 'bg-amber-950 text-amber-300 border border-amber-700'
               }`}
             >
-              {conexao === 'conectado' ? 'Ao vivo' : conexao === 'reconectando' ? 'Reconectando...' : 'Conectando...'}
+              {conexao === 'conectado'
+                ? 'Ao vivo'
+                : conexao === 'indisponivel'
+                  ? 'Serviço indisponível'
+                  : conexao === 'desconectado'
+                    ? 'Desconectado'
+                    : conexao === 'reconectando'
+                      ? 'Reconectando...'
+                      : 'Conectando...'}
             </span>
             {erro && (
               <button
@@ -288,7 +299,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
                   )}
                 </div>
                 <h1 className={`font-head font-black text-white ${projecao ? 'text-3xl lg:text-5xl' : 'text-2xl lg:text-3xl'}`}>
-                  {estado.titulo || 'Aula Gamificada'}
+                  {estado.titulo || 'Aula Game'}
                 </h1>
               </div>
 
@@ -321,6 +332,8 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
 
             {fase === 'feedback' && estado?.revelado && questao?.tipo === 'resposta_aberta' && <section className="rounded-2xl border-2 border-[#00DDEB] bg-[#FFFDF7] text-[#25104A] p-5"><h2 className="font-black text-xl mb-2">Resposta-modelo</h2><RenderTextoSeguro texto={feedback?.respostaCorreta} /></section>}
 
+            {estado.modoAplicacao === 'remota' && <p className="rounded-2xl bg-white p-4 text-[#25104A]"><strong>Atividade remota: {estado.concluidos || 0} concluída(s).</strong> Cada aluno acessa em Atividades e Tarefas e avança sozinho. Prazo: {new Date(estado.prazoEmMs).toLocaleString('pt-BR')}. Encerre a aplicação antes de revisar e publicar as notas.</p>}
+            {!projecao && <GerirSalaBotoes codigo={codigo} modoAplicacao={estado.modoAplicacao} obterToken={obterToken} onArquivada={()=>reconectar()} />}
             {/* Controles disponíveis tanto no painel quanto no telão */}
             <ControlesTransicao
               estado={estado}
@@ -340,7 +353,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
             )}
 
             {/* FASE: ESPERA */}
-            {fase === 'espera' && (
+            {fase === 'espera' && estado.modoAplicacao !== 'remota' && (
               <section className="rounded-3xl border-2 border-[#6315D9] bg-[#3A1A73]/40 p-8 sm:p-12 text-center space-y-6">
                 <div className="max-w-md mx-auto">
                   <PalcoCenaConectado
@@ -351,7 +364,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
                   />
                 </div>
                 <span className="text-sm font-black uppercase tracking-widest text-[#00DDEB]">
-                  Acesse o Portal do Aluno → Aula Gamificada e digite o código
+                  Acesse o Portal do Aluno → Aula Game e digite o código
                 </span>
                 <div className={`font-mono font-black tracking-widest text-[#FFE500] ${projecao ? 'text-7xl sm:text-9xl' : 'text-5xl sm:text-7xl'}`}>
                   {estado.codigo}
@@ -722,7 +735,7 @@ export function SalaDocenteView({ codigo, projecao = false }) {
     return (
       <main className="arte-pagina min-h-screen p-8 text-[#25104A] flex items-center justify-center">
         <section className="max-w-lg w-full rounded-3xl border-2 border-[#E2D9F7] bg-white p-6 space-y-4">
-          <h1 className="font-head text-2xl font-black">Aula Gamificada</h1>
+          <h1 className="font-head text-2xl font-black">Aula Game</h1>
           <p className="text-sm text-[#5B4B86]">
             Faça login de professor com sua conta Firebase para abrir esta sala ou projeção.
           </p>

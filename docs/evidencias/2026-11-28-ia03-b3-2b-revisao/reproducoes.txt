@@ -1,0 +1,81 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/unit/importacao_simulado_b32b_revisao.test.js (3 tests | 3 failed) 12ms
+     × bloqueia coluna vazia e valor de outra coluna em ANA LUCIA;;8 8ms
+     × bloqueia coluna vazia e valor de outra coluna em ANA LUCIA| |8 2ms
+     × bloqueia coluna vazia e valor de outra coluna em ANA LUCIA		8 1ms
+stderr | ../tests/unit/components/diario/ImportacaoSimuladoB32bRevisao.test.jsx > colunas iguais apresentam erro recuperável sem desmontar revisão
+Error: As colunas de nome e nota devem ser distintas.
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/dominio/diario/importacaoSimuladoLocal.js:952:13
+    at Array.map (<anonymous>)
+    at configurarMapeamentoArquivoSimulado (/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/dominio/diario/importacaoSimuladoLocal.js:932:44)
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/diario/ImportarSimuladoModal.jsx:653:37
+    at /Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/diario/ImportarSimuladoModal.jsx:288:16
+    at basicStateReducer (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:7935:45)
+    at updateReducerImpl (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:8048:17)
+    at updateReducer (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:7968:14)
+    at Object.useState (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react-dom/cjs/react-dom-client.development.js:26511:18)
+    at process.env.NODE_ENV.exports.useState (/Users/kelsopalheta/Developer/RotinaDocente/frontend/node_modules/react/cjs/react.development.js:1263:34) {
+  [stack]: [Getter/Setter],
+  [message]: 'As colunas de nome e nota devem ser distintas.'
+}
+
+The above error occurred in the <ImportarSimuladoModal> component.
+
+React will try to recreate this component tree from scratch using the error boundary you provided, LimiteErro.
+
+
+ ❯ |dom| ../tests/unit/components/diario/ImportacaoSimuladoB32bRevisao.test.jsx (1 test | 1 failed) 141ms
+   × colunas iguais apresentam erro recuperável sem desmontar revisão 139ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/diario/ImportacaoSimuladoB32bRevisao.test.jsx > colunas iguais apresentam erro recuperável sem desmontar revisão
+Error: expect(element).not.toBeInTheDocument()
+
+expected document not to contain element, found <p>
+  Modal caiu
+</p> instead
+ ❯ ../tests/unit/components/diario/ImportacaoSimuladoB32bRevisao.test.jsx:24:48
+     22|   fireEvent.change(screen.getByLabelText('Coluna de nome ficticio.xlsx…
+     23|   fireEvent.change(screen.getByLabelText('Coluna de nota ficticio.xlsx…
+     24|   expect(screen.queryByText('Modal caiu')).not.toBeInTheDocument();
+       |                                                ^
+     25|   expect(screen.getByRole('alert')).toHaveTextContent(/distintas/i);
+     26|   expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |node| ../tests/unit/importacao_simulado_b32b_revisao.test.js > Revisão independente B3.2b: estrutura tabular não pode mudar a origem da nota > bloqueia coluna vazia e valor de outra coluna em ANA LUCIA;;8
+ FAIL  |node| ../tests/unit/importacao_simulado_b32b_revisao.test.js > Revisão independente B3.2b: estrutura tabular não pode mudar a origem da nota > bloqueia coluna vazia e valor de outra coluna em ANA LUCIA| |8
+ FAIL  |node| ../tests/unit/importacao_simulado_b32b_revisao.test.js > Revisão independente B3.2b: estrutura tabular não pode mudar a origem da nota > bloqueia coluna vazia e valor de outra coluna em ANA LUCIA		8
+AssertionError: expected [ { nome: 'ANA LUCIA', nota: '8' } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "nome": "ANA LUCIA",
++     "nota": "8",
++   },
++ ]
+
+ ❯ ../tests/unit/importacao_simulado_b32b_revisao.test.js:12:64
+     10|   it.each(['ANA LUCIA;;8', 'ANA LUCIA| |8', 'ANA LUCIA\t\t8'])('bloque…
+     11|     const estado = definirConfirmacaoSimulado(revisar(texto), true);
+     12|     expect(extrairPayloadConfirmadoSimulado(estado, turma, 3)).toEqual…
+       |                                                                ^
+     13|   });
+     14| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed (4)
+   Start at  10:01:22
+   Duration  1.24s (transform 172ms, setup 121ms, import 438ms, tests 153ms, environment 471ms)
+

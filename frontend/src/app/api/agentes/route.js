@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server';
 import { callAI, extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import {
   LIMITE_BYTES_CORPO_API,
   LIMITE_MENSAGENS_API,
   validarMensagemApi,
 } from '@/dominio/agentes/ConversaAgente';
+import { validarDeclaracaoRevisaoAgentes } from '@/dominio/agentes/RevisaoConversaIA';
+import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
 
 // ─── systemPrompts pedagógicos imutáveis (RN-14: apenas no servidor) ────────
 const SYSTEM_PROMPTS = {
@@ -46,12 +47,20 @@ Diretrizes de comportamento:
 const AGENTES_VALIDOS = Object.keys(SYSTEM_PROMPTS);
 
 function erro(status, code, message) {
-  return NextResponse.json({ error: code, message }, { status });
+  return respostaJsonPrivadaIA({ error: code, message }, status);
 }
 
 export async function POST(request) {
+  const auth = await autenticarDocenteIA(request);
+  if (!auth.autenticado) {
+    return auth.resposta;
+  }
+
+  let providerLog = 'desconhecido';
+  let agentLog = 'desconhecido';
   try {
     const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
       return erro(
@@ -90,7 +99,6 @@ export async function POST(request) {
 
     const { agentId, messages } = corpo;
 
-    // RN-16: valida segmento
     if (!agentId || !AGENTES_VALIDOS.includes(agentId)) {
       return erro(
         400,
@@ -98,6 +106,7 @@ export async function POST(request) {
         `agentId inválido. Segmentos suportados: ${AGENTES_VALIDOS.join(', ')}`
       );
     }
+    agentLog = agentId;
 
     if (
       !Array.isArray(messages) ||
@@ -112,28 +121,38 @@ export async function POST(request) {
       );
     }
 
-    // Defesa adicional: encaminha somente os campos do contrato (RN-14).
-    const mensagensValidadas = messages.map(({ role, content }) => ({ role, content }));
-
-    console.log(`[/api/agentes] agentId=${agentId} via provider=${userConfig.provider}`);
+    const revisao = validarDeclaracaoRevisaoAgentes(corpo);
+    if (!revisao.ok) {
+      return erro(400, revisao.codigo, revisao.erro);
+    }
 
     const content = await callAI({
       systemPrompt: SYSTEM_PROMPTS[agentId],
-      messages: mensagensValidadas,
+      messages: revisao.mensagensProjetadas,
       temperature: 0.7,
       maxTokens: 4000,
       userConfig,
     });
 
-    // Retorna no formato OpenAI-compatible esperado pelo useAgentChat
-    return NextResponse.json({
-      choices: [{ message: { role: 'assistant', content } }],
-    });
+    return respostaJsonPrivadaIA(
+      {
+        choices: [{ message: { role: 'assistant', content } }],
+      },
+      200
+    );
   } catch (error) {
-    if (error.code === 'AI_KEY_REQUIRED') {
-      return erro(400, 'AI_KEY_REQUIRED', error.message);
+    if (error?.code === 'AI_KEY_REQUIRED') {
+      return erro(
+        400,
+        'AI_KEY_REQUIRED',
+        'Você precisa conectar sua chave de IA para utilizar este recurso.'
+      );
     }
-    console.error('[/api/agentes] Erro:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('[/api/agentes] Falha no provedor de IA:', { agentId: agentLog, provider: providerLog });
+    return erro(
+      500,
+      'AI_PROVIDER_ERROR',
+      'Não foi possível obter resposta do agente pedagógico no momento. Verifique sua chave de IA e tente novamente.'
+    );
   }
 }

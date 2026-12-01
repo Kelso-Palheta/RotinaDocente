@@ -1,0 +1,2 @@
+http://localhost:39127: GET405, POST próprio sem Bearer401/no-store, origem externa403 — aprovado.
+http://127.0.0.1:39127: GET405, POST próprio sem Bearer401/no-store, origem externa403 — aprovado.

@@ -6,6 +6,7 @@ import { EstadoVazio } from '@/components/ui/EstadoVazio';
 import { anoLetivoTurma } from '@/dominio/diario/evolucao';
 import { RenderTextoSeguro } from './RenderTextoSeguro';
 import { criarSala, gerarRequestId } from './api';
+import { GerirSalaBotoes } from './GerirSalaBotoes';
 import {
   FASES_ROTULO,
   MODALIDADES_PADRAO,
@@ -68,6 +69,9 @@ export function PrepararSala({
   const [dueloParticipantes, setDueloParticipantes] = useState(['', '']);
   const [criterioColetivo, setCriterioColetivo] = useState('somente_relatorio');
   const [finalidade, setFinalidade] = useState('revisao');
+  const [modoAplicacao, setModoAplicacao] = useState('ao_vivo');
+  const [prazoRemoto, setPrazoRemoto] = useState('');
+  const [ocultas, setOcultas] = useState([]);
   const [tituloAtividade, setTituloAtividade] = useState('');
   const [disciplinaAval, setDisciplinaAval] = useState(planoInicial?.disciplina || '');
   const [conteudoAval, setConteudoAval] = useState(planoInicial?.conteudo || '');
@@ -165,6 +169,7 @@ export function PrepararSala({
 
   const trocarModalidade = (novaModalidade) => {
     setModalidade(novaModalidade);
+    if (['equipes','tabuleiro'].includes(novaModalidade)) setModoAplicacao('ao_vivo');
     setAvisoIncompatibilidade(null);
     const novaInfo = obterModalidadeInfo(novaModalidade, modalidadesServidor);
     const formatosPermitidos = novaInfo.formatosParticipacao || ['individual'];
@@ -304,10 +309,13 @@ export function PrepararSala({
       return;
     }
 
+    if (modoAplicacao === 'remota' && (!prazoRemoto || new Date(prazoRemoto).getTime() <= Date.now())) { setErro('Informe um prazo futuro para a atividade remota.'); return; }
     const tempoValido = Math.max(15, Math.min(600, Number(tempoSegundos) || 60));
 
     const configuracao = {
       titulo: titulo.trim(),
+      modoAplicacao,
+      ...(modoAplicacao === 'remota' ? { prazoEmMs: new Date(prazoRemoto).getTime() } : {}),
       ...(planoInicial ? {planoId:planoInicial.id,planoRevision:planoInicial.revision} : {}),
       modalidade,
       ...(modalidade === 'quiz' && (plataforma || resgate) ? { experiencia: resgate ? 'resgate' : 'plataforma' } : {}),
@@ -390,6 +398,14 @@ export function PrepararSala({
           </p>
         </div>
 
+        <div className="rounded-2xl border-2 border-[#00DDEB] bg-white p-4 space-y-3">
+          <label className="block font-extrabold">Como aplicar
+            <select aria-label="Como aplicar" value={modoAplicacao} onChange={e=>{setModoAplicacao(e.target.value);if(e.target.value==='remota'){setFinalidade('avaliativa');setFormatoParticipacao('individual');if(['equipes','tabuleiro'].includes(modalidade))setModalidade('quiz');}}} className="mt-2 block w-full rounded-xl border p-3">
+              <option value="ao_vivo">Ao vivo · professor conduz a sala</option><option value="remota">Remota · aluno faz pelo portal</option>
+            </select>
+          </label>
+          {modoAplicacao==='remota'&&<><p className="text-sm">Cada aluno responde no próprio ritmo, sem professor conectado. O prazo vale para toda a atividade; progresso salvo permite continuar depois. Uma tentativa por aplicação. Equipes, Tabuleiro e respostas abertas exigem condução ao vivo.</p><label className="block font-bold">Prazo da atividade remota<input aria-label="Prazo da atividade remota" type="datetime-local" required value={prazoRemoto} onChange={e=>setPrazoRemoto(e.target.value)} className="block rounded-xl border p-3"/></label></>}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="flex flex-col gap-1 md:col-span-2">
             <label htmlFor={`${formId}-nome`} className="text-xs font-extrabold uppercase tracking-wider text-[#4A3B7C]">
@@ -406,7 +422,7 @@ export function PrepararSala({
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1" hidden={modoAplicacao === 'remota'}>
             <label htmlFor={`${formId}-tempo`} className="text-xs font-extrabold uppercase tracking-wider text-[#4A3B7C]">
               Tempo por rodada (segundos)
             </label>
@@ -422,7 +438,7 @@ export function PrepararSala({
           </div>
         </div>
 
-        {modalidade === 'quiz' && <label className="block rounded-2xl border-2 border-[#00DDEB] bg-cyan-50 p-4 font-bold text-[#25104A]"><input type="checkbox" checked={plataforma} onChange={e => {setPlataforma(e.target.checked);setResgate(false);}} className="mr-3" />Jogar em plataforma (Quiz)<span className="mt-2 block text-sm font-normal">Cada rodada começa com um percurso até o portal. O professor revela a resposta e inicia a próxima fase. O tempo configurado inclui percurso e resposta; ofereça tempo suficiente. O modo acessível permite ir direto à questão.</span></label>}
+        {modalidade === 'quiz' && <label className="block rounded-2xl border-2 border-[#00DDEB] bg-cyan-50 p-4 font-bold text-[#25104A]"><input type="checkbox" checked={plataforma} onChange={e => {setPlataforma(e.target.checked);setResgate(false);}} className="mr-3" />Jogar em plataforma (Quiz)<span className="mt-2 block text-sm font-normal">Cada rodada começa com um percurso até o portal. {modoAplicacao === 'remota' ? 'Na aplicação remota, o próprio aluno avança após responder. O prazo vale para toda a atividade.' : 'O professor revela a resposta e inicia a próxima fase. O tempo configurado inclui percurso e resposta; ofereça tempo suficiente.'} O modo acessível permite ir direto à questão.</span></label>}
         {modalidade === 'quiz' && <label className="block rounded-2xl border-2 border-[#309D82] bg-[#EBF5EA] p-4 font-bold text-[#25104A]"><input type="checkbox" checked={resgate} onChange={e => {setResgate(e.target.checked);setPlataforma(false);}} className="mr-3" />Resgate do Rio · investigação 2D<span className="mt-2 block text-sm font-normal">Três missões de exploração com pistas e ferramentas. Selecione pelo menos três questões da sua disciplina. O cenário é fictício; perguntas e pontuação continuam as do banco. O tempo inclui exploração: prefira sem cronômetro ou amplie o prazo. Professor revela e avança.</span></label>}
         {/* Seleção das modalidades */}
         {modalidade === 'natacao' && <label className="block rounded-xl bg-cyan-50 border border-cyan-200 p-4 font-bold text-[#25104A]">Trechos para chegar à borda
@@ -499,7 +515,7 @@ export function PrepararSala({
                     key={fmt.id}
                     type="button"
                     aria-pressed={ativo}
-                    onClick={() => setFormatoParticipacao(fmt.id)}
+                    onClick={() => {setFormatoParticipacao(fmt.id);if(fmt.id !== 'individual')setModoAplicacao('ao_vivo');}}
                     className={`min-h-10 rounded-xl border-2 px-4 py-1.5 text-xs font-extrabold transition ${
                       ativo
                         ? 'border-[#6315D9] bg-[#6315D9] text-white'
@@ -615,6 +631,7 @@ export function PrepararSala({
                 type="radio"
                 name={`${formId}-finalidade`}
                 value="revisao"
+                disabled={modoAplicacao === 'remota'}
                 checked={finalidade === 'revisao'}
                 onChange={() => setFinalidade('revisao')}
                 className="accent-[#6315D9]"
@@ -1071,7 +1088,7 @@ export function PrepararSala({
                 Sala criada! Código: <span className="font-mono text-lg">{salaRecemCriada.codigo}</span>
               </p>
               <p className="text-xs text-emerald-900">
-                Abra o painel docente para controlar a partida e o telão para projetar para a turma.
+                {salaRecemCriada.modoAplicacao === 'remota' ? 'Atividade disponível em Atividades e Tarefas no Portal do Aluno. Cada estudante responde no próprio ritmo.' : 'Abra o painel docente para controlar a partida e o telão para projetar para a turma.'}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1099,7 +1116,7 @@ export function PrepararSala({
             disabled={criando}
             className="min-h-12 rounded-xl bg-[#6315D9] px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#5411B8] disabled:opacity-50"
           >
-            {criando ? 'Criando sala...' : 'Criar sala ao vivo'}
+            {criando ? 'Criando...' : modoAplicacao === 'remota' ? 'Criar atividade remota' : 'Criar sala ao vivo'}
           </button>
         </div>
       </form>
@@ -1107,7 +1124,7 @@ export function PrepararSala({
       {/* Lista de salas existentes */}
       <div className="space-y-3">
         <h3 className="font-head text-lg font-black text-[#25104A]">
-          Minhas salas ({salas.length})
+          Minhas salas ({salas.filter(s=>!ocultas.includes(s.codigo)).length})
         </h3>
         {salas.length === 0 ? (
           <EstadoVazio
@@ -1117,7 +1134,7 @@ export function PrepararSala({
           />
         ) : (
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {salas.map((sala) => {
+            {salas.filter(s=>!ocultas.includes(s.codigo)).map((sala) => {
               const modInfo = obterModalidadeInfo(sala.modalidade, modalidadesServidor);
               return (
                 <li
@@ -1133,6 +1150,7 @@ export function PrepararSala({
                         {FASES_ROTULO[sala.fase] || sala.fase}
                       </span>
                     </div>
+                    <p className="text-xs font-bold">{sala.modoAplicacao === 'remota' ? 'Atividade remota · acesso pelo portal' : 'Sala ao vivo'}</p>
                     <h4 className="font-head text-lg font-black text-[#25104A]">{sala.titulo}</h4>
                     <p className="text-xs font-semibold text-[#5B4B86]">
                       {modInfo.nome} · {(sala.questaoIds || []).length} questões · {sala.tempoSegundos || 60}s/rodada
@@ -1155,6 +1173,7 @@ export function PrepararSala({
                       Telão ↗
                     </Link>
                   </div>
+                  <GerirSalaBotoes codigo={sala.codigo} modoAplicacao={sala.modoAplicacao} obterToken={obterToken} onSalaCriada={nova=>{setOcultas(prev=>[...prev,sala.codigo]);onSalaCriada?.(nova);}} onArquivada={id=>setOcultas(prev=>[...prev,id])} />
                 </li>
               );
             })}

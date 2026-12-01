@@ -102,7 +102,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
       })
       .catch((err) => {
         if (!ativo || controller.signal.aborted || err?.name === 'AbortError') return;
-        setErroCarga(err?.message || 'Não foi possível carregar o catálogo da Aula Gamificada.');
+        setErroCarga(err?.message || 'Não foi possível carregar o catálogo da Aula Game.');
         setCarregando(false);
       });
 
@@ -155,7 +155,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
   return (
     <div className="arte-pagina min-h-screen text-[#25104A] flex flex-col">
       <CabecalhoPagina
-        titulo="Aula Gamificada"
+        titulo="Aula Game"
         subtitulo={
           totalModalidades > 0
             ? `Crie questões manuais ou com IA por tema e anexos, calibre dificuldades para a série e conduza ${totalModalidades} modalidades ao vivo sem alterar notas.`
@@ -186,7 +186,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
             role="alert"
             className="rounded-2xl border-2 border-red-300 bg-red-50 p-6 space-y-3 text-red-950"
           >
-            <h2 className="font-head text-lg font-black">Falha ao carregar a Aula Gamificada</h2>
+            <h2 className="font-head text-lg font-black">Falha ao carregar a Aula Game</h2>
             <p className="text-sm font-medium">{erroCarga}</p>
             <button
               type="button"
@@ -327,7 +327,7 @@ export function HubDocente() {
     return (
       <main className="arte-pagina min-h-screen p-8 text-[#25104A] flex items-center justify-center">
         <section className="max-w-lg w-full rounded-3xl border-2 border-[#E2D9F7] bg-white p-6 sm:p-8 space-y-4 shadow-sm">
-          <h1 className="font-head text-2xl font-black text-[#25104A]">Aula Gamificada</h1>
+          <h1 className="font-head text-2xl font-black text-[#25104A]">Aula Game</h1>
           <p className="text-sm text-[#5B4B86]">
             Faça login de professor com sua conta Firebase para gerenciar seu banco privado de questões e abrir salas ao vivo.
           </p>

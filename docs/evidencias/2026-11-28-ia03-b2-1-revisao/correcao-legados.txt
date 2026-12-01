@@ -1,0 +1,1533 @@
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+ ❯ |node| ../tests/integration/adaptacoes_normalizacao.test.js (2 tests | 2 failed) 33ms
+     × normaliza nulls e tipos inválidos antes de responder (200 + estrutura coerente) 27ms
+     × preserva a forma feliz canônica sem corromper 4ms
+ ❯ |node| ../tests/integration/adaptacoes_geracao_visual_v2.test.js (2 tests | 2 failed) 30ms
+   × v2 não transforma resposta inválida da IA em atividade bem-sucedida 24ms
+   × v2 rejeita objetiva sem gabarito ou guia incompleto 5ms
+ ❯ |node| ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js (4 tests | 4 failed) 52ms
+     × envia apenas contexto pedagógico e apoios funcionais ao provedor e reconstrói associação local ignorando identidade inventada pelo modelo 33ms
+     × em fallback legado (v1 com texto não-JSON) também reconstrói aluno sem ecoar campos clínicos extras e sem vazar sentinelas 4ms
+     × mantém bloqueio sem sessão (401), isolamento entre contas e sanitização de erro externo 8ms
+     × documenta limite explícito de B1: conteúdo livre de conteudoBase/tema não é anonimizado automaticamente por esta projeção (escopo de B2) 5ms
+ ❯ |node| ../tests/integration/ia_rotas_autenticacao.test.js (57 tests | 2 failed) 274ms
+       × [adaptacoes] executa contrato completo com sucesso (200) para docente Firebase 6ms
+       × [adaptacoes] executa contrato completo com sucesso (200) para docente Django 2ms
+ ❯ |node| ../tests/integration/adaptacoes_api.test.js (7 tests | 2 failed) 320ms
+     × deve gerar atividade adaptada e guia de mediação docente com sucesso 21ms
+     × IT-06 (RN-37): deve aceitar quantidadeQuestoes e tiposQuestoes configuráveis e retornar prova completa 6ms
+stderr | ../tests/unit/components/redacao/CriacaoSegura.test.jsx > correção manual salva notas e devolutiva sem requisitar IA
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `RedacaoPage`. See https://react.dev/link/warning-keys for more information.
+
+ ❯ |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx (8 tests | 3 failed) 3878ms
+   × falha ao salvar conserva resultado e repete somente gravação com mesmo ID 1243ms
+   × correção manual salva notas e devolutiva sem requisitar IA 1145ms
+   × falha ao limpar cache não transforma gravação confirmada em falha na nuvem 1076ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx > falha ao salvar conserva resultado e repete somente gravação com mesmo ID
+TestingLibraryElementError: Unable to find role="button" and name "Tentar salvar novamente"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/redacao/CriacaoSegura.test.jsx:65:15
+     63|  render(<Correcao/>);await screen.findByLabelText('Nome do aluno');pre…
+     64|  fireEvent.click(screen.getByRole('button',{name:'Corrigir com IA'}));
+     65|  await screen.findByRole('button',{name:'Tentar salvar novamente'});
+       |               ^
+     66|  expect(screen.getByText('Feedback fictício da IA')).toBeInTheDocument…
+     67|  const id=m.save.mock.calls[0][1];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx > correção manual salva notas e devolutiva sem requisitar IA
+TestingLibraryElementError: Unable to find an element with the text: Revisão docente disponível. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0m1[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mEnviar e revisar texto[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0m2[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mCorrigir[0m
+          [36m</li>[39m
+          [36m<li[39m
+            [33maria-current[39m=[32m"step"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m3[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mRevisar e disponibilizar[0m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl border border-[#e2d9f7] bg-white p-3 font-semibold"[39m
+        [36m>[39m
+          [0mAvulsa · Estudante Avulso · 1º bimestre[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl bg-[#F3EDFF] border border-[#E2D9F7] p-4"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mResultado preservado. Não foi possível salvar: offline[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-5"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"rounded-2xl border border-[#E2D9F7] bg-white p-5 space-y-4"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"font-bold"[39m
+            [36m>[39m
+              [0m4. Revisar resultado[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mResultado preservado neste dispositivo; salvamento pendente.[0m
+            [36m</p>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"btn-brand-primary rounded-xl px-4 py-3"[39m
+            [36m>[39m
+              [0mTentar salvar novamente[0m
+            [36m</button>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-bold text-xl"[39m
+            [36m>[39m
+              [0m800 / 1000[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-wrap gap-4"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mC1[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC2[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC3[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC4[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC5[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"space-y-4 text-slate-600 leading-relaxed text-sm"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-slate-600 leading-relaxed"[39m
+              [36m>[39m
+                [0mC1 a C5: justificativas e sugestões do professor.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"btn-brand-ghost rounded-xl px-4 py-2"[39m
+            [36m>[39m
+              [0mExportar relatório PDF[0m
+            [36m</button>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-xs text-[#6E5F94]"[39m
+        [36m>[39m
+          [0mRascunho privado desta conta salvo neste dispositivo. A imagem original não é armazenada no rascunho; reenvie se recarregar.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        [36m>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0m1[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mEnviar e revisar texto[0m
+          [36m</li>[39m
+          [36m<li>[39m
+            [36m<span>[39m
+              [0m2[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mCorrigir[0m
+          [36m</li>[39m
+          [36m<li[39m
+            [33maria-current[39m=[32m"step"[39m
+          [36m>[39m
+            [36m<span>[39m
+              [0m3[0m
+            [36m</span>[39m
+            [0m [0m
+            [0mRevisar e disponibilizar[0m
+          [36m</li>[39m
+        [36m</ol>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl border border-[#e2d9f7] bg-white p-3 font-semibold"[39m
+        [36m>[39m
+          [0mAvulsa · Estudante Avulso · 1º bimestre[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"rounded-xl bg-[#F3EDFF] border border-[#E2D9F7] p-4"[39m
+          [33mrole[39m=[32m"alert"[39m
+        [36m>[39m
+          [0mResultado preservado. Não foi possível salvar: offline[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-5"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"rounded-2xl border border-[#E2D9F7] bg-white p-5 space-y-4"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"font-bold"[39m
+            [36m>[39m
+              [0m4. Revisar resultado[0m
+            [36m</h2>[39m
+            [36m<p[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [0mResultado preservado neste dispositivo; salvamento pendente.[0m
+            [36m</p>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"btn-brand-primary rounded-xl px-4 py-3"[39m
+            [36m>[39m
+              [0mTentar salvar novamente[0m
+            [36m</button>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"font-bold text-xl"[39m
+            [36m>[39m
+              [0m800 / 1000[0m
+            [36m</p>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-wrap gap-4"[39m
+            [36m>[39m
+              [36m<span>[39m
+                [0mC1[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC2[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC3[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC4[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+              [36m<span>[39m
+                [0mC5[0m
+                [0m: [0m
+                [0m160[0m
+                [0m/200[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"space-y-4 text-slate-600 leading-relaxed text-sm"[39m
+            [36m>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"text-slate-600 leading-relaxed"[39m
+              [36m>[39m
+                [0mC1 a C5: justificativas e sugestões do professor.[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"btn-brand-ghost rounded-xl px-4 py-2"[39m
+            [36m>[39m
+              [0mExportar relatório PDF[0m
+            [36m</button>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-xs text-[#6E5F94]"[39m
+        [36m>[39m
+          [0mRascunho privado desta conta salvo neste dispositivo. A imagem original não é armazenada no rascunho; reenvie se recarregar.[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</main>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/redacao/CriacaoSegura.test.jsx:80:15
+     78|  fireEvent.change(screen.getByLabelText('Devolutiva e justificativas p…
+     79|  fireEvent.click(screen.getByRole('button',{name:'Salvar correção manu…
+     80|  await screen.findByText('Revisão docente disponível');expect(f).not.t…
+       |               ^
+     81|  expect(m.save.mock.calls[0][2]).toMatchObject({metodoCorrecao:'manual…
+     82| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  |dom| ../tests/unit/components/redacao/CriacaoSegura.test.jsx > falha ao limpar cache não transforma gravação confirmada em falha na nuvem
+TestingLibraryElementError: Unable to find an element with the text: Revisão docente disponível. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        ...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<main[39m
+      [33mclass[39m=[32m"arte-redacao-layout arte-pagina min-h-screen text-[#25104a]"[39m
+    [36m>[39m
+      [36m<aside[39m
+        [33mclass[39m=[32m"arte-trilho arte-menu-redacao"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"arte-menu-voltar"[39m
+          [33mhref[39m=[32m"/"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"16"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"16"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"m12 19-7-7 7-7"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M19 12H5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0m Voltar ao Hub[0m
+        [36m</a>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"arte-menu-marca"[39m
+        [36m>[39m
+          [0mRedação Corrigida[0m
+        [36m</p>[39m
+        [36m<nav[39m
+          [33maria-label[39m=[32m"Navegação da Redação"[39m
+          [33mclass[39m=[32m"arte-menu-itens"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-current[39m=[32m"page"[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-pen-line lucide-edit-3"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M13 21h8"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mNova redação[0m
+          [36m</button>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/desempenho"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chart-no-axes-combined"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 16v5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M16 14.639V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20 10.656V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 18.463V21"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M8 14.656V21"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mHistórico e evolução[0m
+          [36m</a>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"arte-menu-item"[39m
+            [33mhref[39m=[32m"/redacao/criterios"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-book-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"17"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"17"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mCritérios ENEM[0m
+          [36m</a>[39m
+        [36m</nav>[39m
+      [36m</aside>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mx-auto w-full min-w-0 max-w-6xl space-y-5 px-4 py-5 sm:px-8"[39m
+      [36m>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"arte-banner-festival arte-cartaz p-5 text-white sm:p-8"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"arte-selo"[39m
+          [36m>[39m
+            [0mRedação ENEM[0m
+          [36m</span>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"arte-titulo-cartaz mt-3 text-3xl sm:text-5xl"[39m
+          [36m>[39m
+            [0mRedação Corrigida[0m
+          [36m</h1>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2 max-w-xl text-sm text-white/90"[39m
+          [36m>[39m
+            [0mCorrija pelas cinco competências e revise a devolutiva. Salvamento e publicação no Portal são etapas separadas.[0m
+          [36m</p>[39m
+        [36m</header>[39m
+        [36m<ol[39m
+          [33maria-label[39m=[32m"Etapas da correção"[39m
+          [33mclass[39m=[32m"arte-etapas"[39m
+        ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ ../tests/unit/components/redacao/CriacaoSegura.test.jsx:113:15
+    111|  vi.spyOn(Storage.prototype,'removeItem').mockImplementation(()=>{thro…
+    112|  fireEvent.click(screen.getByRole('button',{name:'Corrigir com IA'}));
+    113|  await screen.findByText('Revisão docente disponível');
+       |               ^
+    114|  expect(screen.queryByRole('button',{name:'Tentar salvar novamente'}))…
+    115|  expect(screen.getByText('Salvo no histórico. Revise antes da publicaç…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_api.test.js > IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adaptadas (/api/adaptacoes/gerar) > deve gerar atividade adaptada e guia de mediação docente com sucesso
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/adaptacoes_api.test.js:167:24
+    165|
+    166|     const res = await POST(req);
+    167|     expect(res.status).toBe(200);
+       |                        ^
+    168|
+    169|     const data = await res.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_api.test.js > IT-05 (RN-31, RN-32, RN-35): Endpoint de Geração de Atividades Adaptadas (/api/adaptacoes/gerar) > IT-06 (RN-37): deve aceitar quantidadeQuestoes e tiposQuestoes configuráveis e retornar prova completa
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/adaptacoes_api.test.js:236:24
+    234|
+    235|     const res = await POST(req);
+    236|     expect(res.status).toBe(200);
+       |                        ^
+    237|
+    238|     const data = await res.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_geracao_visual_v2.test.js > v2 não transforma resposta inválida da IA em atividade bem-sucedida
+AssertionError: expected 400 to be 502 // Object.is equality
+
+- Expected
++ Received
+
+- 502
++ 400
+
+ ❯ ../tests/integration/adaptacoes_geracao_visual_v2.test.js:11:108
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_geracao_visual_v2.test.js > v2 rejeita objetiva sem gabarito ou guia incompleto
+AssertionError: expected 400 to be 502 // Object.is equality
+
+- Expected
++ Received
+
+- 502
++ 400
+
+ ❯ ../tests/integration/adaptacoes_geracao_visual_v2.test.js:14:207
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_normalizacao.test.js > IT-11 (RN-48): Normalização da resposta bruta da IA em POST /api/adaptacoes/gerar > normaliza nulls e tipos inválidos antes de responder (200 + estrutura coerente)
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/adaptacoes_normalizacao.test.js:78:24
+     76|
+     77|     const res = await POST(montarRequest());
+     78|     expect(res.status).toBe(200);
+       |                        ^
+     79|
+     80|     const data = await res.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  |node| ../tests/integration/adaptacoes_normalizacao.test.js > IT-11 (RN-48): Normalização da resposta bruta da IA em POST /api/adaptacoes/gerar > preserva a forma feliz canônica sem corromper
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/adaptacoes_normalizacao.test.js:120:24
+    118|
+    119|     const res = await POST(montarRequest());
+    120|     expect(res.status).toBe(200);
+       |                        ^
+    121|
+    122|     const data = await res.json();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js > IA-03 B1 — Minimização de Metadados em POST /api/adaptacoes/gerar > envia apenas contexto pedagógico e apoios funcionais ao provedor e reconstrói associação local ignorando identidade inventada pelo modelo
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js:163:24
+    161|     );
+    162|
+    163|     expect(res.status).toBe(200);
+       |                        ^
+    164|     expect(res.headers.get('cache-control')).toContain('no-store');
+    165|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js > IA-03 B1 — Minimização de Metadados em POST /api/adaptacoes/gerar > em fallback legado (v1 com texto não-JSON) também reconstrói aluno sem ecoar campos clínicos extras e sem vazar sentinelas
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js:235:24
+    233|     );
+    234|
+    235|     expect(res.status).toBe(200);
+       |                        ^
+    236|     const data = await res.json();
+    237|     expect(data.aluno).toEqual({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js > IA-03 B1 — Minimização de Metadados em POST /api/adaptacoes/gerar > mantém bloqueio sem sessão (401), isolamento entre contas e sanitização de erro externo
+AssertionError: expected 400 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 400
+
+ ❯ ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js:282:28
+    280|       )
+    281|     );
+    282|     expect(erroRes.status).toBe(500);
+       |                            ^
+    283|     const corpoErro = await erroRes.text();
+    284|     expect(corpoErro).not.toContain(chaveSecreta);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js > IA-03 B1 — Minimização de Metadados em POST /api/adaptacoes/gerar > documenta limite explícito de B1: conteúdo livre de conteudoBase/tema não é anonimizado automaticamente por esta projeção (escopo de B2)
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ ../tests/integration/ia_minimizacao_adaptacoes_b1.test.js:324:25
+    322|
+    323|     const enviado = JSON.stringify(spyCallAI.mock.calls[0]);
+    324|     expect(enviado).not.toContain(SENTINELAS.nome);
+       |                         ^
+    325|     expect(enviado).not.toContain(SENTINELAS.hiperfoco);
+    326|     expect(enviado).not.toContain(SENTINELAS.observacoes);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_rotas_autenticacao.test.js > Pacote A: Autenticação e Fronteiras HTTP das 7 Rotas Legadas de IA > 4. Sucesso autenticado realista nas 7 rotas (Firebase e Django) com gateway simulado e zero chamadas Google > [adaptacoes] executa contrato completo com sucesso (200) para docente Firebase
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/ia_rotas_autenticacao.test.js:621:28
+    619|         });
+    620|         const res = await handler(req);
+    621|         expect(res.status).toBe(200);
+       |                            ^
+    622|         exigirNoStorePrivado(res);
+    623|         expect(gatewayMock).toHaveBeenCalledTimes(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  |node| ../tests/integration/ia_rotas_autenticacao.test.js > Pacote A: Autenticação e Fronteiras HTTP das 7 Rotas Legadas de IA > 4. Sucesso autenticado realista nas 7 rotas (Firebase e Django) com gateway simulado e zero chamadas Google > [adaptacoes] executa contrato completo com sucesso (200) para docente Django
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ ../tests/integration/ia_rotas_autenticacao.test.js:653:28
+    651|         });
+    652|         const res = await handler(req);
+    653|         expect(res.status).toBe(200);
+       |                            ^
+    654|         exigirNoStorePrivado(res);
+    655|         expect(mockVerifyIdToken).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  6 failed (6)
+      Tests  15 failed | 65 passed (80)
+   Start at  20:37:46
+   Duration  5.50s (transform 1.42s, setup 171ms, import 3.50s, tests 4.59s, environment 947ms)
+

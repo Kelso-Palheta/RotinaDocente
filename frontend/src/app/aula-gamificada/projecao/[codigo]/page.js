@@ -1,7 +1,7 @@
 import { SalaDocenteView } from '@/components/aula-gamificada/SalaDocenteView';
 
 export const metadata = {
-  title: 'Projeção — Aula Gamificada | Rotina Docente',
+  title: 'Projeção — Aula Game | Rotina Docente',
 };
 
 export default async function AulaGamificadaProjecaoPage({ params }) {

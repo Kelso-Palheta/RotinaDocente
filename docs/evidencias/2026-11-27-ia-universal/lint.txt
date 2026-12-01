@@ -1,0 +1,73 @@
+
+> simuladoapp-edu@0.1.0 lint
+> eslint
+
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/app/aluno/atividade/[id]/RespostaForm.jsx
+   67:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  114:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/app/redacao/page.js
+  224:100  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  239:248  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/adaptacoes/EditorVisualQuestao.jsx
+  249:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  272:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/adaptacoes/PainelMontadorProvas.jsx
+  276:37  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/ai/ModalConectarIA.jsx
+  52:55  warning  The ref value 'vida.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'vida.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/apresentacoes/EstudioApresentacoesConteudo.jsx
+  63:156  warning  Do not use `window.location.assign()` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+  63:305  warning  Do not use `window.location.assign()` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/apresentacoes/SlideVisual.jsx
+  22:31  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/atividades/AtividadeForm.jsx
+  133:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  143:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/GeradorIAQuestoes.jsx
+  97:6  warning  React Hook useEffect has a missing dependency: 'setRascunhos'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/PrepararSala.jsx
+  164:6  warning  React Hook useMemo has missing dependencies: 'distribuirEquipesTabuleiro' and 'modalidade'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/audiovisual/PalcoCenaJogo.jsx
+  48:11  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/JogoHerois.jsx
+  177:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/aula-gamificada/jogos/JogoTabuleiro.jsx
+  161:21  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  194:25  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+  218:13  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/diario/ProfileModal.jsx
+  83:15  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/diario/Sidebar.jsx
+  280:17  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/landing/AuthModal.jsx
+  26:41  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+  29:55  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+  53:28  warning  Do not use `window.location.href` to navigate to internal Next.js pages. Use `redirect()` in the render phase, or `useRouter().push()` in Client Components' event handlers instead. See: https://nextjs.org/docs/messages/no-location-assign-relative-destination  @next/next/no-location-assign-relative-destination
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/revisao-autonoma/AventuraV2.jsx
+  28:71   warning  Unused eslint-disable directive (no problems were reported from '@next/next/no-img-element')
+  28:128  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+/Users/kelsopalheta/Developer/RotinaDocente/frontend/src/components/revisao-autonoma/RevisaoAutonoma.jsx
+  291:99   warning  Unused eslint-disable directive (no problems were reported from '@next/next/no-img-element')
+  291:156  warning  Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+✖ 29 problems (0 errors, 29 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+

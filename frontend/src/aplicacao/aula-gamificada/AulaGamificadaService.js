@@ -1,3 +1,5 @@
+import { validarAplicacao, salaIndividual } from '@/dominio/aula-gamificada/aplicacaoAtividade';
+import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala } from './CicloAtividadesService';
 import { PlanejamentoService, planoPath } from './PlanejamentoService';
 import { validarVinculoPlano } from '@/dominio/aula-gamificada/planos';
 import { validarExperienciaSala } from '@/dominio/aula-gamificada/sala';
@@ -163,6 +165,7 @@ export class AulaGamificadaService {
         })),
       questoes: questoes.sort((a, b) => (b.criadoEmMs || 0) - (a.criadoEmMs || 0)),
       salas: salas
+        .filter(sala => !sala.arquivada)
         .sort((a, b) => (b.criadoEmMs || 0) - (a.criadoEmMs || 0))
         .slice(0, 30)
         .map((sala) => ({
@@ -171,6 +174,8 @@ export class AulaGamificadaService {
           titulo: sala.titulo,
           modalidade: sala.modalidade,
           fase: sala.fase,
+          modoAplicacao: sala.modoAplicacao || "ao_vivo",
+          prazoEmMs: sala.prazoEmMs || null,
           criadaEmMs: sala.criadoEmMs,
         })),
     };
@@ -316,6 +321,7 @@ export class AulaGamificadaService {
       const anterior = await tx.get(requisicaoPath(uid, chave));
       if (anterior) return copia(anterior.resposta);
 
+      const aplicacao = validarAplicacao(config, this.agora());
       validarExperienciaSala(config);
       const modalidade = String(config.modalidade ?? "");
       obterModalidade(modalidade);
@@ -355,6 +361,8 @@ export class AulaGamificadaService {
         validarTipoModalidade(modalidade, questao.tipo);
         questoes.push(questao);
       }
+
+      if (aplicacao.modoAplicacao === "remota" && questoes.some(q => q.tipo === "resposta_aberta")) throw falha(422, "Respostas abertas exigem correção por rodada ao vivo. Use questões objetivas na aplicação remota.");
 
       let plano = null;
       if (config.planoId != null) {
@@ -465,6 +473,7 @@ export class AulaGamificadaService {
       );
       const sala = {
         codigo,
+        ...aplicacao,
         professorId: uid,
         titulo,
         ...(plano ? { plano } : {}),
@@ -480,6 +489,7 @@ export class AulaGamificadaService {
         tempoSegundos,
         rodada: 1,
         totalRodadas: questaoIds.length,
+        ...(aplicacao.modoAplicacao === "remota" ? { rodadasAbertas: questaoIds.length } : {}),
         fase: "espera",
         encerraEmMs: null,
         revelado: false,
@@ -521,6 +531,8 @@ export class AulaGamificadaService {
             professorId: uid,
             origem: "aula_gamificada",
             salaCodigo: codigo,
+            ...aplicacao,
+            ...(aplicacao.prazoEmMs ? { dataEntrega: new Date(aplicacao.prazoEmMs).toISOString() } : {}),
             modalidade,
             titulo: avaliacao.tituloAtividade,
             disciplina: avaliacao.disciplina,
@@ -612,6 +624,7 @@ export class AulaGamificadaService {
     codigoSala(codigo);
     const inicial = await this.store.get(salaPath(codigo));
     if (!inicial) throw falha(404, "Sala não encontrada. Confira o código.");
+    if (inicial.modoAplicacao === "remota") return entrarRemoto(this, ator, codigo);
     // Validação antecipada fora da transação, para devolver o erro correto.
     await this.autorizarAluno(ator, inicial);
 
@@ -666,7 +679,8 @@ export class AulaGamificadaService {
         throw falha(403, "Esta sala pertence a outro professor.");
       return { estado: await this.projetar(sala, { ator }) };
     }
-    const { participanteId } = await this.autorizarAluno(ator, sala);
+    const { participanteId, participante } = await this.autorizarAluno(ator, sala);
+    if (sala.modoAplicacao === "remota") return { estado: await this.projetarRemoto(sala, ator, participante) };
     return { estado: await this.projetar(sala, { ator, participanteId }) };
   }
 
@@ -704,7 +718,43 @@ export class AulaGamificadaService {
       recibo: registro?.ultimoRecibo ? { ...registro.ultimoRecibo, pontos: registro.pontos } : null,
       agora: this.agora(),
     });
+    if (sala.modoAplicacao) estado.sala.modoAplicacao = sala.modoAplicacao;
+    if (sala.prazoEmMs) estado.sala.prazoEmMs = sala.prazoEmMs;
+    if (ator?.tipo === 'professor' && sala.modoAplicacao === 'remota') estado.concluidos = (participantesFinal || []).filter(p => p.concluidaEmMs != null).length;
     if (ator?.tipo === 'professor' && sala.plano) estado.plano = copia(sala.plano);
+    return estado;
+  }
+
+  atividadesAluno(ator, contexto) { return atividadesAluno(this, ator, contexto); }
+  avancarRemoto(ator, codigo, body = {}) { return avancarRemoto(this, ator, codigo, body); }
+  reiniciarSala(ator, codigo, body = {}) { return gerirSala(this, ator, codigo, body, true); }
+  arquivarSala(ator, codigo, body = {}) { return gerirSala(this, ator, codigo, body, false); }
+
+  async projetarRemoto(sala, ator, participante, reader = this.store) {
+    const individual = salaIndividual(sala, participante, this.agora());
+    if (sala.modalidade === "natacao") {
+      // O percurso remoto representa participação, sem antecipar acertos/nota acadêmica.
+      const total = sala.totalRodadas;
+      const progresso = participante.concluidaEmMs != null ? total : Math.max(0, individual.rodada - 1);
+      individual.natacaoEstado = {
+        tipoProgresso: "participacao", totalTrechos: total,
+        raias: [{id: participante.id, nome: participante.nomeExibicao, progresso}],
+        ultimaRodadaAvaliada: individual.rodada - 1,
+        vencedoresIds: participante.concluidaEmMs != null ? [participante.id] : [],
+      };
+    }
+    const conteudo = await reader.get(conteudoPath(sala.codigo, individual.rodada - 1));
+    if (!conteudo) throw falha(503, "Conteúdo da atividade indisponível.");
+    const registro = await reader.get(respostaPath(sala.codigo, individual.rodada, participante.id));
+    const estado = projetarEstado({ sala: individual, conteudo, ator,
+      participante: { ...participante, pontos: 0 }, participantes: [{ ...participante, pontos: 0 }],
+      respostas: registro ? [{ ...registro, pontos: 0 }] : [], todasRespostas: [],
+      recibo: registro?.ultimoRecibo || null, agora: this.agora() });
+    estado.sala.modoAplicacao = "remota";
+    estado.sala.prazoEmMs = sala.prazoEmMs;
+    estado.concluida = participante.concluidaEmMs != null;
+    estado.podeAvancar = individual.fase === "pergunta" && Boolean(registro) && (sala.modalidade === "memoria" ? registro.completo === true : sala.modalidade === "herois" ? registro.ultimoRecibo?.podeTentarNovamente === false : Boolean(registro.resposta));
+    if (individual.fase === "encerrada") { estado.questao = null; estado.feedback = null; estado.ranking = []; }
     return estado;
   }
 
@@ -733,6 +783,8 @@ export class AulaGamificadaService {
       if (!conteudoAtual) throw falha(503, "Conteúdo da sala indisponível.");
 
       const acao = String(comando?.acao || "");
+      if (sala.arquivada) throw falha(409, "Sala arquivada. Abra uma nova aplicação para jogar novamente.");
+      if (sala.modoAplicacao === "remota" && acao !== "encerrar_sala") throw falha(409, "Na atividade remota cada aluno avança individualmente.");
       if (acao === "corrigir_aberta") {
         if (sala.modalidade !== "acerte_perde" || conteudoAtual.segredo.questao.tipo !== "resposta_aberta") throw falha(422, "Esta questão não exige correção manual.");
         if (Number(comando.expectedRevision) !== sala.revision || Number(comando.rodada) !== sala.rodada) throw falha(409, "A sala mudou. Atualize antes de corrigir.");
@@ -1004,13 +1056,15 @@ export class AulaGamificadaService {
     const rodada = inteiroFaixa(body.rodada, "rodada", { min: 1, max: 999 });
 
     return this.store.transaction(async (tx) => {
-      const sala = await tx.get(salaPath(codigo));
+      let sala = await tx.get(salaPath(codigo));
       if (!sala) throw falha(404, "Sala não encontrada. Confira o código.");
       const { participanteId, participante } = await this.autorizarAluno(
         ator,
         sala,
         tx,
       );
+      if (sala.arquivada) throw falha(409, "Esta sala foi arquivada.");
+      if (sala.modoAplicacao === "remota") sala = salaIndividual(sala, participante, this.agora());
       if (!participante.entrouEmMs)
         throw falha(409, "Entre na sala antes de responder.");
       if (Number(rodada) !== Number(sala.rodada))

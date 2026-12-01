@@ -1,6 +1,7 @@
 import React from 'react';
 import {render,screen,fireEvent,waitFor,act,cleanup,within} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
+vi.mock('@/utils/aiHeaders',()=>({getClientAIHeaders:()=>({}),obterHeadersAutenticadosIA:async()=>({'x-user-ai-provider':'gemini','x-user-ai-key':'chave-sintetica',authorization:'Bearer token-docente-teste','x-user-ai-auth-provider':'firebase'})}));
 import {PainelMontadorProvas} from '@/components/adaptacoes/PainelMontadorProvas';
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('concluir imagem depois de reordenar preserva a ordem mais recente da prova',async()=>{
