@@ -1,0 +1,10 @@
+{
+  "implementacao": "31b5c697a30097cd87dc13633d5579b0d66b54d0",
+  "arquivos_manifesto": 68,
+  "divergencias": [],
+  "dirigidos": {
+    "arquivos": 3,
+    "testes_aprovados": 10
+  },
+  "smoke_aprovados": 10
+}

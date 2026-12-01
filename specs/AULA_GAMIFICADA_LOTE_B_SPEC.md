@@ -1,6 +1,6 @@
 # Aula Gamificada — Lote B: estado de leitura materializado
 
-30/11/2026, atualizado em01/12/2026. **Implementado e validado localmente; publicação/homologação real pendentes.** A revisão inicial de01/12 constatou o esboço incompleto; este estado foi superado pela implementação direta autorizada pelo usuário. Projeções atômicas, GET readOnly, agregados e compatibilidade implementados; revisão independente pós-correção sem bloqueios P1/P2; reparo administrativo deliberado e diagnóstico sanitizado implementados. Sem faturamento, deploy, migração em massa ou novas dependências. Resultado final em `docs/analises/2026-12-01-aula-gamificada-lote-b-conclusao.md`.
+30/11/2026, atualizado em01/12/2026. **Publicado**, implementação `31b5c69`, após validação local, SDK/regras em emulador e autorização expressa do usuário; homologação real permanece pendente. A revisão inicial de01/12 constatou o esboço incompleto, superado pela implementação direta autorizada. Projeções atômicas, GET readOnly, agregados e compatibilidade implementados; reparo administrativo deliberado e diagnóstico sanitizado preservados. Sem alteração de faturamento, migração em massa ou novas dependências. Liberação em `docs/analises/2026-12-01-publicacao-jogos-consumo.md`; resultados técnicos em `docs/analises/2026-12-01-aula-gamificada-lote-b-conclusao.md`.
 
 ## Problema e decisão
 

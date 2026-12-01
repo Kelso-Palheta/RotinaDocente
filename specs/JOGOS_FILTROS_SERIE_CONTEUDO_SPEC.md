@@ -1,6 +1,6 @@
 # Filtros de jogos — série e conteúdo
 
-01/12/2026. Solicitação expressa do usuário; implementação aprovada tecnicamente na quarta revisão local. **Não publicado.** J4/J5, R2-J3 e R3-C1 encerrados nos cenários revisados; SDK/regras pertinentes aprovados em emulador. Homologação autenticada390px/rede lenta permanece pendente antes da publicação conjunta. Ver `docs/analises/2026-12-01-quarta-revisao-jogos-consumo.md`; achados anteriores preservados como histórico.
+01/12/2026. **Publicado**, implementação `31b5c69`, após autorização expressa do usuário. J4/J5, R2-J3 e R3-C1 encerrados nos cenários revisados; SDK/regras pertinentes aprovados em emulador. Homologação autenticada390px/rede lenta permanece pendente. Ver `docs/analises/2026-12-01-publicacao-jogos-consumo.md`; achados anteriores preservados como histórico.
 
 ## Abrangência
 

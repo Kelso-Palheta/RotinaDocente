@@ -1,6 +1,6 @@
 # Jogos avaliativos — correção urgente de encerramento do ano
 
-01/12/2026. Estado atualizado: entrega recebida do Antigravity, revisada e não aprovada para publicação; seis achados confirmados. Correções e complemento de filtros preparados no repasse `docs/prompts/2026-12-01-antigravity-correcao-urgente-filtros.md`. Relato do professor após uso em duas turmas.
+01/12/2026. Estado atualizado: **publicado**, implementação `31b5c69`, após correções, quatro revisões e autorização expressa do usuário. Achados anteriores encerrados no escopo técnico verificado; homologação autenticada390px/rede lenta permanece pendente. Relatório atual `docs/analises/2026-12-01-publicacao-jogos-consumo.md`; repasses/revisões anteriores preservam o histórico do relato após uso em duas turmas.
 
 ## Prioridade P0 — realizar e concluir avaliações
 

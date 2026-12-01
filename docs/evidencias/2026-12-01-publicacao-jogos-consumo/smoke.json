@@ -1,0 +1,91 @@
+{
+  "base": "https://rotinadocente.vercel.app",
+  "verificadoEm": "2026-12-01T21:04:07.957Z",
+  "resultados": [
+    {
+      "nome": "inicio",
+      "path": "/",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "nome": "jogos",
+      "path": "/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "nome": "portal_jogos",
+      "path": "/aluno/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "nome": "revisao_autonoma",
+      "path": "/aluno/revisar",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "nome": "consumo",
+      "path": "/admin/consumo",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "nome": "api_consumo_sem_sessao",
+      "path": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "cache": "private, no-store",
+      "jsonError": true
+    },
+    {
+      "nome": "capacidade_admin_sem_sessao",
+      "path": "/api/admin/consumo?verificar=1",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "cache": "private, no-store",
+      "jsonError": true
+    },
+    {
+      "nome": "api_catalogo_docente_sem_sessao",
+      "path": "/api/aula-gamificada/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "cache": "private, no-store",
+      "jsonError": true
+    },
+    {
+      "nome": "api_revisao_aluno_sem_sessao",
+      "path": "/api/revisao-autonoma/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "cache": "private, no-store",
+      "jsonError": true
+    },
+    {
+      "nome": "api_consumo_token_invalido",
+      "path": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "cache": "private, no-store",
+      "jsonError": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Consumo por usuário — extensão do painel administrativo
 
-Data: 01/12/2026. Status: implementação aprovada tecnicamente na quarta revisão local, não publicada. R3-C1 encerrado; identidade preservada até o commit nas reproduções e testes. SDK/regras pertinentes aprovados em emulador; homologação autenticada390px/rede lenta permanece pendente. Diagnóstico atual: `docs/analises/2026-12-01-quarta-revisao-jogos-consumo.md`; revisões anteriores preservadas como histórico.
+Data: 01/12/2026. Status: **publicado**, implementação `31b5c69`, após autorização expressa do usuário. R3-C1 encerrado; identidade preservada até o commit nas reproduções e testes. SDK/regras pertinentes aprovados em emulador; homologação autenticada390px/rede lenta permanece pendente. Liberação: `docs/analises/2026-12-01-publicacao-jogos-consumo.md`; revisões anteriores preservadas como histórico.
 
 ## Objetivo
 O administrador proprietário acompanha estimativas de uso por UID, módulo e dia de cota. O total do Google continua separado e compartilhado pelo projeto; não contém atribuição retrospectiva por usuário nem representa fatura exata. Preservar o painel atual e as proteções de autenticação.
