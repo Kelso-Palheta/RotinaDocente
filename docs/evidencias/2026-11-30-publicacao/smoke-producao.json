@@ -1,0 +1,72 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/planejamento",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/planejamento/apresentacoes",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/planejamento/recursos-visuais",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/aula-gamificada",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/aula-gamificada/salas",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/aluno/notas",
+    "status": 200,
+    "esperado": 200,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/api/aula-gamificada/atividades/minhas",
+    "status": 401,
+    "esperado": 401,
+    "ok": true,
+    "cacheControl": "private, no-store"
+  },
+  {
+    "path": "/api/aluno/boletim",
+    "status": 401,
+    "esperado": 401,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  {
+    "path": "/api/publicar-notas",
+    "status": 405,
+    "esperado": 405,
+    "ok": true,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  }
+]

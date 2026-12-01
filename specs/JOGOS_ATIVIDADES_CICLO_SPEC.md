@@ -20,3 +20,5 @@ Novos testes: acesso cruzado/revogação, vínculo vigente, pendentes sem data, 
 
 ## Validação final
 47 testes novos em seis arquivos; suíte completa: 597 arquivos aprovados, 5 ignorados; 2790 testes aprovados, 11 ignorados, zero falhas (145,17 s). Build 50/50 aprovado. Lint sem erros, com um aviso preexistente em PrepararSala. Revisão independente: dois P2 corrigidos e reavaliados, sem novo P1/P2 nos ajustes. Evidências em `docs/evidencias/2026-11-30-jogos-atividades/`.
+
+Publicação consolidada de 30/11/2026 concluída: código 3703a55 em produção, Vercel READY e regras Firestore publicadas; smoke público 10/10. Homologação autenticada real/capacidade de turma continuam pendentes. Registro em `docs/analises/2026-11-30-publicacao-consolidada.md`.

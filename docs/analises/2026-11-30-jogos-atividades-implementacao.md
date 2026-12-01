@@ -26,3 +26,6 @@ A rodada com build simultâneo apresentou sete timeouts em testes de interface (
 
 ## Uso
 [Abrir guia](2026-11-30-jogos-atividades-uso.md). Aula Game → Preparar Sala → Como aplicar → Remota. Arquivamento/reinício disponíveis na lista de salas e no painel docente.
+
+## Publicação posterior
+Em 30/11/2026, usuário autorizou e foi concluída a publicação consolidada: commit funcional 3703a55, Vercel READY em https://rotinadocente.vercel.app, regras Firestore atualizadas e smoke público 10/10. O status local descrito acima é histórico; homologação autenticada real e capacidade de cota continuam pendentes. Registro: `2026-11-30-publicacao-consolidada.md`.

@@ -1,0 +1,21 @@
+{
+  "commitFuncional": "3703a55e340e865488dae24e33f09733ffdafde1",
+  "deploymentId": "dpl_GZBHtpzJcvue4JSn68M4c2draFSJ",
+  "status": "READY",
+  "site": "https://rotinadocente.vercel.app",
+  "firebaseProject": "dashboard-gestao-notas",
+  "firestoreRules": "published",
+  "testes": {
+    "aprovados": 2790,
+    "ignorados": 11,
+    "falhas": 0,
+    "emulador": 12
+  },
+  "smoke": {
+    "aprovados": 10,
+    "falhas": 0
+  },
+  "billingAlterado": false,
+  "migracoes": false,
+  "storageAtivado": false
+}

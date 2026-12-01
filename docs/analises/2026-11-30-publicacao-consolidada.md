@@ -1,6 +1,6 @@
 # Publicação consolidada — 30/11/2026
 
-Status: publicação autorizada pelo usuário; preparação concluída, execução em andamento.
+Status: aplicação publicada em produção e regras Firestore publicadas em 30/11/2026.
 
 ## Escopo
 Publicar todas as mudanças locais acumuladas: segurança/autenticação/notas privadas, camada universal de IA e confirmações de revisão, importações locais, planejamento/estúdios e recursos visuais, jogos/portal/avaliação remota/gestão de salas, testes, specs e documentação. Preservar gates desabilitados e funcionalidades ainda apenas especificadas. Não ativar cobrança, Storage, serviços pagos nem executar migrações.
@@ -21,3 +21,13 @@ Commit/push do conjunto validado, publicação Vercel, verificação dos aliases
 Cota Firestore/Lote B estrutural e capacidade de turma real; Firebase Storage/imagens adaptadas; gates IA e funcionalidades explicitamente pendentes no TASKS. Publicar código não ativa gates nem resolve quotas. Autenticação real dos usuários pode exigir novo login após as correções de sessão.
 
 Rollback da aplicação: deployment anterior https://rotinadocente-jj490q63q-kelso-palhetas-projects.vercel.app (dpl_72PpiNaqwThmPQjiKrDxeZ3z6yVN). Regras versionadas pelo Firebase; coordenar qualquer rollback com o BFF correspondente.
+
+## Resultado confirmado
+- Commit funcional `3703a55e340e865488dae24e33f09733ffdafde1`: 1220 arquivos; push para origin/master confirmado.
+- Vercel: `dpl_GZBHtpzJcvue4JSn68M4c2draFSJ`, READY/Production, deployment https://rotinadocente-c6ky62s0s-kelso-palhetas-projects.vercel.app. Build remoto compilou e concluiu; log identifica master/3703a55.
+- Alias https://rotinadocente.vercel.app conferido: aponta ao mesmo deployment READY.
+- Firebase dashboard-gestao-notas: somente firestore:rules, compilação e publicação confirmadas. Sem índices, migrações, edição de dados, Storage ou billing.
+- Smoke público: sete páginas responderam 200, duas APIs protegidas negaram acesso anônimo com 401 e publicação de notas recusou GET com 405; 10/10 verificações aprovadas. Não foram realizadas entregas reais nem consultadas notas de alunos.
+- Gates desabilitados continuam desabilitados. Cota/capacidade, Lote B, Storage e homologação autenticada em turma real continuam pendentes; a publicação não os resolve.
+
+Evidências: `docs/evidencias/2026-11-30-publicacao/smoke-producao.json` e `resultado-publicacao.json`; logs CLI locais preservados na mesma pasta, ignorados pelo Git. Este registro documental não altera código da aplicação.
