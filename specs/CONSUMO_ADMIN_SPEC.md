@@ -1,6 +1,6 @@
 # Painel administrativo de consumo
 
-Status: desenho aprovado em 30/11/2026: somente proprietário administrador. Implementação local validada; publicação autorizada em andamento.
+Status: desenho aprovado em 30/11/2026: somente proprietário administrador. Implementado, revisado e publicado em produção. Primeira consulta autenticada do proprietário permanece pendente de confirmação.
 
 ## Finalidade e limites
 Separar limite diário do Firestore de consumo de IA/OCR. Diagnóstico anterior confirma quota esgotada e pressão de leituras dos jogos; não há atribuição retrospectiva exata por operação. PDF/TXT local não utiliza Firestore; geração de questões via IA não lê Firestore no serviço, mas salvar/consultar usa o banco. Não declarar o contador interno equivalente à fatura.

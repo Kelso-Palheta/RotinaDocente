@@ -12,7 +12,7 @@ Os **49.020 reads** obtidos por consulta Google real confirmam consumo elevado n
 - Lint dirigido, diff whitespace e build Next51/51 aprovados.
 - Revisão independente em duas rodadas sem bloqueios remanescentes; P2 de classificação de adaptações resolvido. Testes antigos preservados integralmente.
 - IAM mínimo Monitoring Viewer/Logging Viewer/Logs Writer aplicado à conta Firebase Admin existente. Sem billing, banco, índice, migração ou Storage alterados.
-- Publicação: commit/push e deploy automático Vercel conforme autorização vigente; situação final comunicada após verificação da versão servida.
+- Publicação funcional: commit `734ece8870981687fec5752acda8594309e3c997`, push `origin/master`, deploy `dpl_24Ui5nKgyffrzSAHjnArmrvHKtSp` READY, servido em https://rotinadocente.vercel.app. Smoke7/7 aprovado: quatro páginas200 (incluindo painel), consumo sem token/inválido401 com private/no-store e catálogo sem sessão401. A página pública contém somente shell, sem métricas do projeto.
 
 ## Cobertura e pendências
 - Confirmar primeira consulta autenticada do proprietário e chegada de eventos reais. Credencial Vercel sensível não foi exportada; CLI não pode gerar tokens dessa conta de serviço. Nenhum privilégio extra concedido para contornar restrição.

@@ -627,5 +627,5 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 
 
 ## Contador administrativo de consumo — 30/11/2026
-- [x] Painel de consumo exclusivo do administrador: Monitoring Google, estimativas servidor/navegador, alertas e IA separada. Implementação/revisão/testes/build aprovados. `CONSUMO_ADMIN_SPEC.md`; relatório `docs/analises/2026-11-30-consumo-admin.md`.
+- [x] Painel de consumo exclusivo do administrador: Monitoring Google, estimativas servidor/navegador, alertas e IA separada. Publicado em produção, implementação/revisão/testes/build e smoke7/7 aprovados (734ece8). `CONSUMO_ADMIN_SPEC.md`; relatório `docs/analises/2026-11-30-consumo-admin.md`.
 - [ ] Confirmar primeira consulta autenticada do administrador em produção e chegada de eventos de uso real. Atribuição histórica indisponível; Lote B de redução de leituras segue separado.
