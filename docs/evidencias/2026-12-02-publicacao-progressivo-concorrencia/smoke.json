@@ -1,0 +1,88 @@
+{
+  "base": "https://rotinadocente.vercel.app",
+  "verificadoEm": "2026-12-02T21:21:19.530Z",
+  "aprovados": 10,
+  "total": 10,
+  "resultados": [
+    {
+      "nome": "inicio",
+      "path": "/",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "jogos",
+      "path": "/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "portal_jogos",
+      "path": "/aluno/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "revisao_autonoma",
+      "path": "/aluno/revisar",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "consumo",
+      "path": "/admin/consumo",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "api_consumo",
+      "path": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "capacidade_admin",
+      "path": "/api/admin/consumo?verificar=1",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_docente",
+      "path": "/api/aula-gamificada/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_aluno",
+      "path": "/api/revisao-autonoma/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "token_invalido",
+      "path": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    }
+  ]
+}

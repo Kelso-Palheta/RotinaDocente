@@ -705,4 +705,5 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 
 ## 02/12/2026 — Publicação autorizada de progressivo/concorrência
 - [x] Autorização explícita do proprietário para publicar após aprovação técnica.33 testes dirigidos adicionais aprovados; scan sem chave/token; manifesto preparado. Relatório `docs/analises/2026-12-02-publicacao-progressivo-concorrencia.md`.
-- [ ] Commit/push, Vercel READY e smoke público/privado sem sessão. Homologação autenticada celular/rede lenta permanece acompanhamento pendente; nenhum dado real será modificado no smoke.
+- [x] Commit/push de implementação `eba4f07` nas duas branches, Vercel production `dpl_EHuEN6FdFYp6aKiC4dyhnauoH2fP` READY, alias público confirmado e smoke10/10 aprovado. Relatório de publicação atualizado. Nenhuma sala/nota real modificada.
+- [ ] Homologação autenticada celular/rede lenta e consumo real permanecem acompanhamentos pós-publicação. Adaptação automática multijogo e Firebase Storage do Estúdio continuam pendentes em separado.
