@@ -30,3 +30,7 @@ Proteção de uso: no máximo trinta novas revisões por hora/aluno; leitura e r
 
 ## Seleção independente — atualização de 24/11/2026
 Disciplina apresenta «Arte / ENEM» como «Arte», preservando valores persistidos e payloads. Conteúdo mostra somente nomes únicos de assuntos. Dificuldade é campo independente com níveis realmente disponíveis no assunto. Uma única dificuldade pode ser pré-selecionada; múltiplas exigem escolha. Mesmo assunto/nível em vínculos distintos exige seleção explícita de origem, sem soma entre professores. Mudança de filtro ou retirada de acesso invalida seleções incompatíveis e recalcula configuração pela quantidade do registro autorizado. Histórico/retomada continuam com identidade original; apenas o rótulo é atualizado.
+
+
+## Operação de liberação — 02/12/2026
+Por solicitação expressa do proprietário, as 54 questões existentes e revisadas do seu banco foram liberadas às 11 turmas ativas, pelo serviço de publicação já existente.39 atualizadas;15 já liberadas mantidas. Acesso continua condicionado à matrícula e compatibilidade do jogo. Nenhuma publicação automática futura ou mudança de pontuação/autorização foi implementada. Relatório: `docs/analises/2026-12-02-liberacao-revisao-autonoma.md`.
