@@ -667,3 +667,5 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Especificar adaptação automática da origem para formatos compartilhados dos nove jogos, na criação manual/IA/importação e prévia retroativa do acervo: `QUESTOES_MULTIJOGO_AUTOMATICAS_SPEC.md`. Originais e matrículas preservados; variantes geradas continuam revisáveis.
 - [x] Preparar plano e repasse integrado `docs/prompts/2026-12-02-antigravity-questoes-multijogo-progressivo.md`; loteA imediato de dificuldade mista e loteB de variantes automáticas.
 - [ ] Antigravity executar localmente com novos testes, sem mudar testes antigos sem autorização específica, sem IA real/dados de produção/commit/push/deploy; revisão independente após entrega. Nenhum dos dois recursos está implementado ou publicado nesta etapa de especificação.
+
+- [ ] Envio ao Antigravity: repasse pronto em arquivo; envio direto tentado em02/12, mas o controle do aplicativo falhou ao iniciar captura de áudio/vídeo (ScreenCaptureKit3811). Nenhuma mensagem foi enviada; entregar o arquivo de prompt ao executor.
