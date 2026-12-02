@@ -660,3 +660,10 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Solicitação do proprietário executada em produção: 54 questões revisadas (51 múltipla escolha e 3 pares) acessíveis às matrículas das 11 turmas ativas; 39 atualizadas e 15 já liberadas preservadas.
 - [x] Prévia pelo serviço existente, backup privado de metadados, controle de revisão, conteúdo íntegro54/54 e catálogo de vínculo ativo confirmado54/54, sem gabarito público.27 testes/3 arquivos aprovados.
 - [x] Operação documentada em `docs/analises/2026-12-02-liberacao-revisao-autonoma.md`. Sem alteração de código, notas ou bancos de outros professores; nenhuma implantação necessária.
+
+
+## 02/12/2026 — Todos os níveis e adaptação automática multijogo
+- [x] Confirmar causa da ausência: UI e servidor ainda exigem dificuldade única; recurso progressivo continua não implementado. A liberação das54 questões não implementa composição mista.
+- [x] Especificar adaptação automática da origem para formatos compartilhados dos nove jogos, na criação manual/IA/importação e prévia retroativa do acervo: `QUESTOES_MULTIJOGO_AUTOMATICAS_SPEC.md`. Originais e matrículas preservados; variantes geradas continuam revisáveis.
+- [x] Preparar plano e repasse integrado `docs/prompts/2026-12-02-antigravity-questoes-multijogo-progressivo.md`; loteA imediato de dificuldade mista e loteB de variantes automáticas.
+- [ ] Antigravity executar localmente com novos testes, sem mudar testes antigos sem autorização específica, sem IA real/dados de produção/commit/push/deploy; revisão independente após entrega. Nenhum dos dois recursos está implementado ou publicado nesta etapa de especificação.

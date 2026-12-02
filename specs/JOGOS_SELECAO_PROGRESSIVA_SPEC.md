@@ -38,3 +38,8 @@ Separar configuração de estratégia (`fixa|progressiva`) da dificuldade da que
 - Quantidade selecionada, acertos/erros, estrelas, avanço e histórico coerentes com as regras atuais; sem regressão de notas.
 
 Próximo passo: desenho técnico e plano de implementação com contratos/testes específicos para servidor, catálogo e capacidade das modalidades. Identificar antes quaisquer testes existentes com limites fixos; solicitar autorização delimitada para adaptação, preservando suas demais verificações. Nenhuma autorização de testes de segurança se estende a este novo recurso. Sem código, dependências, migração ou publicação nesta rodada.
+
+
+## Atualização02/12/2026 — pedido reiterado no Revisar sozinho
+O usuário confirmou por print a ausência da opção e reiterou o requisito. O rótulo proposto ao aluno passa a **Todos os níveis · progressivo**, correspondente à estratégia aleatória progressiva descrita acima. Continua não implementado; liberação das54 questões em produção não altera o filtro de dificuldade única. Priorizar este fluxo no loteA do plano `docs/plans/2026-12-02-questoes-multijogo-progressivo.md`, separado da adaptação automática de formatos (loteB). Salas mantêm seleção manual mista e sua conveniência progressiva permanece no roadmap original, sem ser declarada concluída pelo loteA.
+Repasse integrado: `docs/prompts/2026-12-02-antigravity-questoes-multijogo-progressivo.md`.

@@ -182,3 +182,7 @@ Jogos avaliativos integram Atividades e Tarefas, com as mesmas abas Pendentes, R
 
 ## Painel Consumo — administração
 Em `/admin/consumo`, administrador proprietário acompanha leituras, gravações e exclusões monitoradas pelo Google, alertas de franquia, estimativas por módulo do backend e, separadamente, deste navegador/conta. Requisições IA ficam separadas de Firestore; tokens/custos não medidos. Contagem por módulo inicia na publicação e possui cobertura declarada. Interface nega apresentação de dados sem autorização do servidor; troca de conta invalida consultas em voo.
+
+
+## Expansão solicitada02/12/2026 — questões multijogo e revisão com níveis mistos
+Requisito aprovado para implementação, ainda ausente: o aluno escolhe Todos os níveis · progressivo na mesma atividade, com quantidade/composição reais e opção de usar todas da origem autorizada. Toda nova questão manual/IA/importada inicia preparação automática de variantes adequadas aos jogos existentes; original preservado, prontidão por formato, revisão docente e publicação autorizada. Lote retroativo das54 originais será preparado sem modificar produção durante implementação. Specs e plano próprios delimitam contratos, limites e validação; essa especificação não declara recurso disponível.
