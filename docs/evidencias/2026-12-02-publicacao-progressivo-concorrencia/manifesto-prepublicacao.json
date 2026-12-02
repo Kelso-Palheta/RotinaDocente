@@ -1,0 +1,286 @@
+[
+  {
+    "path": "docs/analises/2026-12-02-diagnostico-concorrencia-emulador.md",
+    "sha256": "714b079d06a1babb15f9a75b16858a0ec4d6f0053a5733bc9fa08a3fc2b91895"
+  },
+  {
+    "path": "docs/analises/2026-12-02-diagnostico-concorrencia-revisao.md",
+    "sha256": "b30d0665950500c46a51d47f3a0c9aaeccf9ac547af1610b62a50d654ba5b59e"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-a-progressivo-conclusao.md",
+    "sha256": "1a0a01e5bba8dc6ab7aaba30f0987cc184533ee846cac375d699156569290bd0"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-a-progressivo-revisao.md",
+    "sha256": "1878fe162553403e4d1027fe29c69f2ba9f58be9f83c566850f393a3afa111fb"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-a-progressivo-segunda-revisao.md",
+    "sha256": "bd68c93b37840244537011de76cdaeec6515b8ce5f13eab1912d6a3dd802b2f8"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-b-concorrencia-conclusao.md",
+    "sha256": "c22115b691317854215cb6ae6f7b9dfbe890e1e1dd2646aeb7b0cd86d391fda7"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-b-concorrencia-revisao.md",
+    "sha256": "7627f86c60944689b859cc2f07673230f4ca19fe5f8a439fc56ffd029f3fab21"
+  },
+  {
+    "path": "docs/analises/2026-12-02-lote-b-orcamento-revisao.md",
+    "sha256": "cc67166f5e9bc8f29b1b3ed5c8fb5a9da903afa534451154251c9dd22edf9d3f"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-diagnostico-concorrencia-emulador/diagnosticar-concorrencia.mjs",
+    "sha256": "2462c68db77c9fb1e8ef7c6200668ac3ee2aad7daf154a193f9002858fb9593f"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-diagnostico-concorrencia-emulador/diagnostico-concorrencia.jsonl",
+    "sha256": "240d44b6315db2322b79045240d51482b58c4f7e9dd3fc89a6aa8ebd16b50c45"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-diagnostico-concorrencia-emulador/hashes-preservados.txt",
+    "sha256": "7bf87c023ae9ec3092f5617e91a7b63d5cb9af394f73d0f8d673fec4903d8739"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-diagnostico-concorrencia-revisao/reexecucao.jsonl",
+    "sha256": "c89345632c6c8af9ff835a84df65d82e87e7ecb924daaa01c44d241b59cf9758"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-r1/baseline-hashes.txt",
+    "sha256": "03d2e83e1dec5a5ed03b285c4cb1572b2e4895f7ee43a2d3c3d78953f8c5189f"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-r1/medicoes-payload.jsonl",
+    "sha256": "a037b6d175c9b11106d6f40c8f073e8167c62cf22711e7e092b03d4c4ed082b4"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-r1/medir-payloads.mjs",
+    "sha256": "45767f12736e1f0c01455cd2f4892e318ac866f10a5b1c83155f7de1e89d9e65"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-r1/smoke-emulador-lote-a.mjs",
+    "sha256": "7a93a95e68e32d137fda5a15cd1c39e7664427d2844715558bed322b148a3606"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/cotas-pequenas.jsonl",
+    "sha256": "ae0a7063b0a2b414f310fe02b54a2b7170d2b242c876b54650d934a607cce04c"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/eventos-fim-a-fim.jsonl",
+    "sha256": "d1c7561095920d1fdb13c91853e214bec9d64aacdea536754fb90a13a431b7b8"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/preview-acervo.test.jsx",
+    "sha256": "2a73d5a5d95682f8f11de889bf2cd611384583cfc5787c2ecfd33a4ba4053590"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/reproduzir-eventos-fim-a-fim.mjs",
+    "sha256": "a7ee572ad79f9e68263eea4f3ce0e850b8994833e3ebb63e263416a1db97ee4d"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/reproduzir-servidor-progressivo.mjs",
+    "sha256": "8c41e02767e1c8e9603990b2c71e309fbe04cce9b06f8e99c83df87cc7646223"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/servidor-progressivo-reproducoes.jsonl",
+    "sha256": "daec2ca583f92744fd89348d9676292d31d585e7c65cbd9befbf5e81bc1633c6"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/servidor-progressivo-resumo.md",
+    "sha256": "63876b026fa7243b85087f71996770dbe276d74b1ea02aa3e9d025bd53f1c992"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-revisao/vitest.config.cjs",
+    "sha256": "c702fb9641729cc2ffce80a5adea30eb86093f199a800e05ce28d925e2db2f62"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-segunda-revisao/cotas.jsonl",
+    "sha256": "a09b4183699674a0562c992575ab38f46db86f0451feca79a7a320869fc04fe3"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-segunda-revisao/eventos.jsonl",
+    "sha256": "d1c7561095920d1fdb13c91853e214bec9d64aacdea536754fb90a13a431b7b8"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo-segunda-revisao/servidor.jsonl",
+    "sha256": "89fb4e8420c2b67072e40d9f48b7763fc76901303266da4dc6d2c2e8b074a9c3"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-a-progressivo/hashes-lote-a.txt",
+    "sha256": "1a041101b17e5846e8221d165d43539ee331ea54d7da472bf051af2b4fb1870f"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-projecoes/baseline-hashes.txt",
+    "sha256": "ed93ba2ebac6884e83e82718d1fdeb6b2951f1b0a88f74e9fe9612ad04bcdbd9"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-revisao/custo.jsonl",
+    "sha256": "0c66ed076f8a1ad4984cdcb1aa7cd7ded4fcd928d699e2a09b5b1b555f77e55d"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-revisao/medir-custo.mjs",
+    "sha256": "ceb26a3f070bfb1fb69acc51f4cd22f30de80ac9f4b819bb0514b71921157ffb"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-revisao/modalidades-resultados.jsonl",
+    "sha256": "b73afed5d2259e19be6a1c4dc9087b5faec2876bf073ae1a6ab4c1c746b7100e"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-revisao/poll-concorrente.mjs",
+    "sha256": "c11133e49e4a4aa63a64b2dae9605b2f62477efcb69cedd232a33f69f801c308"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-concorrencia-revisao/reproduzir-modalidades.mjs",
+    "sha256": "332f4b77e7b6d7fad9d42c757d1df132f745231dd21a6355dfb77fff13878056"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-orcamento-r1/baseline-hashes.txt",
+    "sha256": "acf6787c92bdf2b8a5ef754b4407a3e794aba7ec3aa9b9aa3e7263fcdb0cabd3"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-orcamento-revisao/custo.jsonl",
+    "sha256": "f3fbb4921e2d07e1443336080077cee0d07f9c87272a5d688333e9a7fed8104f"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-orcamento-revisao/pontos-incrementais.jsonl",
+    "sha256": "63756752295cc0fc75406024b7ab780551b3960651e2eaa1adb71b26becb8978"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-orcamento-revisao/pontos-reexecucao.jsonl",
+    "sha256": "63756752295cc0fc75406024b7ab780551b3960651e2eaa1adb71b26becb8978"
+  },
+  {
+    "path": "docs/evidencias/2026-12-02-lote-b-orcamento-revisao/reproduzir-pontos-incrementais.mjs",
+    "sha256": "a770bd7ff9a2f6e9f4571b66b20799aae65f565752e9792881a40ec8b5c1d96e"
+  },
+  {
+    "path": "docs/plans/2026-12-02-lote-b-concorrencia-projecoes.md",
+    "sha256": "f35b4e0043d630fcbf560bf2f0975a5c785dea7960bc474995e05d445da95331"
+  },
+  {
+    "path": "docs/prompts/2026-12-02-antigravity-concorrencia-orcamento-r1.md",
+    "sha256": "f2264b080457b900e6e8291e90b6210a6de4975bb2394243cb7b220a914042ac"
+  },
+  {
+    "path": "docs/prompts/2026-12-02-antigravity-investigar-concorrencia-emulador.md",
+    "sha256": "8be76cb646cad9d384a7f2ed7a8967437044025ba0ef8aed66bf104253ef5d43"
+  },
+  {
+    "path": "docs/prompts/2026-12-02-antigravity-progressivo-correcao-r1.md",
+    "sha256": "cf49947fe0674e6828322d0f8325ebd0310be85c91a713b719362802f18c3050"
+  },
+  {
+    "path": "frontend/src/dominio/revisao-autonoma/selecaoProgressiva.js",
+    "sha256": "534f2e39489f5733d649122cbdc5b37d8d1f9958ed9f120d074af585748fe8bc"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_concorrencia_emulador.test.js",
+    "sha256": "e575c72fde50a96ccf3da5312541dea3dd86bcbb0f3751dcf556c6ee5bb567e3"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_concorrencia_orcamento_emulador.test.js",
+    "sha256": "a69fe3f360e0166e8651d7bceb3a399f1e95e356f98b83b41d0cc73ad1ddd805"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_concorrencia_projecoes.test.js",
+    "sha256": "50c8dec4ed082f686b96c78a05df8609f377a06567049aab93f308c269861650"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_orcamento_r1.test.js",
+    "sha256": "2b03e50db0453827c6b643fbd84d678b31f44a3a016b845182e77bc5e9b07d7d"
+  },
+  {
+    "path": "tests/integration/revisao_autonoma_lote_a_r1_r3.test.js",
+    "sha256": "4e63164fd854ebc8603470a0303803a4f3c051183bc83fc8784781c8747494b1"
+  },
+  {
+    "path": "tests/integration/revisao_autonoma_progressiva.test.js",
+    "sha256": "9cf1453df2f06d1477645ed1ee849fc341e1168b7693927e34df3a6db2c1cef0"
+  },
+  {
+    "path": "tests/unit/components/revisao-autonoma/LoteACorrecaoR3.test.jsx",
+    "sha256": "2f47b8e24562967cfef250657a1509a985094c7f92fbbe774f38af1f689b6328"
+  },
+  {
+    "path": "tests/unit/components/revisao-autonoma/MultiniveisProgressivo.test.jsx",
+    "sha256": "67bb8ecc89762d173583ab147bd27083bc384dffd7349f0eae39a05ad2553bff"
+  },
+  {
+    "path": "tests/unit/selecao_progressiva.test.js",
+    "sha256": "1b7d3233774a2617a3c22aae6ae65a1b36c4418507426cb93039c4ced4d04e3f"
+  },
+  {
+    "path": "tests/unit/selecao_progressiva_r2_cotas.test.js",
+    "sha256": "47cd9a80056013875c1c0930bc72ba1aa305d17f939be59f80c40e803a0a8d30"
+  },
+  {
+    "path": "frontend/src/aplicacao/aula-gamificada/AulaGamificadaService.js",
+    "sha256": "34ca50163084e87fb11f121c9d6b55d717b9f56a4cbfdaffeeabb578a6c13551"
+  },
+  {
+    "path": "frontend/src/aplicacao/aula-gamificada/EstadoLeituraService.js",
+    "sha256": "dd0fa379b144235769297623bdc6864a10ca4afef18d80d3908860763784017e"
+  },
+  {
+    "path": "frontend/src/aplicacao/revisao-autonoma/RevisaoAutonomaService.js",
+    "sha256": "ed97c7dd370e29f4ab43a538eac30eb5227ab638a79dbb9fe37990e8269871da"
+  },
+  {
+    "path": "frontend/src/aplicacao/revisao-autonoma/sessaoJogos.js",
+    "sha256": "2c4480ba58ed08812026d01b243415f04121210d680839504dca14adf078a30c"
+  },
+  {
+    "path": "frontend/src/aplicacao/revisao-autonoma/sessaoV2.js",
+    "sha256": "d8d6874ceaa36e5ae6e9f5de2b2457d081c554ac9b21778fd33be05fffd424ca"
+  },
+  {
+    "path": "frontend/src/components/revisao-autonoma/RevisaoAutonoma.jsx",
+    "sha256": "b0d7fbcbb9c7c077173aff07b38cb5faba7653b9db6a219b6872fb5a2cd36f8c"
+  },
+  {
+    "path": "frontend/src/dominio/revisao-autonoma/plataformaV2.js",
+    "sha256": "eb0860e4e25da54d45f087be827728dfc096749079809176a5366b79878fc435"
+  },
+  {
+    "path": "specs/API_SPEC.md",
+    "sha256": "929ff5dca4da77d5c5b0b846b39a7a9126ef55fca6fd971c0909683e59e83364"
+  },
+  {
+    "path": "specs/AULA_GAMIFICADA_LOTE_B_SPEC.md",
+    "sha256": "7c282acd16a40b1c431e5379a0f6ecda021253c50cbcbf9c4cb5682934122d1f"
+  },
+  {
+    "path": "specs/JOGOS_SELECAO_PROGRESSIVA_SPEC.md",
+    "sha256": "8dd9ef3d60bb8361df59639122418f168992c11d0f6f26148531db006bc9c0ab"
+  },
+  {
+    "path": "specs/TASKS.md",
+    "sha256": "324f435d9b6410f5fe211e35d2cf9736d0d6d48b0a27322f00772fe1c913dbb6"
+  },
+  {
+    "path": "specs/TESTS_SPEC.md",
+    "sha256": "1a168e849ab45c7dbcb34cfb2cf638544473b4b46d83433acd74d719a1a08bbd"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_custo_leitura_v2.test.js",
+    "sha256": "9ccf19430ea3c20a544e778511dca35fa95c5fe706e028fb9e909f8b4d5cbedd"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_estado_leitura.test.js",
+    "sha256": "fbcc4ea96b4e64e3835fa9c2eeb0286031b78db010dada5fa9585437a1d789cd"
+  },
+  {
+    "path": "tests/integration/aula_gamificada_lote_b_emulador.test.js",
+    "sha256": "99034b1b819f488c06f84e518f3df58bc73441d59d39353586671deb22500312"
+  },
+  {
+    "path": "tests/integration/consumo_r3_c1_gravacoes_diferidas.test.js",
+    "sha256": "dfbb7ca3307f54e9cf7f4eae3c677867a3a5cb05edbd48351a02801fe7098681"
+  },
+  {
+    "path": "tests/unit/aula_gamificada_medicao_leituras.test.js",
+    "sha256": "a2861c94bd71410bb2d6744a17f4e7186837bec6a626dbe26cb933613ab9f12b"
+  }
+]

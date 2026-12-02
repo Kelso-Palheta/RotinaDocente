@@ -16,7 +16,12 @@ export function criarSessaoJogos(dados) {
 }
 export function resumoJogos(s) {
   return { id: s.id, schema: 3, modalidade: s.modalidade, ...(s.experiencia === 'resgate' ? { experiencia: 'resgate' } : {}), professorId: s.professorId, turmaId: s.turmaId,
-    disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade, fase: s.fase,
+    disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade,
+    ...(s.estrategia ? { estrategia: s.estrategia } : {}),
+    ...(s.composicao ? { composicao: s.composicao } : {}),
+    ...(s.usarTodas ? { usarTodas: true } : {}),
+    ...(s.anoEscolar !== undefined ? { anoEscolar: s.anoEscolar } : {}),
+    fase: s.fase,
     progresso: s.respostas.length, total: s.questoes.length, acertos: s.respostas.filter(r => r.correta).length,
     erros: s.respostas.filter(r => !r.correta).length, pontosJogo: s.respostas.reduce((n,r) => n + r.pontos, 0),
     tentativas: s.respostas.reduce((n,r) => n + (r.tentativas || 1), 0), atualizadoEmMs: s.atualizadoEmMs };

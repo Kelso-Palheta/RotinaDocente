@@ -27,7 +27,14 @@ const todosEventos = (s) => s.fases.flatMap((f) => f.eventos);
 
 export function resumoV2(s) {
   const ev = todosEventos(s).filter(concluidoOuRespondido);
-  return { id: s.id, schema: 2, avatarId: avatarPorId(s.avatarId).id, professorId: s.professorId, turmaId: s.turmaId, disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade, fase: s.fase, progresso: ev.length, total: todosEventos(s).length, acertos: ev.filter((e) => e.correta).length, erros: ev.filter((e) => !e.correta).length, pontosJogo: s.pontosJogo, totalFases: s.fases.length, faseAtual: s.faseIndice + 1, atualizadoEmMs: s.atualizadoEmMs };
+  return {
+    id: s.id, schema: 2, avatarId: avatarPorId(s.avatarId).id, professorId: s.professorId, turmaId: s.turmaId, disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade,
+    ...(s.estrategia ? { estrategia: s.estrategia } : {}),
+    ...(s.composicao ? { composicao: s.composicao } : {}),
+    ...(s.usarTodas ? { usarTodas: true } : {}),
+    ...(s.anoEscolar !== undefined ? { anoEscolar: s.anoEscolar } : {}),
+    fase: s.fase, progresso: ev.length, total: todosEventos(s).length, acertos: ev.filter((e) => e.correta).length, erros: ev.filter((e) => !e.correta).length, pontosJogo: s.pontosJogo, totalFases: s.fases.length, faseAtual: s.faseIndice + 1, atualizadoEmMs: s.atualizadoEmMs,
+  };
 }
 
 export function projetarV2(s) {
@@ -44,7 +51,12 @@ export function projetarV2(s) {
   const q = aberto && s.questoes.find((x) => x.id === aberto.questaoId);
   return {
     schema: 2, avatarId: avatarPorId(s.avatarId).id, layoutVersao: s.layoutVersao === 3 ? 3 : 2, id: s.id, revision: s.revision, fase: s.fase, faseAtual: s.faseIndice + 1, totalFases: s.fases.length,
-    disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade, eventos,
+    disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade,
+    ...(s.estrategia ? { estrategia: s.estrategia } : {}),
+    ...(s.composicao ? { composicao: s.composicao } : {}),
+    ...(s.usarTodas ? { usarTodas: true } : {}),
+    ...(s.anoEscolar !== undefined ? { anoEscolar: s.anoEscolar } : {}),
+    eventos,
     estrelasTotal: estrelas.length, estrelasRespondidas: estrelas.filter((e) => e.estado === 'concluido').length,
     portalLiberado: estrelas.every((e) => e.estado === 'concluido'),
     pontosJogo: s.pontosJogo, acertos: respondidos.filter((e) => e.correta).length, erros: respondidos.filter((e) => !e.correta).length,

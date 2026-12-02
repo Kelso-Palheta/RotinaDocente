@@ -1,0 +1,7 @@
+{"modalidade":"herois","remoto":false,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"versaoAntes":1,"versaoPosResposta":1,"respondentes":1,"finalFase":"feedback","finalReciboPontos":1000}
+{"modalidade":"herois","remoto":true,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"respondentes":1,"finalFase":"pergunta","podeAvancar":true}
+{"modalidade":"acerte_perde","remoto":false,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"versaoAntes":1,"versaoPosResposta":1,"respondentes":1,"finalFase":"feedback","finalReciboPontos":1000}
+{"modalidade":"acerte_perde","remoto":true,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"respondentes":1,"finalFase":"pergunta","podeAvancar":true}
+{"modalidade":"memoria","remoto":false,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"versaoAntes":1,"versaoPosResposta":1,"respondentes":1,"finalFase":"feedback","finalReciboPontos":1000,"cacheCompleto":true}
+{"modalidade":"memoria","remoto":true,"proprioRecibo":true,"replayMesmo":true,"replayEscritas":0,"pontos":1000,"respondentes":1,"finalFase":"pergunta","cacheCompleto":true,"podeAvancar":true}
+{"modalidade":"memoria_compartilhada","cacheMembroCompleto":true,"cartasEncontradas":4,"pontosAntesRevelar":0,"pontosRevelado":1000,"respondentes":2}

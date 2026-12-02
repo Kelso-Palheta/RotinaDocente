@@ -15,7 +15,7 @@ describe.skipIf(!local)('Lote B — contrato real do Firebase Admin em emulador'
   app=initializeApp({projectId:'demo-rotina-lote-b'},'lote-b-'+Date.now());const db=getFirestore(app),c=cenarioLoteB();const batch=db.batch();for(const[p,d]of c.store.docs)batch.set(db.doc(p),d);await batch.commit();
   const store=new FirestoreStore(db),s=new AulaGamificadaService({store,agora:()=>1000});await s.estado(c.professor,'LTB001');
   await Promise.all(c.alunos.map((a,i)=>s.responder(a,'LTB001',{rodada:1,requestId:`resp${i}`,resposta:{alternativaId:'B'}})));
-  const d=await s.estado(c.professor,'LTB001');expect(d.estado.respondentes).toHaveLength(2);expect((await store.get('aulaGamificadaSalas/LTB001')).revision).toBe(1);expect((await store.get('aulaGamificadaSalas/LTB001')).versaoLeitura).toBe(3);
+  const d=await s.estado(c.professor,'LTB001');expect(d.estado.respondentes).toHaveLength(2);expect((await store.get('aulaGamificadaSalas/LTB001')).revision).toBe(1);expect((await store.get('aulaGamificadaSalas/LTB001')).versaoLeitura).toBe(2);
   const before=(await store.get('aulaGamificadaSalas/LTB001')).versaoLeitura;await s.responder(c.alunos[0],'LTB001',{rodada:1,requestId:'resp0',resposta:{alternativaId:'B'}});expect((await store.get('aulaGamificadaSalas/LTB001')).versaoLeitura).toBe(before);
  },20000);
  it('regras negam acesso direto às três projeções, inclusive para professor proprietário',async()=>{
@@ -29,5 +29,5 @@ it.skipIf(!local)('contenda real do SDK com30 respostas simultâneas não perde 
  for(const[p,d]of c.store.docs)batch.set(db.doc(p.replace('LTB001',codigo)),d.codigo?{...d,codigo}:d);await batch.commit();
  const store=new FirestoreStore(db),service=new AulaGamificadaService({store,agora:()=>1000});await service.estado(c.professor,codigo);let tentativas=0;const transacao=store.transaction.bind(store);store.transaction=fn=>transacao(tx=>{tentativas++;return fn(tx);});
  const inicio=Date.now(),latencias=[];const rs=await Promise.allSettled(c.alunos.map(async(a,i)=>{const t=Date.now();await service.responder(a,codigo,{rodada:1,requestId:`concorrente${i}`,resposta:{alternativaId:'B'}});latencias.push(Date.now()-t);}));
- expect(rs.filter(r=>r.status==='rejected')).toEqual([]);const estado=(await service.estado(c.professor,codigo)).estado;expect(estado.respondentes).toHaveLength(30);expect((await store.get(`aulaGamificadaSalas/${codigo}`)).versaoLeitura).toBe(31);latencias.sort((a,b)=>a-b);console.info('CONTENCAO_SDK_LOTE_B='+JSON.stringify({alunos:30,tentativas,duracaoMs:Date.now()-inicio,p95Ms:latencias[Math.floor(latencias.length*.95)]}));
+ expect(rs.filter(r=>r.status==='rejected')).toEqual([]);const estado=(await service.estado(c.professor,codigo)).estado;expect(estado.respondentes).toHaveLength(30);expect((await store.get(`aulaGamificadaSalas/${codigo}`)).versaoLeitura).toBe(2);latencias.sort((a,b)=>a-b);console.info('CONTENCAO_SDK_LOTE_B='+JSON.stringify({alunos:30,tentativas,duracaoMs:Date.now()-inicio,p95Ms:latencias[Math.floor(latencias.length*.95)]}));
 },60000);

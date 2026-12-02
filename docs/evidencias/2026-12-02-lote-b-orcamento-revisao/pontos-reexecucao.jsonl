@@ -1,0 +1,14 @@
+{"etapa":"herois_19rodadas_bootstrap","ok":true,"pontos":{"e1":19000,"e2":19000},"canônicos":{"e1":19000,"e2":19000}}
+{"etapa":"herois_primeira_errada","ok":true,"pontos":{"e1":19000,"e2":19000},"canônicos":{"e1":19000,"e2":19000}}
+{"etapa":"herois_outrogrupo_acertou","ok":true,"pontos":{"e1":19000,"e2":20000},"canônicos":{"e1":19000,"e2":20000}}
+{"etapa":"herois_segunda_acerta","ok":true,"pontos":{"e1":20000,"e2":20000},"canônicos":{"e1":20000,"e2":20000}}
+{"etapa":"herois_revelado","ok":true,"pontos":{"e1":20000,"e2":20000},"canônicos":{"e1":20000,"e2":20000}}
+{"etapa":"memoria_bootstrap","ok":true,"pontos":{},"canônicos":{}}
+{"etapa":"memoria_grupo0_virada1","ok":true,"pontos":{"e1":0},"canônicos":{"e1":0}}
+{"etapa":"memoria_grupo0_virada2","ok":true,"pontos":{"e1":500},"canônicos":{"e1":500}}
+{"etapa":"memoria_grupo0_virada3","ok":true,"pontos":{"e1":500},"canônicos":{"e1":500}}
+{"etapa":"memoria_grupo0_virada4","ok":true,"pontos":{"e1":1000},"canônicos":{"e1":1000}}
+{"etapa":"memoria_grupo2_virada5","ok":true,"pontos":{"e1":1000,"e2":0},"canônicos":{"e1":1000,"e2":0}}
+{"etapa":"memoria_grupo2_virada6","ok":true,"pontos":{"e1":1000,"e2":500},"canônicos":{"e1":1000,"e2":500}}
+{"etapa":"memoria_grupo2_virada7","ok":true,"pontos":{"e1":1000,"e2":500},"canônicos":{"e1":1000,"e2":500}}
+{"etapa":"memoria_grupo2_virada8","ok":true,"pontos":{"e1":1000,"e2":1000},"canônicos":{"e1":1000,"e2":1000}}

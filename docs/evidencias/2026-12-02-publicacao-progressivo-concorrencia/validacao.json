@@ -1,0 +1,20 @@
+{
+  "suiteRevisao": {
+    "aprovados": 3095,
+    "ignorados": 18
+  },
+  "emuladorRevisao": {
+    "arquivos": 9,
+    "aprovados": 14
+  },
+  "buildRevisao": "exit0",
+  "dirigidosPrePublicacao": {
+    "arquivos": 5,
+    "aprovados": 33
+  },
+  "scan": {
+    "arquivos": 71,
+    "padroesSensiveis": 0
+  },
+  "homologacaoAutenticadaCelular": "pendente"
+}

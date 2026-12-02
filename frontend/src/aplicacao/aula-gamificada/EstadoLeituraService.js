@@ -3,6 +3,8 @@ import { falha, hashRequisicao, idRequisicao } from '@/dominio/aula-gamificada/c
 import { construirAgregados, atualizarAgregados, construirProjecoes, validarProjecao, comporEstadoAluno, comporEstadoDocente } from '@/dominio/aula-gamificada/estadoLeitura';
 import { executarComContextoConsumo, executarComResponsavelConsumo, executarSemResponsavelAluno, obterContextoConsumo } from '@/infraestrutura/consumo/contextoServidor';
 const copia = v => v == null ? null : structuredClone(v);
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
+const mesmoAgregado = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const root = c => `aulaGamificadaSalas/${c}`;
 const proj = (c, p) => `${root(c)}/projecoes/${p}`;
 const salaDoPath = p => /^aulaGamificadaSalas\/([^/]+)(?:\/(?:participantes|respostas|conteudos|avaliacao)(?:\/|$)|$)/.exec(p)?.[1];
@@ -40,7 +42,7 @@ export class EstadoLeituraService {
     });
     return (this.base.readOnly ? this.base.readOnly(ler) : this.base.transaction(ler)).catch(e => this.registrarErro(e));
   }
-  transaction(executar, { reconstruir = false } = {}) {
+  transaction(executar, { reconstruir = false, atualizarProjecoes = true } = {}) {
     return this.base.transaction(async native => {
       const lidos = new Map(),
         listas = new Map(),
@@ -84,7 +86,9 @@ export class EstadoLeituraService {
           });
         }
       };
-      const resultado = await executar(tx);
+      const docentesGerados = new Map();
+      const agregadosProntos = new Map();
+      const resultado = await executar(tx, { docentesGerados, agregadosProntos });
       const codigos = [...new Set([...escritas.keys()].map(salaDoPath).filter(Boolean))];
       for (const codigo of codigos) {
         const path = root(codigo);
@@ -119,6 +123,50 @@ export class EstadoLeituraService {
             }
             return;
           }
+          if (!atualizarProjecoes) {
+            const ap = proj(codigo, 'agregados');
+            if (!lidos.has(ap)) lidos.set(ap, copia(await native.get(ap)));
+            const anterior = lidos.get(ap);
+            if (antes?.versaoLeitura !== undefined) validarProjecao(anterior, antes, 'agregados');
+            else if (anterior) throw erro();
+            if (sala.modalidade === 'memoria') {
+              const rsPriv = [...escritas]
+                .filter(([p, e]) => p.startsWith(`${path}/respostas/`) && !p.slice(`${path}/respostas/`.length).includes('/') && e.tipo !== 'delete')
+                .map(([, e]) => e.dados);
+              const indice = Math.min(Math.max(Number(sala.rodada) - 1, 0), Number(sala.totalRodadas) - 1);
+              const conteudo = rsPriv.length ? await get(`${path}/conteudos/${indice}`) : null;
+              if (rsPriv.length && !conteudo) throw erro();
+              for (const r of rsPriv) {
+                if (Number(r.rodada) !== Number(sala.rodada) || !r.ultimoRecibo) continue;
+                const recibo = r.ultimoRecibo,
+                  visiveis = recibo.cartasVisiveis ?? recibo.cartasReveladas ?? [],
+                  encontradas = recibo.cartasEncontradas ?? [];
+                const cache = {
+                  schemaVersaoLeitura: 1,
+                  rodada: sala.rodada,
+                  escopoId: r.participanteId,
+                  pontos: Number(r.pontos) || 0,
+                  ultimoRecibo: {
+                    ...recibo,
+                    facesVisiveis: facesDasCartas(conteudo.segredo.questao, visiveis),
+                    facesEncontradas: facesDasCartas(conteudo.segredo.questao, encontradas)
+                  }
+                };
+                const participantesAlvo = sala.modoRespostaGrupo === 'compartilhada'
+                  ? Object.values(anterior?.dados?.participantes || {}).filter(p => p.equipeId === r.equipeId)
+                  : [{ id: r.participanteId }];
+                for (const p of participantesAlvo) {
+                  const pp = `${path}/participantes/${p.id}`,
+                    atual = await get(pp);
+                  if (!atual) throw erro();
+                  if (JSON.stringify(atual.estadoMemoriaLeitura) !== JSON.stringify(cache)) {
+                    tx.set(pp, { ...atual, estadoMemoriaLeitura: cache });
+                  }
+                }
+              }
+            }
+            return;
+          }
           const ap = proj(codigo, 'agregados');
           if (!lidos.has(ap)) lidos.set(ap, copia(await native.get(ap)));
           const transicaoParaAoVivo = antes?.modoAplicacao === 'remota' && antes?.fase === 'espera';
@@ -147,7 +195,11 @@ export class EstadoLeituraService {
           let agregado,
             respostasParaMemoria = null;
           const listaRespostas = listas.get(JSON.stringify([`${path}/respostas`, []]));
-          if (!anterior || listaRespostas || anterior.dados.rodada !== Number(sala.rodada) || removidosParticipantes.size > 0) {
+          if (agregadosProntos.has(codigo)) {
+            const pronto = agregadosProntos.get(codigo);
+            agregado = pronto.agregado;
+            respostasParaMemoria = pronto.respostasRodada;
+          } else if (!anterior || listaRespostas || anterior.dados.rodada !== Number(sala.rodada) || removidosParticipantes.size > 0) {
             const participantes = antes ? listas.get(JSON.stringify([`${path}/participantes`, []])) || (anterior ? Object.values(anterior.dados.participantes) : await obterLista('participantes')) : [];
             const respostas = antes ? listaRespostas || (await obterLista('respostas')) : [];
             const pmap = new Map(participantes.map(p => [p.id, p])),
@@ -221,6 +273,7 @@ export class EstadoLeituraService {
           });
           tx.set(path, novaSala);
           for (const [papel, doc] of Object.entries(docs)) tx.set(proj(codigo, papel), doc);
+          docentesGerados.set(codigo, { sala: novaSala, doc: docs.docente });
         });
       }
       for (const [path, e] of escritas) {
@@ -294,7 +347,35 @@ export class EstadoLeituraService {
       agora: this.agora()
     });
   }
+  async consolidarPergunta(service, ator, codigo) {
+    const uid = service.docente(ator);
+    return this.transaction(async (tx, { docentesGerados, agregadosProntos }) => {
+      const sala = await tx.get(root(codigo));
+      if (!sala || sala.professorId !== uid || sala.modoAplicacao === 'remota' || sala.fase !== 'pergunta' || sala.versaoLeitura === undefined) {
+        return { consolidado: false };
+      }
+      const anterior = await tx.get(proj(codigo, 'agregados'));
+      validarProjecao(anterior, sala, 'agregados');
+      const [participantes, respostasRodada] = await Promise.all([
+        tx.list(`${root(codigo)}/participantes`),
+        tx.list(`${root(codigo)}/respostas`, [['rodada', '==', Number(sala.rodada)]]),
+      ]);
+      const novo = atualizarAgregados(anterior.dados, {
+        sala,
+        participantes,
+        respostas: respostasRodada,
+      });
+      if (mesmoAgregado(novo, anterior.dados)) return { consolidado: false };
+      agregadosProntos.set(codigo, { agregado: novo, respostasRodada });
+      tx.set(root(codigo), sala);
+      return {
+        consolidado: true,
+        gerado: () => docentesGerados.get(codigo),
+      };
+    });
+  }
   async estado(service, ator, codigo) {
+    let acabouDePreparar = false;
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       const resultado = await this.readOnly(async tx => {
         const sala = await tx.get(root(codigo));
@@ -329,6 +410,8 @@ export class EstadoLeituraService {
             agora: this.agora()
           });
           return {
+            precisaConsolidar: sala.fase === 'pergunta',
+            salaDoc: sala,
             estado: {
               ...baseDocente,
               turmaIds: sala.turmaIds || [],
@@ -362,7 +445,31 @@ export class EstadoLeituraService {
             : estadoRemoto
         };
       }
-      if (!resultado.preparar) return resultado;
+      if (!resultado.preparar) {
+        if (resultado.precisaConsolidar && !acabouDePreparar) {
+          const cons = await this.consolidarPergunta(service, ator, codigo);
+          const info = cons?.consolidado ? cons.gerado?.() : null;
+          if (info) {
+            const baseDocente = comporEstadoDocente({
+              sala: info.sala,
+              projecao: info.doc,
+              agora: this.agora(),
+            });
+            return {
+              estado: {
+                ...baseDocente,
+                turmaIds: info.sala.turmaIds || [],
+                questaoIds: info.sala.questaoIds || [],
+                ...(info.sala.avaliacao ? { avaliacao: info.sala.avaliacao } : {}),
+                ...(info.sala.origemCodigo ? { origemCodigo: info.sala.origemCodigo } : {}),
+                ...(info.sala.novaVersaoCodigo ? { novaVersaoCodigo: info.sala.novaVersaoCodigo } : {}),
+              },
+            };
+          }
+        }
+        return { estado: resultado.estado };
+      }
+      acabouDePreparar = true;
       await this.preparar(service, ator, codigo);
     }
     throw erro();

@@ -1316,7 +1316,7 @@ export class AulaGamificadaService {
         atualizarPontosParticipantes(pontosRodada);
         return { recibo: copia(recibo) };
       });
-    });
+    }, { atualizarProjecoes: false });
   }
 
   async listarCorrecoesAbertas(ator, codigo) {

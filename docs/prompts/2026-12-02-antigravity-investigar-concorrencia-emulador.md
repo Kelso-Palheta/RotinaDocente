@@ -1,0 +1,11 @@
+# Antigravity — investigar contenda de30 respostas no emulador
+
+Projeto `/Users/kelsopalheta/Developer/RotinaDocente`. Ler AGENTS.md, specs obrigatórias e `docs/analises/2026-12-02-lote-a-progressivo-segunda-revisao.md`. Preservar todas as alterações locais do Lote A, cujos R1/R2/R3 foram corrigidos. Não iniciar adaptação multijogo nesta tarefa.
+
+Na segunda revisão, `tests/integration/aula_gamificada_lote_b_emulador.test.js` falhou novamente no caso “contenda real do SDK com30 respostas simultâneas não perde atualização”: promises rejeitadas com `10 ABORTED: Transaction lock timeout.`. A mesma falha foi reproduzida numa cópia de `git archive HEAD` (`9cd1ef3`), sem o Lote A. Portanto não presumir regressão da seleção progressiva, mas também não declarar aprovação global. Evidências atual/base em `docs/evidencias/2026-12-02-lote-a-progressivo-segunda-revisao/`.
+
+Investigar com emulador local limpo, projeto demo e JDK portátil existente. Confirmar se o problema decorre de limites/ambiente do emulador ou contenção no desenho/transação/SDK. Comparar mesma carga sequencial e concorrente; registrar commits, versões, concorrência, duração, retries, rejeições e integridade final das30 respostas. Inspecionar `AulaGamificadaService`, `EstadoLeituraService`, `FirestoreStore` e store da revisão antes de propor mudanças. Não usar dados de produção nem gerar carga no site.
+
+Se confirmar defeito de implementação, especificar e adicionar teste novo RED antes de corrigir. Preservar atomicidade, idempotência, auth, acesso por aluno/professor, limite de leituras e respostas sem duplicação/perda. Não mascarar falhas com captura genérica, retry infinito, execução serial de toda a atividade ou aumento cego de timeout/retries. Não remover/reduzir concorrência, assertivas ou casos do teste existente. Alteração em teste antigo exige autorização específica do usuário.
+
+Se for limitação comprovada do ambiente, documentar evidência e procedimento reproduzível; não alterar produto sem necessidade. Reexecutar teste real de30 respostas e testes relacionados depois de qualquer correção; suíte/build/lint/diffcheck conforme impacto. Atualizar TASKS e diagnóstico. Entrega local para revisão, sem commit/push/deploy, dependências novas, regras/migração/banco real ou chamadas reais de IA.

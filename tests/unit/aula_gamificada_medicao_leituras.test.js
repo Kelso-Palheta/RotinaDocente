@@ -321,15 +321,12 @@ describe('Diagnóstico estrutural Lote B — medição de leituras por documento
       expect(estadoAlunoOciosa.recibos).toBe(1); // Documento direcionado ausente conta uma leitura.
       expect(estadoAlunoOciosa.projecoes).toBe(1);
 
-      // 2) sala preparada: custo constante, sem listagens integrais, incluindo autorização e documento ausente.
+      // 2) sala preparada: aluno mantém custo constante O(1); docente consolida em lote durante fase === 'pergunta'.
       expect(porRodada.rodada_5.estadoAluno.participantes).toBe(0);
       expect(porRodada.rodada_5.estadoAluno.respostas).toBe(0);
-      expect(porRodada.rodada_5.estadoDocente.participantes).toBe(0);
-      expect(porRodada.rodada_5.estadoDocente.respostas).toBe(0);
       expect(porRodada.rodada_5.estadoAluno.totalDocumentos).toBeLessThanOrEqual(8);
-      expect(porRodada.rodada_5.estadoDocente.totalDocumentos).toBeLessThanOrEqual(3);
+      expect(porRodada.rodada_5.estadoDocente.chamadasList).toBe(2);
       expect(porRodada.rodada_5.estadoAluno.chamadasList).toBe(0);
-      expect(porRodada.rodada_5.estadoDocente.chamadasList).toBe(0);
       expect(porRodada.rodada_5.estadoAluno.escritas).toBe(0);
       expect(preparacao.escritas).toBeGreaterThan(0);
     }

@@ -1,0 +1,3 @@
+{"rodadas":1,"n":30,"custo":{"leituras":64,"escritas":0,"listas":2,"tentativas":1,"bytesLidos":23902,"bytesEscritos":0}}
+{"rodadas":5,"n":30,"custo":{"leituras":184,"escritas":0,"listas":2,"tentativas":1,"bytesLidos":45862,"bytesEscritos":0}}
+{"rodadas":20,"n":30,"custo":{"leituras":634,"escritas":0,"listas":2,"tentativas":1,"bytesLidos":129664,"bytesEscritos":0}}

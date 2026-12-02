@@ -188,7 +188,7 @@ describe('R3-C1: preservação do responsável autorizado nas gravações diferi
     const leiturasPre = rawEvents.filter((e) => e.leituras && e.responsavelUid === null);
     const gravResp = rawEvents.filter((e) => e.gravacoes);
     expect(leiturasPre.length).toBeGreaterThan(0);
-    expect(gravResp).toHaveLength(6);
+    expect(gravResp).toHaveLength(2);
     expect(gravResp.every((e) => e.tipoAtor === 'aluno' && /^alu_[a-f0-9]{20}$/.test(e.atorUid) && e.responsavelUid === 'prof_A')).toBe(true);
 
     // Nenhum documento acadêmico salvo contém metadado de observabilidade
@@ -306,9 +306,9 @@ describe('R3-C1: preservação do responsável autorizado nas gravações diferi
     expect(rRespA.status).toBe(200);
     expect(rRespB.status).toBe(200);
     const gravsResp = rawEvents.filter((e) => e.gravacoes);
-    expect(gravsResp.filter((e) => e.atorUid === atorAHash && e.responsavelUid === 'prof_A')).toHaveLength(6);
-    expect(gravsResp.filter((e) => e.atorUid === atorBHash && e.responsavelUid === 'prof_B')).toHaveLength(6);
-    expect(gravsResp).toHaveLength(12);
+    expect(gravsResp.filter((e) => e.atorUid === atorAHash && e.responsavelUid === 'prof_A')).toHaveLength(2);
+    expect(gravsResp.filter((e) => e.atorUid === atorBHash && e.responsavelUid === 'prof_B')).toHaveLength(2);
+    expect(gravsResp).toHaveLength(4);
 
     // Callback tardio criado sob prof_A preserva prof_A mesmo após atualização para prof_B
     let liberar;

@@ -4,7 +4,20 @@ import { MODALIDADES, obterModalidade } from '@/dominio/aula-gamificada/modalida
 import { criarSessaoJogos, projetarJogos, resumoJogos, aplicarAcaoJogos } from './sessaoJogos';
 import { embaralhar, falha, idPadrao, inteiroFaixa, segmento, textoObrigatorio } from '@/dominio/aula-gamificada/comum';
 import { validarParaRevisao } from '@/dominio/aula-gamificada/questoes';
-import { configuracaoValida, distribuirReforco, MAX_QUESTOES_V2, MAX_FASES_V2 } from '@/dominio/revisao-autonoma/plataformaV2';
+import {
+  configuracaoValida,
+  distribuirReforco,
+  planejarFasesPorQuantidade,
+  MAX_QUESTOES_V2,
+  MAX_FASES_V2,
+} from '@/dominio/revisao-autonoma/plataformaV2';
+import {
+  MAX_QUESTOES_SESSAO,
+  ORDEM_NIVEIS,
+  contarPorNivel,
+  ordenarQuestoesProgressivas,
+  selecionarQuestoesProgressivas,
+} from '@/dominio/revisao-autonoma/selecaoProgressiva';
 import { LIMITE_BYTES_SESSAO, aplicarAcaoV2, assinaturaV2, montarFasesV2, projetarV2, resumoV2, tamanhoEmBytes } from './sessaoV2';
 
 const raiz = key => `revisaoAutonomaAlunos/${key}`;
@@ -86,6 +99,10 @@ export class RevisaoAutonomaService {
     const q = s.questoes[s.indice];
     const r = s.respostas[s.indice];
     return { id: s.id, revision: s.revision, fase: s.fase, indice: s.indice, total: s.questoes.length, disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade,
+      ...(s.estrategia ? { estrategia: s.estrategia } : {}),
+      ...(s.composicao ? { composicao: s.composicao } : {}),
+      ...(s.usarTodas ? { usarTodas: true } : {}),
+      ...(s.anoEscolar !== undefined ? { anoEscolar: s.anoEscolar } : {}),
       acertos: s.respostas.filter(r => r.correta).length, erros: s.respostas.filter(r => !r.correta).length,
       questao: s.fase !== 'concluida' && q ? { id: q.id, enunciado: q.enunciado, alternativas: q.alternativas.map(({ id, texto }) => ({ id, texto })), ...(q.imagem ? { imagem: q.imagem } : {}) } : null,
       feedback: s.fase === 'feedback' && r ? { correta: r.correta, alternativaId: r.alternativaId, respostaCorreta: q.respostaCorreta, explicacao: q.explicacao } : null,
@@ -94,7 +111,12 @@ export class RevisaoAutonomaService {
   resumo(s) {
     if (s.schema === 3) return resumoJogos(s);
     if (s.schema === 2) return resumoV2(s);
-    return { id: s.id, professorId: s.professorId, turmaId: s.turmaId, disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade, fase: s.fase, progresso: s.respostas.length, total: s.questoes.length, acertos: s.respostas.filter(r => r.correta).length, erros: s.respostas.filter(r => !r.correta).length, atualizadoEmMs: s.atualizadoEmMs };
+    return { id: s.id, professorId: s.professorId, turmaId: s.turmaId, disciplina: s.disciplina, conteudo: s.conteudo, dificuldade: s.dificuldade,
+      ...(s.estrategia ? { estrategia: s.estrategia } : {}),
+      ...(s.composicao ? { composicao: s.composicao } : {}),
+      ...(s.usarTodas ? { usarTodas: true } : {}),
+      ...(s.anoEscolar !== undefined ? { anoEscolar: s.anoEscolar } : {}),
+      fase: s.fase, progresso: s.respostas.length, total: s.questoes.length, acertos: s.respostas.filter(r => r.correta).length, erros: s.respostas.filter(r => !r.correta).length, atualizadoEmMs: s.atualizadoEmMs };
   }
   async lerSessao(key, id, tx = this.store) {
     return executarSemResponsavelAluno(async () => {
@@ -125,22 +147,53 @@ export class RevisaoAutonomaService {
     const temSerie = body.anoEscolar !== undefined && body.anoEscolar !== null;
     const anoEscolar = temSerie ? String(body.anoEscolar).trim() : null;
     const conteudo = textoObrigatorio(body.conteudo, 'conteúdo', { max: 300 });
-    const dificuldade = textoObrigatorio(body.dificuldade, 'dificuldade', { max: 20 });
+    const estrategiaBruta = body.estrategia;
+    if (estrategiaBruta !== undefined && estrategiaBruta !== null && estrategiaBruta !== '' && !['fixa', 'progressiva'].includes(estrategiaBruta)) {
+      throw falha(422, 'Estratégia de seleção inválida.');
+    }
+    const estrategia = estrategiaBruta === 'progressiva' ? 'progressiva' : 'fixa';
+    if (body.usarTodas !== undefined && typeof body.usarTodas !== 'boolean') {
+      throw falha(422, 'Opção de usar todas as questões inválida.');
+    }
+    const usarTodas = body.usarTodas === true;
+    let dificuldade = null;
+    if (estrategia === 'fixa') {
+      dificuldade = textoObrigatorio(body.dificuldade, 'dificuldade', { max: 20 });
+    } else if (body.dificuldade !== undefined && body.dificuldade !== null && body.dificuldade !== '' && body.dificuldade !== 'progressiva') {
+      throw falha(422, 'No modo progressivo, não envie uma dificuldade fixa.');
+    }
     const modoJogo = body.modalidade ? obterModalidade(body.modalidade).id : null;
     if (body.experiencia != null && !['padrao', 'resgate'].includes(body.experiencia)) throw falha(422, 'Experiência de revisão inválida.');
     const experiencia = body.experiencia === 'resgate' ? 'resgate' : 'padrao';
     if (experiencia === 'resgate' && modoJogo !== 'quiz') throw falha(422, 'O Resgate do Rio precisa da modalidade Quiz.');
-    const v2Pedido = !modoJogo && body.fases !== undefined && !body.repetirSessaoId;
+    const v2Pedido = !modoJogo && !body.repetirSessaoId && (body.fases !== undefined || estrategia === 'progressiva' || usarTodas);
+    const v2ComFasesFixas = v2Pedido && body.fases !== undefined && !usarTodas;
+    const v2PorQuantidade = v2Pedido && !v2ComFasesFixas;
     const avatarPedido = v2Pedido ? validarAvatar(body.avatarId) : null;
-    const fasesPedidas = v2Pedido ? inteiroFaixa(body.fases, 'fases', { min: 1, max: MAX_FASES_V2 }) : null;
-    const estrelasPedidas = v2Pedido ? inteiroFaixa(body.estrelasPorFase, 'estrelas por fase', { min: 0, max: 3 }) : null;
-    const quantidade = v2Pedido ? null : inteiroFaixa(body.quantidade, 'quantidade', { min: experiencia === 'resgate' ? 3 : 1, max: 10 });
-    let assinatura = modoJogo ? JSON.stringify(['jogo',modoJogo,uid,disciplina,conteudo,dificuldade,quantidade,body.novaTentativa===true,body.repetirSessaoId || null]) : v2Pedido
-      ? JSON.stringify(['v2', uid, disciplina, conteudo, dificuldade, fasesPedidas, estrelasPedidas, body.novaTentativa === true])
-      : JSON.stringify([uid, disciplina, conteudo, dificuldade, quantidade, body.repetirSessaoId || null, body.novaTentativa === true]);
+    const fasesPedidas = v2ComFasesFixas ? inteiroFaixa(body.fases, 'fases', { min: 1, max: MAX_FASES_V2 }) : null;
+    const estrelasPedidas = v2ComFasesFixas
+      ? inteiroFaixa(body.estrelasPorFase, 'estrelas por fase', { min: 0, max: 3 })
+      : v2PorQuantidade
+        ? (body.estrelasPorFase === undefined ? 3 : inteiroFaixa(body.estrelasPorFase, 'estrelas por fase', { min: 0, max: 3 }))
+        : null;
+    const minQtd = experiencia === 'resgate' ? 3 : 1;
+    const quantidade = (v2ComFasesFixas || usarTodas) ? null : inteiroFaixa(body.quantidade, 'quantidade', { min: minQtd, max: MAX_QUESTOES_SESSAO });
+    let assinatura = modoJogo
+      ? JSON.stringify(['jogo', modoJogo, uid, disciplina, conteudo, dificuldade, quantidade, body.novaTentativa === true, body.repetirSessaoId || null])
+      : v2ComFasesFixas
+        ? JSON.stringify(['v2', uid, disciplina, conteudo, dificuldade, fasesPedidas, estrelasPedidas, body.novaTentativa === true])
+        : JSON.stringify([uid, disciplina, conteudo, dificuldade, quantidade, body.repetirSessaoId || null, body.novaTentativa === true]);
     if (temSerie) assinatura = JSON.stringify([...JSON.parse(assinatura), 'anoEscolar', anoEscolar]);
     if (experiencia === 'resgate') assinatura = JSON.stringify([...JSON.parse(assinatura), 'experiencia', experiencia]);
     if (v2Pedido && body.avatarId !== undefined) assinatura = JSON.stringify([...JSON.parse(assinatura), 'avatar', avatarPedido]);
+    if (estrategia !== 'fixa' || usarTodas || v2PorQuantidade) {
+      assinatura = JSON.stringify([
+        ...JSON.parse(assinatura),
+        'estrategia', estrategia,
+        'usarTodas', usarTodas,
+        ...(v2PorQuantidade ? ['v2Qtd', quantidade, estrelasPedidas] : []),
+      ]);
+    }
     const reqPath = `${raiz(key)}/requisicoes/criar_${req}`;
     return this.store.transaction(async tx => {
       const turma = await this.autorizar(key, uid, tx);
@@ -157,26 +210,68 @@ export class RevisaoAutonomaService {
           const ativa = await tx.get(sessaoPath(key, perfil.ativaId));
           if (ativa && ativa.fase !== 'concluida') throw falha(409, 'Você tem uma revisão em andamento. Retome-a ou escolha iniciar outra.');
         }
-        let questoes = (await tx.list(questoesPath(uid), [['revisaoAutonomaLiberada', '==', true]])).filter(q => elegivel(q, turma.id, modoJogo) && q.disciplina === disciplina && q.conteudo === conteudo && q.dificuldade === dificuldade && (!temSerie || String(q.anoEscolar ?? '').trim() === anoEscolar));
+        let questoes = (await tx.list(questoesPath(uid), [['revisaoAutonomaLiberada', '==', true]])).filter(q =>
+          elegivel(q, turma.id, modoJogo) &&
+          q.disciplina === disciplina &&
+          q.conteudo === conteudo &&
+          (estrategia === 'progressiva' ? ORDEM_NIVEIS.includes(q.dificuldade) : q.dificuldade === dificuldade) &&
+          (!temSerie || String(q.anoEscolar ?? '').trim() === anoEscolar),
+        );
         let v2 = v2Pedido;
         let avatarOrigem = AVATAR_PADRAO;
+        let estrategiaFinal = estrategia;
         if (body.repetirSessaoId) {
           const origem = await this.lerSessao(key, body.repetirSessaoId, tx);
           if (origem.professorId !== uid || origem.fase !== 'concluida') throw falha(422, 'Conclua a revisão original antes de praticar seus erros.');
           if (origem.schema === 3 && origem.modalidade !== modoJogo) throw falha(422, 'Mantenha o jogo original para revisar os erros.');
+          if (origem.estrategia === 'progressiva' && estrategia !== 'progressiva') {
+            throw falha(422, 'Use a estratégia progressiva para revisar os erros desta atividade.');
+          }
           v2 = origem.schema === 2;
           if (v2) avatarOrigem = validarAvatar(origem.avatarId);
+          if (origem.estrategia === 'progressiva') estrategiaFinal = 'progressiva';
           const erros = new Set(v2 ? origem.fases.flatMap(f => f.eventos).filter(e => e.estado === 'concluido' && !e.correta).map(e => e.questaoId) : origem.respostas.filter(r => !r.correta).map(r => r.questaoId));
           questoes = questoes.filter(q => erros.has(q.id));
+          if (estrategiaFinal === 'progressiva') questoes = ordenarQuestoesProgressivas(questoes);
         }
         if (!questoes.length) throw falha(422, 'Não há questões liberadas para esta seleção.');
-        if (!body.repetirSessaoId && !v2 && quantidade > questoes.length) throw falha(422, `Há somente ${questoes.length} questões disponíveis.`);
+        if (!body.repetirSessaoId && usarTodas && questoes.length > MAX_QUESTOES_SESSAO) {
+          throw falha(422, `Este conteúdo possui ${questoes.length} questões disponíveis, acima do limite máximo de ${MAX_QUESTOES_SESSAO} por sessão.`);
+        }
+        if (!body.repetirSessaoId && !v2ComFasesFixas && !usarTodas && quantidade > questoes.length) {
+          throw falha(422, `Há somente ${questoes.length} questões disponíveis.`);
+        }
         const id = segmento(this.gerarId(), { max: 80 });
         if (await tx.get(sessaoPath(key, id))) throw falha(409, 'Não foi possível criar a revisão. Tente novamente.');
+        const extrasSessao = {
+          ...(temSerie ? { anoEscolar } : {}),
+          ...(estrategiaFinal === 'progressiva' ? { estrategia: 'progressiva' } : {}),
+          ...(usarTodas ? { usarTodas: true } : {}),
+        };
         if (modoJogo) {
-          const escolhidas = embaralhar(questoes,id).slice(0,quantidade);
+          let escolhidas;
+          let composicao = null;
+          if (body.repetirSessaoId) {
+            if (usarTodas && questoes.length > MAX_QUESTOES_SESSAO) {
+              throw falha(422, `Há ${questoes.length} erros, acima do limite de ${MAX_QUESTOES_SESSAO} questões por sessão.`);
+            }
+            escolhidas = usarTodas ? questoes : questoes.slice(0, quantidade);
+            if (!escolhidas.length) throw falha(422, 'Não há questões liberadas para esta seleção.');
+            if (estrategiaFinal === 'progressiva') composicao = contarPorNivel(escolhidas);
+          } else if (estrategiaFinal === 'progressiva') {
+            const sel = selecionarQuestoesProgressivas(questoes, { quantidade, usarTodas, seed: id });
+            escolhidas = sel.questoes;
+            composicao = sel.composicao;
+          } else {
+            const embaralhadas = embaralhar(questoes, id);
+            escolhidas = usarTodas ? embaralhadas : embaralhadas.slice(0, quantidade);
+          }
           if (experiencia === 'resgate' && escolhidas.length < 3) throw falha(422, 'O Resgate do Rio precisa de pelo menos três questões distintas.');
-          const s = criarSessaoJogos({ id, modalidade:modoJogo, ...(experiencia === 'resgate' ? { experiencia } : {}), professorId:uid, turmaId:String(turma.id), disciplina, ...(temSerie ? { anoEscolar } : {}), conteudo, dificuldade, questoes:escolhidas, criadoEmMs:this.agora(), atualizadoEmMs:this.agora() });
+          const s = criarSessaoJogos({
+            id, modalidade: modoJogo, ...(experiencia === 'resgate' ? { experiencia } : {}), professorId: uid, turmaId: String(turma.id),
+            disciplina, conteudo, dificuldade, ...extrasSessao, ...(composicao ? { composicao } : {}),
+            questoes: escolhidas, criadoEmMs: this.agora(), atualizadoEmMs: this.agora(),
+          });
           if (tamanhoEmBytes(s) > LIMITE_BYTES_SESSAO) throw falha(422,'Treino grande demais. Escolha menos desafios.');
           tx.set(sessaoPath(key,id),s);
           tx.set(raiz(key),{ ...perfil, criacoesRecentes:[...criacoesRecentes,this.agora()], ativaId:id, historico:[this.resumo(s),...(perfil.historico || [])].slice(0,50) });
@@ -184,26 +279,73 @@ export class RevisaoAutonomaService {
           return { sessao:this.projetar(s) };
         }
         if (v2) {
-          const necessarias = v2Pedido ? fasesPedidas * (estrelasPedidas + 1) : null;
-          if (v2Pedido && !configuracaoValida(questoes.length, fasesPedidas, estrelasPedidas)) {
-            throw falha(422, necessarias > questoes.length
-              ? `Esta aventura precisa de ${necessarias} questões e há somente ${questoes.length} liberadas. Escolha uma configuração menor.`
-              : `Configuração inválida. Máximo de ${MAX_QUESTOES_V2} questões por aventura.`);
+          let escolhidasBrutas;
+          let composicao = null;
+          let contagens;
+          if (body.repetirSessaoId) {
+            if (questoes.length > MAX_QUESTOES_SESSAO) {
+              throw falha(422, `Há ${questoes.length} erros, acima do limite de ${MAX_QUESTOES_SESSAO} questões por sessão.`);
+            }
+            contagens = questoes.length > MAX_QUESTOES_V2
+              ? planejarFasesPorQuantidade(questoes.length, { estrelasPorFase: 3 })
+              : distribuirReforco(questoes.length);
+            const total = contagens.reduce((a, b) => a + b, 0);
+            escolhidasBrutas = (estrategiaFinal === 'progressiva' ? questoes : embaralhar(questoes, id)).slice(0, total);
+            if (estrategiaFinal === 'progressiva') composicao = contarPorNivel(escolhidasBrutas);
+          } else if (v2ComFasesFixas) {
+            const necessarias = fasesPedidas * (estrelasPedidas + 1);
+            if (!configuracaoValida(questoes.length, fasesPedidas, estrelasPedidas)) {
+              throw falha(422, necessarias > questoes.length
+                ? `Esta aventura precisa de ${necessarias} questões e há somente ${questoes.length} liberadas. Escolha uma configuração menor.`
+                : `Configuração inválida. Máximo de ${MAX_QUESTOES_V2} questões por aventura.`);
+            }
+            contagens = Array(fasesPedidas).fill(estrelasPedidas + 1);
+            const total = contagens.reduce((a, b) => a + b, 0);
+            if (estrategiaFinal === 'progressiva') {
+              const sel = selecionarQuestoesProgressivas(questoes, { quantidade: total, usarTodas: false, seed: id });
+              escolhidasBrutas = sel.questoes;
+              composicao = sel.composicao;
+            } else {
+              escolhidasBrutas = embaralhar(questoes, id).slice(0, total);
+            }
+          } else {
+            const totalAlvo = usarTodas ? questoes.length : quantidade;
+            if (estrategiaFinal === 'progressiva') {
+              const sel = selecionarQuestoesProgressivas(questoes, { quantidade: totalAlvo, usarTodas, seed: id });
+              escolhidasBrutas = sel.questoes;
+              composicao = sel.composicao;
+            } else {
+              escolhidasBrutas = embaralhar(questoes, id).slice(0, totalAlvo);
+            }
+            contagens = planejarFasesPorQuantidade(escolhidasBrutas.length, { estrelasPorFase: estrelasPedidas });
           }
-          const contagens = v2Pedido ? Array(fasesPedidas).fill(estrelasPedidas + 1) : distribuirReforco(questoes.length);
-          const total = contagens.reduce((a, b) => a + b, 0);
-          const escolhidas = embaralhar(questoes, id).slice(0, total).map(q => ({ ...q, alternativas: embaralhar(q.alternativas, `${id}:${q.id}`) }));
+          if (!escolhidasBrutas.length) throw falha(422, 'Não há questões liberadas para esta seleção.');
+          const escolhidas = escolhidasBrutas.map(q => ({ ...q, alternativas: embaralhar(q.alternativas, `${id}:${q.id}`) }));
           for (const q of escolhidas) validarParaRevisao(q);
-          const s = { schema: 2, avatarId: avatarPedido || avatarOrigem, layoutVersao: 3, id, professorId: uid, turmaId: String(turma.id), disciplina, ...(temSerie ? { anoEscolar } : {}), conteudo, dificuldade, questoes: escolhidas, fases: montarFasesV2(escolhidas, contagens), faseIndice: 0, abertoId: null, pontosJogo: 0, revision: 1, fase: 'jogando', criadoEmMs: this.agora(), atualizadoEmMs: this.agora() };
+          const s = {
+            schema: 2, avatarId: avatarPedido || avatarOrigem, layoutVersao: 3, id, professorId: uid, turmaId: String(turma.id),
+            disciplina, conteudo, dificuldade, ...extrasSessao, ...(composicao ? { composicao } : {}),
+            questoes: escolhidas, fases: montarFasesV2(escolhidas, contagens), faseIndice: 0, abertoId: null, pontosJogo: 0, revision: 1, fase: 'jogando', criadoEmMs: this.agora(), atualizadoEmMs: this.agora(),
+          };
           if (tamanhoEmBytes(s) > LIMITE_BYTES_SESSAO) throw falha(422, 'A aventura ficou grande demais. Escolha uma configuração menor.');
           tx.set(sessaoPath(key, id), s);
           tx.set(raiz(key), { ...perfil, criacoesRecentes: [...criacoesRecentes, this.agora()], ativaId: id, historico: [this.resumo(s), ...(perfil.historico || [])].slice(0, 50) });
           tx.set(reqPath, { assinatura, sessaoId: id });
           return { sessao: this.projetar(s) };
         }
-        questoes = embaralhar(questoes, id).slice(0, quantidade).map(q => ({ ...q, alternativas: embaralhar(q.alternativas, `${id}:${q.id}`) }));
+        if (body.repetirSessaoId && usarTodas && questoes.length > MAX_QUESTOES_SESSAO) {
+          throw falha(422, `Há ${questoes.length} erros, acima do limite de ${MAX_QUESTOES_SESSAO} questões por sessão.`);
+        }
+        const selecionadasV1 = estrategiaFinal === 'progressiva' && !body.repetirSessaoId
+          ? selecionarQuestoesProgressivas(questoes, { quantidade, usarTodas, seed: id }).questoes
+          : usarTodas
+            ? (estrategiaFinal === 'progressiva' ? questoes : embaralhar(questoes, id))
+            : (estrategiaFinal === 'progressiva' ? questoes : embaralhar(questoes, id)).slice(0, quantidade);
+        if (!selecionadasV1.length) throw falha(422, 'Não há questões liberadas para esta seleção.');
+        questoes = selecionadasV1.map(q => ({ ...q, alternativas: embaralhar(q.alternativas, `${id}:${q.id}`) }));
         for (const q of questoes) validarParaRevisao(q);
-        const s = { id, professorId: uid, turmaId: String(turma.id), disciplina, ...(temSerie ? { anoEscolar } : {}), conteudo, dificuldade, questoes, respostas: [], indice: 0, revision: 1, fase: 'jogando', criadoEmMs: this.agora(), atualizadoEmMs: this.agora() };
+        const s = { id, professorId: uid, turmaId: String(turma.id), disciplina, conteudo, dificuldade, ...extrasSessao, questoes, respostas: [], indice: 0, revision: 1, fase: 'jogando', criadoEmMs: this.agora(), atualizadoEmMs: this.agora() };
+        if (tamanhoEmBytes(s) > LIMITE_BYTES_SESSAO) throw falha(422, 'A revisão ficou grande demais. Escolha menos questões.');
         tx.set(sessaoPath(key, id), s);
         tx.set(raiz(key), { ...perfil, criacoesRecentes: [...criacoesRecentes, this.agora()], ativaId: id, historico: [this.resumo(s), ...(perfil.historico || [])].slice(0, 50) });
         tx.set(reqPath, { assinatura, sessaoId: id });

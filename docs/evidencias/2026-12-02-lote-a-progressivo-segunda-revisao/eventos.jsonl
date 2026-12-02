@@ -1,0 +1,4 @@
+{"caso":"plataforma_fim_a_fim","total":1,"fase":"concluida","respondidas":1,"unicas":1,"semPerda":true,"ordemGlobal":true,"acertos":1,"pontos":100,"ultimaFase":["portal"],"bytes":997}
+{"caso":"plataforma_fim_a_fim","total":25,"fase":"concluida","respondidas":25,"unicas":25,"semPerda":true,"ordemGlobal":true,"acertos":25,"pontos":2500,"ultimaFase":["portal"],"bytes":14482}
+{"caso":"plataforma_fim_a_fim","total":26,"fase":"concluida","respondidas":26,"unicas":26,"semPerda":true,"ordemGlobal":true,"acertos":26,"pontos":2600,"ultimaFase":["estrela","portal"],"bytes":15047}
+{"caso":"plataforma_fim_a_fim","total":60,"fase":"concluida","respondidas":60,"unicas":60,"semPerda":true,"ordemGlobal":true,"acertos":60,"pontos":6000,"ultimaFase":["estrela","estrela","estrela","portal"],"bytes":34244}

@@ -40,6 +40,20 @@ export function distribuirReforco(n) {
   return Array.from({ length: fases }, (_, i) => base + (i < resto ? 1 : 0));
 }
 
+/** Planeja fases cheias seguidas de última fase parcial opcional para `total` questões (sem corte em 24). */
+export function planejarFasesPorQuantidade(total, { estrelasPorFase = MAX_ESTRELAS_POR_FASE, maxQuestoes = 60 } = {}) {
+  const n = Number(total);
+  if (!Number.isInteger(n) || n < 1 || n > maxQuestoes) return [];
+  if (n === 1) return [1];
+  const estrelas = Math.max(1, Math.min(MAX_ESTRELAS_POR_FASE, Math.floor(Number(estrelasPorFase) || MAX_ESTRELAS_POR_FASE)));
+  const porFase = estrelas + 1;
+  const completas = Math.floor(n / porFase);
+  const parcial = n % porFase;
+  const contagens = Array(completas).fill(porFase);
+  if (parcial > 0) contagens.push(parcial);
+  return contagens;
+}
+
 const LARGURA = 5700;
 const CHAO = 420;
 const AREA = 1100;

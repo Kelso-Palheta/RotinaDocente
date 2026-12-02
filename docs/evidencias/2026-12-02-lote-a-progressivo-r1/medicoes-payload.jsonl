@@ -1,0 +1,27 @@
+{"caso":"v2_curta_1","formato":"multipla_escolha","perfil":"curta","modalidade":"plataforma_v2","quantidade":1,"bytes":1127,"percentualLimite":0.13,"limiteBytes":900000}
+{"caso":"v2_curta_25","formato":"multipla_escolha","perfil":"curta","modalidade":"plataforma_v2","quantidade":25,"bytes":18238,"percentualLimite":2.03,"limiteBytes":900000}
+{"caso":"v2_curta_26","formato":"multipla_escolha","perfil":"curta","modalidade":"plataforma_v2","quantidade":26,"bytes":18946,"percentualLimite":2.11,"limiteBytes":900000}
+{"caso":"v2_curta_60","formato":"multipla_escolha","perfil":"curta","modalidade":"plataforma_v2","quantidade":60,"bytes":43253,"percentualLimite":4.81,"limiteBytes":900000}
+{"caso":"v2_longa_1","formato":"multipla_escolha","perfil":"longa","modalidade":"plataforma_v2","quantidade":1,"bytes":3245,"percentualLimite":0.36,"limiteBytes":900000}
+{"caso":"v2_longa_25","formato":"multipla_escolha","perfil":"longa","modalidade":"plataforma_v2","quantidade":25,"bytes":71188,"percentualLimite":7.91,"limiteBytes":900000}
+{"caso":"v2_longa_26","formato":"multipla_escolha","perfil":"longa","modalidade":"plataforma_v2","quantidade":26,"bytes":74014,"percentualLimite":8.22,"limiteBytes":900000}
+{"caso":"v2_longa_60","formato":"multipla_escolha","perfil":"longa","modalidade":"plataforma_v2","quantidade":60,"bytes":170333,"percentualLimite":18.93,"limiteBytes":900000}
+{"caso":"quiz_curta_6","formato":"multipla_escolha","perfil":"curta","modalidade":"quiz","quantidade":6,"bytes":10961,"percentualLimite":1.22,"limiteBytes":900000}
+{"caso":"quiz_longa_6","formato":"multipla_escolha","perfil":"longa","modalidade":"quiz","quantidade":6,"bytes":49085,"percentualLimite":5.45,"limiteBytes":900000}
+{"caso":"pares_curta_6","formato":"pares","perfil":"curta","modalidade":"associacao","quantidade":6,"bytes":18707,"percentualLimite":2.08,"limiteBytes":900000}
+{"caso":"pares_longa_6","formato":"pares","perfil":"longa","modalidade":"associacao","quantidade":6,"bytes":53555,"percentualLimite":5.95,"limiteBytes":900000}
+{"caso":"ordenacao_curta_6","formato":"ordenacao","perfil":"curta","modalidade":"ordenacao","quantidade":6,"bytes":12196,"percentualLimite":1.36,"limiteBytes":900000}
+{"caso":"ordenacao_longa_6","formato":"ordenacao","perfil":"longa","modalidade":"ordenacao","quantidade":6,"bytes":46126,"percentualLimite":5.13,"limiteBytes":900000}
+{"caso":"quiz_curta_25","formato":"multipla_escolha","perfil":"curta","modalidade":"quiz","quantidade":25,"bytes":43836,"percentualLimite":4.87,"limiteBytes":900000}
+{"caso":"quiz_longa_25","formato":"multipla_escolha","perfil":"longa","modalidade":"quiz","quantidade":25,"bytes":202686,"percentualLimite":22.52,"limiteBytes":900000}
+{"caso":"pares_curta_25","formato":"pares","perfil":"curta","modalidade":"associacao","quantidade":25,"bytes":77500,"percentualLimite":8.61,"limiteBytes":900000}
+{"caso":"pares_longa_25","formato":"pares","perfil":"longa","modalidade":"associacao","quantidade":25,"bytes":222700,"percentualLimite":24.74,"limiteBytes":900000}
+{"caso":"ordenacao_curta_25","formato":"ordenacao","perfil":"curta","modalidade":"ordenacao","quantidade":25,"bytes":49686,"percentualLimite":5.52,"limiteBytes":900000}
+{"caso":"ordenacao_longa_25","formato":"ordenacao","perfil":"longa","modalidade":"ordenacao","quantidade":25,"bytes":191061,"percentualLimite":21.23,"limiteBytes":900000}
+{"caso":"quiz_curta_60","formato":"multipla_escolha","perfil":"curta","modalidade":"quiz","quantidade":60,"bytes":104463,"percentualLimite":11.61,"limiteBytes":900000}
+{"caso":"quiz_longa_60","formato":"multipla_escolha","perfil":"longa","modalidade":"quiz","quantidade":60,"bytes":485703,"percentualLimite":53.97,"limiteBytes":900000}
+{"caso":"pares_curta_60","formato":"pares","perfil":"curta","modalidade":"associacao","quantidade":60,"bytes":186357,"percentualLimite":20.71,"limiteBytes":900000}
+{"caso":"pares_longa_60","formato":"pares","perfil":"longa","modalidade":"associacao","quantidade":60,"bytes":534837,"percentualLimite":59.43,"limiteBytes":900000}
+{"caso":"ordenacao_curta_60","formato":"ordenacao","perfil":"curta","modalidade":"ordenacao","quantidade":60,"bytes":119063,"percentualLimite":13.23,"limiteBytes":900000}
+{"caso":"ordenacao_longa_60","formato":"ordenacao","perfil":"longa","modalidade":"ordenacao","quantidade":60,"bytes":458363,"percentualLimite":50.93,"limiteBytes":900000}
+{"caso":"extremo_40_validas_acima_bytes","quantidade":40,"rejeicao":{"status":422,"erro":"A aventura ficou grande demais. Escolha uma configuração menor."},"limiteBytes":900000}
