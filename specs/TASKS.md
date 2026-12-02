@@ -707,3 +707,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Autorização explícita do proprietário para publicar após aprovação técnica.33 testes dirigidos adicionais aprovados; scan sem chave/token; manifesto preparado. Relatório `docs/analises/2026-12-02-publicacao-progressivo-concorrencia.md`.
 - [x] Commit/push de implementação `eba4f07` nas duas branches, Vercel production `dpl_EHuEN6FdFYp6aKiC4dyhnauoH2fP` READY, alias público confirmado e smoke10/10 aprovado. Relatório de publicação atualizado. Nenhuma sala/nota real modificada.
 - [ ] Homologação autenticada celular/rede lenta e consumo real permanecem acompanhamentos pós-publicação. Adaptação automática multijogo e Firebase Storage do Estúdio continuam pendentes em separado.
+
+## 02/12/2026 — Retomada do Estúdio de Apresentações
+- [x] Conferir implementação atual e preparar evolução S1 geração/recuperação + S2 layouts/player com bibliotecas existentes, conforme continuidade autorizada. Spec `APRESENTACOES_EVOLUCAO_V2_SPEC.md`, plano `docs/plans/2026-12-02-apresentacoes-retomada-v2.md`, repasse `docs/prompts/2026-12-02-antigravity-apresentacoes-v2.md`.
+- [ ] Antigravity executar localmente com testes novos, sem alterar testes antigos/dependências/produção e sem IA real automática; S1 pode ser entregue antes de S2. Repasse preparado, não enviado automaticamente.
+- [ ] Revisão independente e homologação Gemini real por gesto do proprietário, seguidas de publicação autorizada. Não confundir testes simulados com disponibilidade da chave/projeto Free. Storage e recursos cinematográficos avançados continuam pendentes.
