@@ -1038,3 +1038,7 @@ Testes novos ainda a implementar, sem autorização para alterar testes existent
 
 ## 03/12/2026 — Central de Avaliações/Formulários, Fase1
 Aprovação de implementação local, ainda sem testes/código nesta preparação. Matriz detalhada `CENTRAL_AVALIACOES_FASE1_TESTS_SPEC.md` (CF-01..CF-15) e contrato `CENTRAL_AVALIACOES_FASE1_SPEC.md`. Criar testes novos `central_formularios_*` e componentes `CentralFormularios*`: tipos/NA/opcionais, modelos sem nota oficial, publicação imutável, acesso por contexto atual, envio/recibo idempotentes, revisão/rascunho, Portal nas mesmas abas,30 envios e encerramento concorrentes, rules server-only e consumo medido. Provar zero escritas em notas/atividades do Diário; leitura de cadastro é permitida. Escalas1–5 e autoavaliação numérica opcional0–10 são percepções; validar faixa/finitude/até2 decimais, zero distinto de ausência e reflexão final textual. Nenhuma autorização para modificar testes existentes ou chamar IA/banco real.
+
+
+### 03/12/2026 — Quatro alternativas multijogo (planejado)
+Nos novos testes de variantes/adaptação, cobrir quatro alternativas padrão para múltipla escolha manual/IA, importação preservada, uma correta e distratores não vazios/duplicados, IDs e embaralhamento até snapshot/UI de cada jogo compatível; legado2/3/>4 preservado, complementação revisável sem contexto não inventada, pares/ordenação sem imposição artificial de alternativas. Ainda não implementado; não alterar testes antigos sem autorização.

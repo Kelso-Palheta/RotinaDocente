@@ -40,3 +40,14 @@ Em02/12 foram liberadas54 questões originais às11 turmas do proprietário (51 
 7. Testes com IA simulada, novos testes oficiais e regressões; consumo comparado antes/depois, tamanhos medidos, SDK/rules e UI390px/rede lenta. Sem dependências, migração ou publicação até revisão independente.
 
 Plano: `docs/plans/2026-12-02-questoes-multijogo-progressivo.md`. Repasse único: `docs/prompts/2026-12-02-antigravity-questoes-multijogo-progressivo.md`.
+
+
+## Complemento03/12/2026 — quatro alternativas nos jogos compatíveis
+
+Solicitação do proprietário: priorizar quatro alternativas nas atividades de múltipla escolha quando a modalidade permitir. A implementação automática multijogo continua pendente; o suporte atual de renderização não equivale à geração de variantes.
+
+- Nova questão de múltipla escolha manual ou gerada por IA deve oferecer quatro alternativas como padrão, com uma correta e três distratores pedagogicamente plausíveis. IA não deve reduzir silenciosamente para duas opções em jogos compatíveis.
+- Preservar todas as quatro alternativas da origem nos DTOs, snapshots, embaralhamento e renderizadores dos jogos compatíveis, tanto em salas quanto no Revisar sozinho. Gabarito vinculado ao ID estável, nunca à posição visual.
+- No acervo com duas/três alternativas, manter original e sessões antigas; preparar complementação revisável, sem inventar distratores automaticamente sem contexto. Não truncar questões antigas com mais de quatro opções nem regravar dados reais nesta implementação.
+- Pares e ordenação usam seus formatos próprios; não impor quatro alternativas a mecânicas incompatíveis. Variante de múltipla escolha derivada desses formatos segue padrão de quatro alternativas quando houver contexto suficiente e revisão.
+- Testes novos devem provar criação manual/IA/importação, preservação A–D até a tela do aluno em cada modalidade compatível, embaralhamento/gabarito correto, legado e falta de contexto. Rejeitar alternativas vazias/duplicadas e não preencher com placeholders para atingir quantidade.

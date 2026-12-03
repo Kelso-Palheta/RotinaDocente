@@ -40,3 +40,7 @@ TDD com testes novos: seleção/cotas, contagens reais, níveis ausentes, mais d
 Nenhum teste existente autorizado a mudar. Se expectativas antigas precisarem adaptação legítima, informar arquivos/deltas exatos e preservar asserções; não reduzir timeouts, cobertura ou gates para declarar sucesso. Suíte, lint/build, SDK/rules em demo e evidências390px/rede lenta. Registrar ignorados sem chamá-los aprovados.
 
 Atualizar specs/TASKS/TESTS_SPEC e relatório de conclusão com fontes, contratos, custos/limites reais, testes e pendências. Use identidades sintéticas e IA simulada. Devolver lotes separados para revisão independente, sem autoaprovar ou publicar.
+
+
+## Atualização03/12/2026 — próximo escopo é Lote B; quatro alternativas
+O Lote A de progressivo já foi publicado; preservar seu comportamento e não reimplementá-lo. A adaptação automática universal do Lote B ainda está pendente. Executar B conforme spec, incluindo complemento de03/12: quatro alternativas como padrão em novas questões de múltipla escolha e preservação integral das quatro em todos os jogos compatíveis, salas e Revisar sozinho. Uma correta/três distratores plausíveis, gabarito por ID; sem reduzir para duas, sem impor alternativas a pares/ordenação. Acervo incompleto recebe prévia de complementação revisável; não inventar nem alterar produção/sessões anteriores. Provar manual+IA+importação→persistência→snapshot→tela, com variantes realmente compatíveis. Geração automática não dispensa revisão docente de conteúdo novo. Não misturar com correções da Central de Avaliações ou slides.

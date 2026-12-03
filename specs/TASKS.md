@@ -720,3 +720,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [ ] Antigravity implementar localmente: construtor manual, modelos Comissão/Estudantes, aplicações por turma/prazo, Portal nas abas existentes, rascunhos/envios identificados e acompanhamento sem notas oficiais. Repasse pronto, não enviado automaticamente.
 - [ ] Testes novos TDD, segurança/rules/concorrência em emulador, consumo1/30/60 e capturas reais; revisão independente e homologação antes da publicação. Sem alterar testes antigos sem autorização específica.
 - [ ] IA transversal, gráficos, exportações, QRCode, pares/anonimato e instituições compartilhadas continuam fases futuras. Notas oficiais e integração de lançamento no Diário estão excluídas por decisão do usuário, não adiadas. Pendência de slides16:9 permanece separada.
+
+
+## 03/12/2026 — Multijogo e quatro alternativas
+- [x] Conferido código/specs: adaptação automática de novas questões/acervo para todos os jogos ainda pendente; múltipla escolha já é compartilhada entre modalidades compatíveis. Complemento registrado na spec e no repasse multijogo existente.
+- [ ] Lote B: preparar variantes de manual/IA/importação e prévia do acervo, com quatro alternativas como padrão em múltipla escolha e preservação das quatro nos jogos compatíveis. Sem inventar distratores, migrar produção ou alterar sessões históricas; revisão docente e testes por modalidade.
