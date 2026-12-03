@@ -169,6 +169,33 @@ const DEFINICOES = [
       service.revisarQuestao(ator, params.id, body),
   },
   {
+    caminho: ['questoes', 'retroativo'],
+    metodo: 'GET',
+    docente: true,
+    executar: ({ service, ator }) => service.previaRetroativa(ator),
+  },
+  {
+    caminho: ['questoes', ':id', 'adaptar'],
+    metodo: 'POST',
+    docente: true,
+    corpo: true,
+    executar: ({ service, ator, body, params, request }) =>
+      service.prepararVariantes(ator, {
+        ...(body || {}),
+        questaoId: params.id,
+        configIA: extractUserAIConfigFromHeaders(request.headers),
+        signal: request.signal,
+      }),
+  },
+  {
+    caminho: ['questoes', ':id', 'variantes', 'aprovar'],
+    metodo: 'POST',
+    docente: true,
+    corpo: true,
+    executar: ({ service, ator, body, params }) =>
+      service.aprovarVariantes(ator, params.id, body),
+  },
+  {
     caminho: ['salas'],
     metodo: 'POST',
     docente: true,

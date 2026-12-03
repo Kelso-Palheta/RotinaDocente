@@ -8,6 +8,15 @@ vi.mock('@/lib/aluno/boletim-pdf', () => ({ generateBoletimPDF: vi.fn() }));
 
 import AlunoNotasPage from '@/app/aluno/notas/page';
 
+function comFormulariosVazios(responderBoletim) {
+  return (url, ...args) => {
+    if (String(url).split('?')[0] === '/api/aluno/formularios') {
+      return Promise.resolve({ ok: true, json: async () => ({ formularios: [], proximoCursor: null }) });
+    }
+    return responderBoletim(url, ...args);
+  };
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -38,7 +47,7 @@ test('RN-80 falha parcial mantém notas já exibidas', async () => {
       ok: true,
       json: async () => ({ notas: {}, atividades: [], entregas: [], tokens: {}, falhas: { notas: true } }),
     });
-  vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal('fetch', vi.fn(comFormulariosVazios(fetchMock)));
   render(<AlunoNotasPage />);
   await screen.findByText('Ana Fictícia');
   expect(screen.getAllByText('6,00').length).toBeGreaterThan(0);
@@ -53,12 +62,10 @@ test('RN-80 falha de tokens é visível e reenviável', async () => {
   );
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue({
-        ok: true,
-        json: async () => ({ notas: {}, atividades: [], entregas: [], tokens: {}, falhas: { tokens: true } }),
-      }),
+    vi.fn(comFormulariosVazios(vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ notas: {}, atividades: [], entregas: [], tokens: {}, falhas: { tokens: true } }),
+    }))),
   );
   render(<AlunoNotasPage />);
   await screen.findByText(/Não foi possível carregar os acessos às atividades/);

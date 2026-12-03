@@ -1,0 +1,7 @@
+{
+  "frontend/src/aplicacao/aula-gamificada/AdaptacaoVariantesService.js": "a5815a1ac431c8f0a1439a254ed8379b0482ebc95bed14b334571dd0ca2c883c",
+  "tests/integration/questoes_multijogo_terceira_revisao.test.js": "aad7b7d2e1e5eb3714bc59443c912dd3df5e45b1a098b5459574ef098701cf8b",
+  "tests/integration/questoes_multijogo_r3_aceites.test.js": "9f589a98b1b69f890ea95b3bff6a286bf0e871949a7f9473173cf8b1a987211f",
+  "tests/integration/questoes_multijogo_r3_emulador.test.js": "c5ae5457c2f3103ad2ad6a26683f62375bb5a77ee062ea4edeecbc58204daece",
+  "tests/integration/questoes_multijogo_quarta_revisao.test.js": "a880cadf73dad1b41936684bb687155c4a46477b798a8aa5db45047da1d23a19"
+}

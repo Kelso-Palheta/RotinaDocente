@@ -1,0 +1,15 @@
+# Antigravity — correção R1 da Central de Avaliações
+
+Projeto `/Users/kelsopalheta/Developer/RotinaDocente`. A primeira entrega local NÃO foi aprovada. Leia AGENTS.md, as três specs CENTRAL_AVALIACOES, plano da Fase1 e `docs/analises/2026-12-03-central-avaliacoes-fase1-revisao.md` integralmente. Preserve alterações de apresentações e todos os testes existentes.
+
+Corrigir C-R1..C-R7, C-R9 e C-R10 do relatório: estado recém-publicado com enviadoEmMs:null; preservação de edição durante salvamento/envio e proteção de saída; IDs únicos após reabertura; índices docentes exigidos pelas queries; paginação real com acesso a todas as páginas na Central e Portal; controles completos do construtor aprovado; navegação do hub e retorno autenticado do link direto. Autoavaliação numérica0–10 continua opcional/pedagógica; nenhuma nota oficial ou escrita no Diário.
+
+Começar executando as reproduções novas já locais: `tests/unit/components/CentralFormulariosRevisaoFase1.test.jsx`, `tests/integration/central_formularios_revisao_paginacao.test.js` `tests/integration/central_formularios_revisao_estado.test.js` e `tests/integration/central_formularios_revisao_revogacao.test.js`. Corrigir implementação, sem apagar/inverter expectativas para obter aprovação. Acrescentar testes novos para lacunas de edição/opções/cópia/ordem, índices/contratos de consulta, navegação/login e operações em voo. Cobrir fluxo integrado publicação→Portal→envio, com campos reais gerados pela publicação, incluindo null. Não fabricar estados finais no mock como única prova.
+
+C-R8: testes antigos estão blindados. NÃO adaptar sem autorização específica posterior. Reportar os quatro arquivos e os ajustes mínimos necessários, mantendo verificações de negócio. Continuar correções independentes enquanto essa autorização não existir; não esconder os testes da suíte.
+
+Revisar também isolamento de estado por conta/formulário/aplicação: respostas tardias não atualizam nova conta/contexto, dados anteriores não permanecem expostos após troca, operações não publicam versão desatualizada quando há edição não salva. Conferir contexto de consumo por ator e responsável após autorização canônica; nunca aceitar professor livre do cliente.
+
+Entrega local com RED/GREEN das reproduções e testes novos, dirigidos antigos, suíte completa (ou falhas exatas pendentes de autorização), lint/build/diffcheck, emulador real demo, prova UI→HTTP→serviço→store, índices declarados e medidas de consumo/bytes. Atualizar TASKS/conclusão/pendências sem declarar aceites não verificados. Sem commit/push/deploy, produção, IA real, dados reais, dependências novas ou alterações em notas/permissões globais. Retornar para segunda revisão independente.
+
+Priorizar C-R9: negar vínculo com revogado:true em lista/leitura/rascunho/envio/replay, mesmo se matrícula e destinatário continuam presentes. C-R10 requer prova HTTP do contexto real de consumo; não injetar professor artificial no teste para mascarar omissão do runtime. Conciliar suporte de contas Django com adaptador verificado existente e contrato aprovado, sem bypass.

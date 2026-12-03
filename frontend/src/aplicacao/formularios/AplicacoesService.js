@@ -1,0 +1,242 @@
+import crypto from 'node:crypto';
+import {
+  estadoEfetivoAplicacao,
+  falhaFormulario,
+  idEstavelValido,
+  LIMITE_PAGINACAO_MAX,
+  LIMITE_PAGINACAO_PADRAO,
+} from '@/dominio/formularios/estados';
+import { hashCanonicoTexto } from '@/dominio/formularios/modelo';
+
+function exigirProfessor(ator) {
+  if (ator?.tipo !== 'professor') throw falhaFormulario(403, 'Acesso exclusivo do professor.');
+  return idEstavelValido(ator.uid, 'Identificador docente');
+}
+
+function limitePaginacao(v) {
+  const n = Number(v ?? LIMITE_PAGINACAO_PADRAO);
+  if (!Number.isInteger(n) || n < 1) return LIMITE_PAGINACAO_PADRAO;
+  return Math.min(n, LIMITE_PAGINACAO_MAX);
+}
+
+export class AplicacoesService {
+  constructor({ store, agora = () => Date.now(), gerarId = () => crypto.randomUUID() }) {
+    this.store = store;
+    this.agora = agora;
+    this.gerarId = gerarId;
+  }
+
+  async listar(ator, { turmaId = null, estado = null, cursor = null, limite } = {}) {
+    const uid = exigirProfessor(ator);
+    const { itens, proximoCursor } = await this.store.listarAplicacoesDocente(uid, {
+      turmaId: turmaId ? idEstavelValido(turmaId, 'Turma') : null,
+      estado: estado || null,
+      cursor: cursor ? idEstavelValido(cursor, 'Cursor') : null,
+      limite: limitePaginacao(limite),
+    });
+    const agora = this.agora();
+    return {
+      aplicacoes: itens.map((a) => ({
+        id: a.id,
+        formId: a.formId,
+        versaoId: a.versaoId,
+        turmaId: a.turmaId,
+        turmaNome: a.turmaNome || '',
+        titulo: a.titulo,
+        evento: a.evento || '',
+        prazoEmMs: a.prazoEmMs,
+        estado: a.estado,
+        estadoEfetivo: estadoEfetivoAplicacao(a, agora),
+        revisao: a.revisao || 1,
+        totalDestinatariosOriginal: a.totalDestinatariosOriginal || 0,
+        publicadoEmMs: a.publicadoEmMs || 0,
+      })),
+      proximoCursor,
+    };
+  }
+
+  async obterAcompanhamento(ator, aplicacaoId) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
+    const ap = await this.store.ler(this.store.doc(`aplicacoesFormularios/${id}`));
+    if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+    if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado a esta aplicação.');
+
+    const [versao, destinatarios, turmas] = await Promise.all([
+      this.store.ler(this.store.doc(`formulariosPedagogicos/${ap.formId}/versoes/${ap.versaoId}`)),
+      this.store.listarDestinatariosAplicacao(id),
+      this.store.lerTurmasDocente(uid),
+    ]);
+
+    const turma = (turmas || []).find((t) => t.id === ap.turmaId);
+    const alunosAtivos = new Set((turma?.alunos || []).map((a) => a.id));
+    const turmaAtiva = Boolean(turma && !turma.arquivada);
+
+    let recebidos = 0;
+    let pendentes = 0;
+    let indisponiveis = 0;
+
+    const listaDestinatarios = destinatarios.map((d) => {
+      const enviado = Boolean(d.enviadoEmMs);
+      const elegivelAtual = !d.revogado && turmaAtiva && alunosAtivos.has(d.alunoId);
+      if (enviado) recebidos += 1;
+      else if (elegivelAtual) pendentes += 1;
+      else indisponiveis += 1;
+
+      return {
+        destId: d.destId,
+        alunoId: d.alunoId,
+        alunoNome: d.alunoNome || '',
+        enviado,
+        enviadoEmMs: d.enviadoEmMs || null,
+        reciboId: d.reciboId || null,
+        revogado: Boolean(d.revogado),
+        elegivelAtual,
+      };
+    });
+
+    return {
+      aplicacao: {
+        ...ap,
+        estadoEfetivo: estadoEfetivoAplicacao(ap, this.agora()),
+      },
+      versao,
+      contagens: {
+        totalHistorico: ap.totalDestinatariosOriginal || destinatarios.length,
+        ativos: recebidos + pendentes,
+        recebidos,
+        pendentes,
+        indisponiveis,
+      },
+      destinatarios: listaDestinatarios,
+    };
+  }
+
+  async listarRespostas(ator, aplicacaoId, { cursor = null, limite, destId = null } = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
+    const ap = await this.store.ler(this.store.doc(`aplicacoesFormularios/${id}`));
+    if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+    if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+
+    if (destId) {
+      const did = idEstavelValido(destId, 'Destinatário');
+      const [resp, dest] = await Promise.all([
+        this.store.ler(this.store.doc(`aplicacoesFormularios/${id}/respostas/${did}`)),
+        this.store.ler(this.store.doc(`aplicacoesFormularios/${id}/destinatarios/${did}`)),
+      ]);
+      if (!resp) throw falhaFormulario(404, 'Resposta não encontrada.');
+      return {
+        respostas: [
+          {
+            ...resp,
+            alunoNome: dest?.alunoNome || '',
+          },
+        ],
+        proximoCursor: null,
+      };
+    }
+
+    const { itens, proximoCursor } = await this.store.listarRespostasAplicacao(id, {
+      limite: limitePaginacao(limite),
+      cursor: cursor ? idEstavelValido(cursor, 'Cursor') : null,
+    });
+    return { respostas: itens, proximoCursor };
+  }
+
+  async encerrar(ator, aplicacaoId, body = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
+    const expectedRevision = Number(body?.expectedRevision);
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw falhaFormulario(422, 'Revisão esperada inválida.');
+    }
+    const requestId = idEstavelValido(body?.requestId, 'Identificador da operação');
+
+    return this.store.runTransaction(async (tx) => {
+      const apRef = this.store.doc(`aplicacoesFormularios/${id}`);
+      const opRef = this.store.doc(`aplicacoesFormularios/${id}/operacoes/${requestId}`);
+      const [ap, op] = await Promise.all([this.store.ler(apRef, tx), this.store.ler(opRef, tx)]);
+
+      if (op) {
+        if (op.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+        if (op.tipo !== 'encerrar') throw falhaFormulario(409, 'Identificador reutilizado em outra operação.');
+        return { aplicacao: ap, replay: true };
+      }
+
+      if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+      if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+      if ((ap.revisao || 1) !== expectedRevision) {
+        throw falhaFormulario(409, 'Aplicação alterada em outra sessão.');
+      }
+
+      const agora = this.agora();
+      const atualizada = {
+        ...ap,
+        estado: 'encerrada',
+        encerradoEmMs: agora,
+        revisao: expectedRevision + 1,
+      };
+      const eventoId = this.gerarId();
+      tx.set(apRef, atualizada);
+      tx.set(this.store.doc(`aplicacoesFormularios/${id}/eventos/${eventoId}`), {
+        id: eventoId,
+        tipo: 'encerramento',
+        atorUid: uid,
+        emMs: agora,
+      });
+      tx.set(opRef, { requestId, tipo: 'encerrar', ownerUid: uid, emMs: agora });
+      return { aplicacao: atualizada, replay: false };
+    });
+  }
+
+  async revogarDestinatario(ator, aplicacaoId, body = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
+    const destId = idEstavelValido(body?.destId, 'Identificador do destinatário');
+    const expectedRevision = Number(body?.expectedRevision);
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw falhaFormulario(422, 'Revisão esperada inválida.');
+    }
+    const requestId = idEstavelValido(body?.requestId, 'Identificador da operação');
+    const motivo = typeof body?.motivo === 'string' ? body.motivo.trim().slice(0, 300) : '';
+    const hashOp = hashCanonicoTexto({ destId, motivo });
+
+    return this.store.runTransaction(async (tx) => {
+      const apRef = this.store.doc(`aplicacoesFormularios/${id}`);
+      const destRef = this.store.doc(`aplicacoesFormularios/${id}/destinatarios/${destId}`);
+      const opRef = this.store.doc(`aplicacoesFormularios/${id}/operacoes/${requestId}`);
+      const [ap, dest, op] = await Promise.all([
+        this.store.ler(apRef, tx),
+        this.store.ler(destRef, tx),
+        this.store.ler(opRef, tx),
+      ]);
+
+      if (op) {
+        if (op.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+        if (op.hashOp !== hashOp) throw falhaFormulario(409, 'Identificador reutilizado.');
+        return { destinatario: dest, replay: true };
+      }
+
+      if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+      if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+      if ((ap.revisao || 1) !== expectedRevision) throw falhaFormulario(409, 'Aplicação alterada.');
+      if (!dest) throw falhaFormulario(404, 'Destinatário não encontrado nesta aplicação.');
+
+      const agora = this.agora();
+      const destAtualizado = { ...dest, revogado: true, revogadoEmMs: agora, motivoRevogacao: motivo };
+      const eventoId = this.gerarId();
+      tx.set(destRef, destAtualizado);
+      tx.set(apRef, { ...ap, revisao: expectedRevision + 1 });
+      tx.set(this.store.doc(`aplicacoesFormularios/${id}/eventos/${eventoId}`), {
+        id: eventoId,
+        tipo: 'revogacao_destinatario',
+        atorUid: uid,
+        destId,
+        emMs: agora,
+      });
+      tx.set(opRef, { requestId, tipo: 'revogar', hashOp, ownerUid: uid, emMs: agora });
+      return { destinatario: destAtualizado, replay: false };
+    });
+  }
+}

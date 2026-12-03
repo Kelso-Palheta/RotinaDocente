@@ -223,7 +223,21 @@ export function mesclarModalidades(modalidadesServidor) {
 export function questaoCompativelComModalidade(questao, modalidadeId, modalidadesServidor = null) {
   if (!questao) return false;
   const info = obterModalidadeInfo(modalidadeId, modalidadesServidor);
-  return info.tiposQuestoes.includes(questao.tipo);
+  if (info.tiposQuestoes.includes(questao.tipo)) return true;
+  const variantes = questao.variantes;
+  if (!variantes || typeof variantes !== 'object') return false;
+  const revAtual = questao.revision !== undefined ? Number(questao.revision) : null;
+  return info.tiposQuestoes.some((tipoAceito) => {
+    const v = variantes[tipoAceito];
+    if (!v || v.status !== 'pronta' || v.aprovada !== true || !v.dados) return false;
+    if (revAtual !== null && v.revisaoFonte !== undefined && Number(v.revisaoFonte) !== revAtual) {
+      return false;
+    }
+    if (questao.hashFonte && v.hashFonte && v.hashFonte !== questao.hashFonte) {
+      return false;
+    }
+    return true;
+  });
 }
 
 export function rotuloDificuldade(dificuldade) {

@@ -4,6 +4,7 @@ import { AulaGamificadaService } from '@/aplicacao/aula-gamificada/AulaGamificad
 import { callAI } from '@/lib/ai-provider-central';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { FirestoreStore } from './FirestoreStore';
+import { GeminiVariantesGateway } from './GeminiVariantesGateway';
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -24,11 +25,24 @@ const ia = {
   },
 };
 
+const iaVariantes = new GeminiVariantesGateway({
+  chamarIA: ({ prompt, config, signal }) =>
+    callAI({
+      systemPrompt: 'Responda apenas com JSON válido.',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      maxTokens: 4000,
+      userConfig: config,
+      signal,
+    }),
+});
+
 /** Instâncias não guardam autoridade: estado real vive em documentos/transações. */
 export function getAulaGamificadaService() {
   return new AulaGamificadaService({
     store: new FirestoreStore(getAdminDb({ modulo: 'jogos' })),
     ia,
+    iaVariantes,
     diagnostico: (codigo) => console.warn(`AULA_GAMIFICADA_${codigo}`),
     gerarCodigo: () =>
       [...randomBytes(8)].map((b) => ALFABETO[b % ALFABETO.length]).join(''),

@@ -53,7 +53,7 @@ export function validarEntradaGeracao(entrada, { modalidade } = {}) {
 const ESQUEMA = {
   resposta_aberta: '"respostaCorreta": "resposta-modelo fundamentada para correção pelo professor"',
   multipla_escolha:
-    '"alternativas": [{"id": "A", "texto": "..."}, {"id": "B", "texto": "..."}, {"id": "C", "texto": "..."}], "respostaCorreta": "B"',
+    '"alternativas": [{"id": "A", "texto": "..."}, {"id": "B", "texto": "..."}, {"id": "C", "texto": "..."}, {"id": "D", "texto": "..."}], "respostaCorreta": "B"',
   pares:
     '"pares": [{"esquerda": "conceito", "direita": "definição"}, {"esquerda": "conceito", "direita": "definição"}]',
   ordenacao:
@@ -68,7 +68,7 @@ export function montarPromptGeracao(entrada) {
     dados.tipo === 'resposta_aberta'
       ? 'Crie uma questão discursiva curta, com resposta-modelo para correção manual pelo professor. Não inclua alternativas.'
       : dados.tipo === 'multipla_escolha'
-      ? 'Cada questão deve ter de 3 a 5 alternativas, uma única correta e um gabarito que seja o ID de uma alternativa.'
+      ? 'Cada questão deve ter exatamente 4 alternativas (A, B, C, D), uma única correta e um gabarito que seja o ID de uma alternativa.'
       : dados.tipo === 'pares'
         ? 'Cada questão deve ter de 4 a 8 pares. O próprio par define a associação correta; não repita conceitos nem definições.'
         : 'Cada questão deve ter de 4 a 8 itens. A lista respostaCorreta deve trazer todos os itens na ordem correta.';

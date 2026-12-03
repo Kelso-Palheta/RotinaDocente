@@ -51,3 +51,17 @@ Solicitação do proprietário: priorizar quatro alternativas nas atividades de 
 - No acervo com duas/três alternativas, manter original e sessões antigas; preparar complementação revisável, sem inventar distratores automaticamente sem contexto. Não truncar questões antigas com mais de quatro opções nem regravar dados reais nesta implementação.
 - Pares e ordenação usam seus formatos próprios; não impor quatro alternativas a mecânicas incompatíveis. Variante de múltipla escolha derivada desses formatos segue padrão de quatro alternativas quando houver contexto suficiente e revisão.
 - Testes novos devem provar criação manual/IA/importação, preservação A–D até a tela do aluno em cada modalidade compatível, embaralhamento/gabarito correto, legado e falta de contexto. Rejeitar alternativas vazias/duplicadas e não preencher com placeholders para atingir quantidade.
+
+## Contrato técnico — Família, Variantes, Persistência e API (Lote B)
+
+### Schema em `aulaGamificadaDocentes/{uid}/questoes/{questaoId}`
+- `familiaId` (`string`, padrão = `id` da origem), `origemQuestaoId` (`string`), `hashFonte` (`string`), `revision` (`number`).
+- `variantes`: mapa opcional por formato canônico (`multipla_escolha`, `pares`, `ordenacao`, `resposta_aberta`):
+  - `formato`, `status` (`pronta | aguardando_revisao | pendente | gerando | falha | contexto_insuficiente`), `origem` (`original | deterministica | ia`), `revisaoFonte`, `hashFonte`, `aprovada` (`boolean`), `motivoPendencia` (`string`), `dados` (payload normalizado do formato, sem duplicar `imagem` base64).
+- **Invalidação e compatibilidade:** edição da origem incrementa `revision` e invalida variantes com `revisaoFonte !== revision || hashFonte !== hashAtual` para novos usos, sem alterar snapshots/tentativas/notas anteriores. Questões antigas sem `variantes` continuam válidas pelo campo `tipo` original.
+- **Padrão de 4 alternativas:** novas questões `multipla_escolha` (manual, IA ou derivadas) exigem `4` alternativas (`A..D`) com 1 correta por ID estável e 3 distratores plausíveis; legado de 2–3 alternativas permanece íntegro e recebe apenas prévia revisável de complementação.
+
+### Endpoints HTTP (`aula-gamificada`)
+- `POST /api/aula-gamificada/questoes/[id]/adaptar`: prepara determinística + 1 chamada IA agrupada apenas para formatos faltantes (nunca dentro de transação Firestore; respeita BYOK/Gemini Free, sem persistir chave e descartando resposta tardia se `revision` mudou).
+- `POST /api/aula-gamificada/questoes/[id]/variantes/aprovar`: revisão docente explícita por formato (`formatos`, `expectedRevision`, `requestId`); aprovar a origem não aprova automaticamente variantes de IA.
+- `GET /api/aula-gamificada/questoes/retroativo`: prévia pura e idempotente dos formatos faltantes/complementação do acervo do próprio professor (somente leitura em produção).

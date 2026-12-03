@@ -6,7 +6,7 @@ import { ModalConectarIA } from '@/components/ai/ModalConectarIA';
 import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
 import { useRevisaoArquivoOCR } from '@/hooks/ai/useRevisaoArquivoOCR';
 import { RenderTextoSeguro } from './RenderTextoSeguro';
-import { gerarQuestoesIA, gerarRequestId, revisarQuestao, salvarQuestao } from './api';
+import { adaptarQuestaoVariantes, gerarQuestoesIA, gerarRequestId, revisarQuestao, salvarQuestao } from './api';
 import {
   ANOS_ESCOLARES_SUGERIDOS,
   DISCIPLINAS_SUGERIDAS,
@@ -406,6 +406,21 @@ export function GeradorIAQuestoes({
       }
       if (salva?.id) {
         onQuestaoSalva?.(salva);
+        if (temChave) {
+          adaptarQuestaoVariantes({
+            id: salva.id,
+            formatos: ['multipla_escolha', 'pares', 'ordenacao'],
+            requestId: `auto_${requestId}`,
+            obterToken,
+          })
+            .then((ad) => {
+              if (!montadoRef.current || uidRef.current !== uidSnapshot || !ad?.questao) return;
+              onQuestaoSalva?.(ad.questao);
+            })
+            .catch(() => {
+              // Origem já persistida; falha de IA preserva o rascunho.
+            });
+        }
       }
       setRascunhos((prev) =>
         prev.map((r) =>

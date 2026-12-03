@@ -1,0 +1,23 @@
+[
+  {
+    "nome": "central-390",
+    "viewport": "390x844",
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "overflowHorizontal": false
+  },
+  {
+    "nome": "central-768",
+    "viewport": "768x1024",
+    "innerWidth": 768,
+    "scrollWidth": 768,
+    "overflowHorizontal": false
+  },
+  {
+    "nome": "central-1280",
+    "viewport": "1280x900",
+    "innerWidth": 1280,
+    "scrollWidth": 1280,
+    "overflowHorizontal": false
+  }
+]

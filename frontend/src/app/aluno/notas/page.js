@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getNotasAluno, getAtividadesDoAluno, getEntregasDoAluno, getRedacaoAluno } from '@/lib/firebase-aluno';
 import { AtividadeJogoCard } from '@/components/aula-gamificada/AtividadeJogoCard';
 import { AcessoAulaGamificada } from '@/components/aula-gamificada/AcessoAulaGamificada';
+import { FormularioPortalCard } from '@/components/formularios/FormularioPortalCard';
+import { classificarFormulariosPortal } from '@/dominio/formularios/portal';
 import { DevolutivasAluno } from '@/components/aluno/DevolutivasAluno';
 import { montarHistoricoFeedback, rotuloPeriodo } from '@/dominio/atividades/correcaoManual';
 import { BimestreCard } from '@/components/aluno/BimestreCard';
@@ -89,6 +91,11 @@ export default function AlunoNotasPage() {
   const [atividades, setAtividades] = useState([]);
   const [jogos, setJogos] = useState([]);
   const [erroJogos, setErroJogos] = useState(false);
+  const [formularios, setFormularios] = useState([]);
+  const [cursorFormularios, setCursorFormularios] = useState(null);
+  const [carregandoMaisForms, setCarregandoMaisForms] = useState(false);
+  const [erroFormularios, setErroFormularios] = useState(false);
+  const [tentativaFormularios, setTentativaFormularios] = useState(0);
   const [entregas, setEntregas] = useState([]);
   const [tokens, setTokens] = useState({});
   const [loading, setLoading] = useState(true);
@@ -99,6 +106,15 @@ export default function AlunoNotasPage() {
   const [falhas, setFalhas] = useState({});
   const [recarregando, setRecarregando] = useState(false);
   const [tentativa,setTentativa]=useState(0);
+  const vivoRef = useRef(true);
+  const carregandoMaisFormsRef = useRef(false);
+
+  useEffect(() => {
+    vivoRef.current = true;
+    return () => {
+      vivoRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const raw = sessionStorage.getItem('aluno_login');
@@ -166,6 +182,64 @@ export default function AlunoNotasPage() {
       .finally(() => { if (aindaAtual()) { setLoading(false); setRecarregando(false); } });
     return () => { ativo = false; };
   }, [router,tentativa]);
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem('aluno_login');
+    if (!raw) return;
+    let ativo = true;
+    const aindaAtual = () => ativo && vivoRef.current && sessionStorage.getItem('aluno_login') === raw;
+    fetch('/api/aluno/formularios')
+      .then(async (res) => {
+        if (!aindaAtual()) return null;
+        if (!res.ok) throw new Error('Falha ao carregar formulários');
+        const data = await res.json();
+        if (!aindaAtual()) return null;
+        return data;
+      })
+      .then((data) => {
+        if (!aindaAtual() || !data) return;
+        setFormularios(Array.isArray(data?.formularios) ? data.formularios : []);
+        setCursorFormularios(data?.proximoCursor || null);
+        setErroFormularios(false);
+      })
+      .catch(() => {
+        if (!aindaAtual()) return;
+        setErroFormularios(true);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [tentativa, tentativaFormularios]);
+
+  const carregarMaisFormularios = async () => {
+    if (!cursorFormularios || carregandoMaisForms || carregandoMaisFormsRef.current) return;
+    const rawInicial = sessionStorage.getItem('aluno_login');
+    if (!rawInicial) return;
+    const cursorAtual = cursorFormularios;
+    const aindaAtual = () => vivoRef.current && sessionStorage.getItem('aluno_login') === rawInicial;
+
+    carregandoMaisFormsRef.current = true;
+    setCarregandoMaisForms(true);
+    try {
+      const res = await fetch(`/api/aluno/formularios?cursor=${encodeURIComponent(cursorAtual)}`);
+      if (!aindaAtual()) return;
+      if (!res.ok) throw new Error('Falha ao carregar mais formulários');
+      const data = await res.json();
+      if (!aindaAtual()) return;
+      const novos = Array.isArray(data?.formularios) ? data.formularios : [];
+      setFormularios((prev) => {
+        const vistos = new Set(prev.map((item) => item.aplicacaoId));
+        return [...prev, ...novos.filter((item) => !vistos.has(item.aplicacaoId))];
+      });
+      setCursorFormularios(data?.proximoCursor || null);
+      setErroFormularios(false);
+    } catch {
+      if (aindaAtual()) setErroFormularios(true);
+    } finally {
+      carregandoMaisFormsRef.current = false;
+      if (aindaAtual()) setCarregandoMaisForms(false);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -243,7 +317,12 @@ export default function AlunoNotasPage() {
     return !entrega && prazo && prazo < agora;
   });
 
-  const abaMap = { pendentes, realizadas, encerradas };
+  const formsPorAba = classificarFormulariosPortal(formularios);
+  const todasPendentes = [...pendentes, ...formsPorAba.pendentes];
+  const todasRealizadas = [...realizadas, ...formsPorAba.realizadas];
+  const todasEncerradas = [...encerradas, ...formsPorAba.encerradas];
+
+  const abaMap = { pendentes: todasPendentes, realizadas: todasRealizadas, encerradas: todasEncerradas };
   const abaAtual = abaMap[abaAtv] || [];
 
   return (
@@ -375,19 +454,20 @@ export default function AlunoNotasPage() {
         <DevolutivasAluno historico={historicoAtividades} />
 
         {/* Atividades Online */}
-        {(atividadesVisiveis.length > 0 || erroJogos) && (
+        {(atividadesVisiveis.length > 0 || formularios.length > 0 || Boolean(cursorFormularios) || erroJogos || erroFormularios) && (
           <div>
             <h2 className="text-xs font-extrabold text-[#5b4b86] uppercase tracking-wider mb-3 font-head">
               Atividades e Tarefas
             </h2>
 
             {erroJogos && <AvisoSecao onRetry={()=>setTentativa(n=>n+1)} tentando={recarregando}>Não foi possível carregar os jogos avaliativos. Tente novamente.</AvisoSecao>}
+            {erroFormularios && <AvisoSecao onRetry={()=>setTentativaFormularios(n=>n+1)} tentando={recarregando}>Alguns formulários estão indisponíveis agora. Suas notas e jogos continuam preservados.</AvisoSecao>}
             {/* Abas */}
             <div className="flex gap-1.5 mb-4 bg-white border border-[#e2d9f7] rounded-2xl p-1 shadow-2xs">
               {[
-                { key: 'pendentes', label: 'Pendentes', count: pendentes.length },
-                { key: 'realizadas', label: 'Realizadas', count: realizadas.length },
-                { key: 'encerradas', label: 'Encerradas', count: encerradas.length },
+                { key: 'pendentes', label: 'Pendentes', count: todasPendentes.length },
+                { key: 'realizadas', label: 'Realizadas', count: todasRealizadas.length },
+                { key: 'encerradas', label: 'Encerradas', count: todasEncerradas.length },
               ].map(({ key, label, count }) => (
                 <button
                   key={key}
@@ -413,10 +493,14 @@ export default function AlunoNotasPage() {
             <div className="space-y-3">
               {abaAtual.length === 0 ? (
                 <p className="text-xs text-[#6e5f94] text-center py-8 bg-white border border-dashed border-[#e2d9f7] rounded-2xl">
-                  {falhas.atividades || falhas.entregas ? 'Não foi possível confirmar todas as atividades desta categoria. Tente novamente.' : 'Nenhuma atividade nesta categoria.'}
+                  {falhas.atividades || falhas.entregas
+                    ? 'Não foi possível confirmar todas as atividades desta categoria. Tente novamente.'
+                    : cursorFormularios
+                      ? 'Ainda há mais páginas de formulários para verificar. Clique em "Carregar mais formulários" abaixo.'
+                      : 'Nenhuma atividade nesta categoria.'}
                 </p>
               ) : (
-                abaAtual.map(atv => atv.salaCodigo ? <AtividadeJogoCard key={atv.id} atividade={atv} /> : (
+                abaAtual.map(atv => atv.origem === 'central_formularios' ? <FormularioPortalCard key={`cf_${atv.aplicacaoId}`} item={atv} /> : atv.salaCodigo ? <AtividadeJogoCard key={atv.id} atividade={atv} /> : (
                   <AtividadeCard
                     key={atv.id}
                     atividade={atv}
@@ -426,6 +510,18 @@ export default function AlunoNotasPage() {
                 ))
               )}
             </div>
+            {cursorFormularios && (
+              <div className="mt-3 text-center">
+                <button
+                  type="button"
+                  disabled={carregandoMaisForms}
+                  onClick={carregarMaisFormularios}
+                  className="rounded-xl border border-[#e2d9f7] bg-white px-4 py-2 text-xs font-bold text-[#25104a]"
+                >
+                  {carregandoMaisForms ? 'Carregando...' : 'Carregar mais formulários'}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

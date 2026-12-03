@@ -3,6 +3,7 @@ import { atualizarResponsavelConsumo, executarComResponsavelConsumo, executarSem
 import { validarAplicacao, salaIndividual } from '@/dominio/aula-gamificada/aplicacaoAtividade';
 import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala, editarSalaCompleta } from './CicloAtividadesService';
 import { PlanejamentoService, planoPath } from './PlanejamentoService';
+import { AdaptacaoVariantesService } from './AdaptacaoVariantesService';
 import { validarVinculoPlano } from '@/dominio/aula-gamificada/planos';
 import { validarExperienciaSala } from '@/dominio/aula-gamificada/sala';
 import { consolidarNatacao, pontosAcerte } from '@/dominio/aula-gamificada/corrida';
@@ -32,6 +33,12 @@ import {
   validarQuestao,
   validarResposta,
 } from "@/dominio/aula-gamificada/questoes";
+import {
+  gerarVariantesDeterministicas,
+  hashFonteQuestao,
+  resolverQuestaoParaModalidade,
+  validarPadraoQuatroAlternativas,
+} from "@/dominio/aula-gamificada/variantes";
 import {
   montarPromptGeracao,
   normalizarRespostaIA,
@@ -97,16 +104,18 @@ export class AulaGamificadaService {
   constructor({
     store,
     ia = null,
+    iaVariantes = null,
     agora = Date.now,
     gerarId = () => crypto.randomUUID(),
     gerarCodigo,
     diagnostico,
     idParticipante = (turmaId, alunoId) => `${turmaId}:${alunoId}`,
   }) {
-    Object.assign(this, { store, ia, agora, gerarId, gerarCodigo, idParticipante });
+    Object.assign(this, { store, ia, iaVariantes, agora, gerarId, gerarCodigo, idParticipante });
     this.leitura = new EstadoLeituraService({ store, agora, diagnostico });
     this.store = this.leitura;
     this.planejamento = new PlanejamentoService({ store, agora, gerarId, ia, lerTurmas: (uid, reader) => this.turmas(uid, reader) });
+    this.adaptacao = new AdaptacaoVariantesService({ store: this.store, ia: iaVariantes, agora, gerarId });
   }
 
   docente(ator) {
@@ -131,6 +140,9 @@ export class AulaGamificadaService {
   listarPlanos(ator) { return this.planejamento.listarPlanos(ator); }
   obterPlano(ator, id) { return this.planejamento.obterPlano(ator, id); }
   salvarPlano(ator, body) { return this.planejamento.salvarPlano(ator, body); }
+  prepararVariantes(ator, opcoes) { return this.adaptacao.prepararVariantes(ator, opcoes); }
+  aprovarVariantes(ator, questaoId, body) { return this.adaptacao.aprovarVariantes(ator, questaoId, body); }
+  previaRetroativa(ator) { return this.adaptacao.previaRetroativa(ator); }
 
   async catalogo(ator) {
     const uid = this.docente(ator);
@@ -203,13 +215,13 @@ export class AulaGamificadaService {
     return { questoes };
   }
 
-  async salvarQuestao(ator, body) {
+  async salvarQuestao(ator, body, opcoes = {}) {
     const uid = this.docente(ator);
     if (!body || typeof body !== "object")
       throw falha(422, "Dados da questão inválidos.");
     const requestId = idRequisicao(body.requestId);
     const chave = hashRequisicao("questao", uid, requestId);
-    return this.store.transaction(async (tx) => {
+    const salvo = await this.store.transaction(async (tx) => {
       const anterior = await tx.get(requisicaoPath(uid, chave));
       if (anterior) return copia(anterior.resposta);
 
@@ -264,6 +276,24 @@ export class AulaGamificadaService {
       questao.professorId = uid;
       validarQuestao(questao);
 
+      const ehLegadoForaPadrao4 =
+        existente &&
+        existente.tipo === "multipla_escolha" &&
+        Array.isArray(existente.alternativas) &&
+        existente.alternativas.length !== 4 &&
+        (questao.alternativas?.length || 0) === existente.alternativas.length;
+      if (questao.tipo === "multipla_escolha") {
+        validarPadraoQuatroAlternativas(questao, {
+          exigirQuatro: !ehLegadoForaPadrao4,
+        });
+      }
+
+      const familia = gerarVariantesDeterministicas(questao);
+      questao.familiaId = familia.familiaId;
+      questao.origemQuestaoId = familia.origemQuestaoId;
+      questao.hashFonte = familia.hashFonte;
+      questao.variantes = familia.variantes;
+
       const resposta = { questao };
       tx.set(questaoPath(uid, questao.id), questao);
       tx.set(requisicaoPath(uid, chave), {
@@ -274,6 +304,21 @@ export class AulaGamificadaService {
       });
       return resposta;
     });
+
+    if (opcoes?.configIA?.apiKey && this.iaVariantes && salvo?.questao?.id) {
+      try {
+        const adaptado = await this.adaptacao.prepararVariantes(ator, {
+          questaoId: salvo.questao.id,
+          configIA: opcoes.configIA,
+          requestId: `auto_${requestId}`,
+          signal: opcoes.signal,
+        });
+        if (adaptado?.questao) return { questao: adaptado.questao };
+      } catch {
+        // Origem preservada em rascunho se a IA falhar.
+      }
+    }
+    return salvo;
   }
 
   async revisarQuestao(ator, id, body) {
@@ -296,12 +341,42 @@ export class AulaGamificadaService {
 
       validarParaRevisao(existente);
       const agora = this.agora();
-      const questao = {
+      const proximaRevisao = existente.revision + 1;
+      const baseQuestao = {
         ...existente,
         status: "revisada",
-        revision: existente.revision + 1,
+        revision: proximaRevisao,
         revisadaEmMs: agora,
         atualizadoEmMs: agora,
+      };
+      const familia = existente.variantes
+        ? {
+            familiaId: existente.familiaId || `fam_${existente.id}`,
+            origemQuestaoId: existente.origemQuestaoId || existente.id,
+            hashFonte: hashFonteQuestao(baseQuestao),
+            variantes: { ...existente.variantes },
+          }
+        : gerarVariantesDeterministicas(baseQuestao);
+      for (const [fmt, v] of Object.entries(familia.variantes || {})) {
+        if (v && v.hashFonte === familia.hashFonte) {
+          familia.variantes[fmt] = { ...v, revisaoFonte: proximaRevisao };
+        }
+      }
+      if (familia.variantes?.[existente.tipo]) {
+        familia.variantes[existente.tipo] = {
+          ...familia.variantes[existente.tipo],
+          status: "pronta",
+          aprovada: true,
+          revisaoFonte: proximaRevisao,
+          hashFonte: familia.hashFonte,
+        };
+      }
+      const questao = {
+        ...baseQuestao,
+        familiaId: familia.familiaId,
+        origemQuestaoId: familia.origemQuestaoId,
+        hashFonte: familia.hashFonte,
+        variantes: familia.variantes,
       };
       const resposta = { questao };
       tx.set(questaoPath(uid, questaoId), questao);
@@ -363,8 +438,12 @@ export class AulaGamificadaService {
           throw falha(404, "Uma das questões não está no banco do professor.");
         if (questao.status !== "revisada")
           throw falha(422, "Revise as questões antes de criar a sala.");
-        validarTipoModalidade(modalidade, questao.tipo);
-        questoes.push(questao);
+        const resolvida = resolverQuestaoParaModalidade(questao, modalidade, {
+          exigirAprovada: true,
+        });
+        const questaoAplicada = resolvida ? resolvida.questao : questao;
+        validarTipoModalidade(modalidade, questaoAplicada.tipo);
+        questoes.push(questaoAplicada);
       }
 
       if (aplicacao.modoAplicacao === "remota" && questoes.some(q => q.tipo === "resposta_aberta")) throw falha(422, "Respostas abertas exigem correção por rodada ao vivo. Use questões objetivas na aplicação remota.");

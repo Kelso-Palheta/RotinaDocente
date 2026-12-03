@@ -1,0 +1,107 @@
+[
+  {
+    "turmaAlunos": 1,
+    "publicacao": {
+      "leituras": 3,
+      "gravacoes": 5,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "prof-1",
+      "tipoAtor": "professor"
+    },
+    "envioAluno": {
+      "leituras": 7,
+      "gravacoes": 2,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "alu_cc6a7fcc2e5c6abcc26f",
+      "tipoAtor": "aluno"
+    },
+    "replayAluno": {
+      "leituras": 7,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    },
+    "acompanhamentoDocente": {
+      "leituras": 3,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    }
+  },
+  {
+    "turmaAlunos": 30,
+    "publicacao": {
+      "leituras": 3,
+      "gravacoes": 34,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "prof-1",
+      "tipoAtor": "professor"
+    },
+    "envioAluno": {
+      "leituras": 7,
+      "gravacoes": 2,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "alu_cc6a7fcc2e5c6abcc26f",
+      "tipoAtor": "aluno"
+    },
+    "replayAluno": {
+      "leituras": 7,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    },
+    "acompanhamentoDocente": {
+      "leituras": 3,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    }
+  },
+  {
+    "turmaAlunos": 60,
+    "publicacao": {
+      "leituras": 3,
+      "gravacoes": 64,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "prof-1",
+      "tipoAtor": "professor"
+    },
+    "envioAluno": {
+      "leituras": 7,
+      "gravacoes": 2,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": "alu_cc6a7fcc2e5c6abcc26f",
+      "tipoAtor": "aluno"
+    },
+    "replayAluno": {
+      "leituras": 7,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    },
+    "acompanhamentoDocente": {
+      "leituras": 3,
+      "gravacoes": 0,
+      "exclusoes": 0,
+      "modulo": "atividades",
+      "atorUid": null,
+      "tipoAtor": null
+    }
+  }
+]

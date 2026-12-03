@@ -1,0 +1,7 @@
+{
+  "arquivo": "tests/integration/questoes_multijogo_emulador_real.test.js",
+  "prazoMs": 30000,
+  "unicaMudanca": "prazo do único it; demais bytes preservados",
+  "sha256Antes": "2c1a30863d7308d423a29ee9ebdef35f03502fb44877151205dc219bd01f00d2",
+  "sha256Depois": "eb6ed49dc20a73022e9b4ab62c8386859bd8f7d783d578ba8b345eb0f85ce339"
+}

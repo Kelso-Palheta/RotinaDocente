@@ -1,0 +1,40 @@
+import React from 'react';
+import { it, expect, vi, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import PaginaEditar from '@/app/avaliacoes/[id]/page';
+import PortalAluno from '@/app/aluno/notas/page';
+import { criarModeloJogosEstudantes } from '@/dominio/formularios/modelosJogosEscolares';
+const ctx = vi.hoisted(() => ({ user:{uid:'prof-A'}, loading:false }));
+const router = vi.hoisted(() => ({push:vi.fn(),replace:vi.fn()}));
+vi.mock('@/lib/auth-context', () => ({useAuth:() => ctx}));
+vi.mock('@/components/formularios/authDocenteCliente', () => ({obterHeadersDocente:async u => ({Authorization:`Bearer ${u.uid}`})}));
+vi.mock('../../../frontend/node_modules/next/navigation.js', () => ({useParams:() => ({id:'form-1'}),useRouter:() => router}));
+vi.mock('@/components/aula-gamificada/AcessoAulaGamificada', () => ({AcessoAulaGamificada:() => null}));
+vi.mock('@/lib/aluno/boletim-pdf', () => ({generateBoletimPDF:vi.fn()}));
+afterEach(() => {cleanup();vi.restoreAllMocks();sessionStorage.clear();ctx.user={uid:'prof-A'};});
+it('JSON tardio de salvar não restaura formulário privado após troca de conta', async () => {
+  const form = {...criarModeloJogosEstudantes('form-1'),titulo:'Privado da conta A',revisao:1};
+  let resolverJson;
+  vi.spyOn(globalThis,'fetch').mockImplementation(async (url,opts={}) => {
+    if (opts.method==='PATCH') return {ok:true,json:() => new Promise(resolve => {resolverJson=resolve;})};
+    if (String(url).includes('/turmas')) return Response.json({turmas:[]});
+    return new Headers(opts.headers).get('Authorization')==='Bearer prof-A' ? Response.json({formulario:form}) : Response.json({message:'Acesso negado'},{status:403});
+  });
+  const view=render(<PaginaEditar />);
+  await screen.findByLabelText('Título do formulário');
+  fireEvent.click(screen.getByRole('button',{name:'Salvar rascunho'}));
+  await waitFor(() => expect(resolverJson).toBeTypeOf('function'));
+  ctx.user={uid:'prof-B'};
+  await act(async () => view.rerender(<PaginaEditar />));
+  await screen.findByRole('alert');
+  await act(async () => resolverJson({formulario:{...form,revisao:2}}));
+  expect(screen.queryAllByDisplayValue('Privado da conta A')).toHaveLength(0);
+});
+it('Portal oferece continuação quando página vazia ainda tem cursor', async () => {
+  sessionStorage.setItem('aluno_login',JSON.stringify({professorUid:'prof-A',turmaId:'t1',alunoId:'al1',nome:'Sintético'}));
+  const f=vi.spyOn(globalThis,'fetch').mockImplementation(async url => String(url).includes('/api/aluno/formularios') ? Response.json({formularios:[],proximoCursor:'continuacao'}) : Response.json({notas:{bimestres:{},recuperacao:{}},atividades:[],jogos:[],entregas:[],tokens:{},falhas:{}}));
+  render(<PortalAluno />);
+  await waitFor(() => expect(f).toHaveBeenCalledTimes(2));
+  await act(async () => {});
+  expect(screen.queryByRole('button',{name:'Carregar mais formulários'})).toBeInTheDocument();
+});

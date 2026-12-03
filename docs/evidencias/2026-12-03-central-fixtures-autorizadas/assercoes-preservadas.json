@@ -1,0 +1,11 @@
+{
+  "arquivos": [
+    "tests/unit/components/aluno/BoletimFalhaSecao.test.jsx",
+    "tests/unit/components/aula-gamificada/PortalJogosAtividadesCiclo.test.jsx",
+    "tests/unit/components/redacao/PortalHistoricoRedacoes.test.jsx",
+    "tests/unit/components/revisao/PortalRetencao.test.jsx",
+    "tests/integration/central_formularios_revisao_paginacao.test.js"
+  ],
+  "assercoes_originais_literalmente_preservadas": true,
+  "mudancas": "Somente despacho das fixtures HTTP e simulação de cursor; nenhuma fonte produtiva alterada nesta tarefa."
+}

@@ -1,0 +1,15 @@
+# Antigravity — Questões multijogo Lote B, correção R1
+
+Projeto `/Users/kelsopalheta/Developer/RotinaDocente`. Leia AGENTS.md, spec multijogo, complemento das quatro alternativas e `docs/analises/2026-12-03-questoes-multijogo-lote-b-revisao.md` integralmente. Entrega não aprovada. Preservar Central, Apresentações, progressivo publicado e testes antigos.
+
+Prioridade M-R1: schema canônico usa respostaCorreta, cartas de pares{id,texto} e ordem em respostaCorreta. Não usar correta/ordem fictícios ou gerar undefined; SDK rejeita salvamento. Corrigir todos os extratores, conversões, normalização, gabaritos e hash de fonte/revisão. Não esconder undefined com configuração global. Testar questões produzidas pelo normalizador real e persistência Admin local/emulador.
+
+Resolver M-R1..M-R8: pipeline comum automático manual/IA/importação, variantes agrupadas sem I/O em transação; padrão4 coerente inclusive prompt/validação e preservação dos legados; idempotência de geração/approval com hash de payload e reserva antes da IA; descarte de retorno concorrente que tentaria substituir aprovação; seletores criar/editar/planejar sala resolvendo variantes aprovadas; revisão docente REAL de textos/gabaritos/explicações com edição antes de aprovar; caminho utilizável de prévia retroativa/preparação dos formatos faltantes, inclusive contexto_insuficiente, sem inventar relações/cronologia/distratores.
+
+Executar inicialmente `tests/integration/questoes_multijogo_revisao_b.test.js` (7 RED). Não remover/inverter aceites; corrigir implementação e acrescentar novos testes para manual+IA+importação, SDK/emulador, concorrência e fluxo UI→HTTP→snapshot→resposta em TODOS os nove jogos. Não basta badge ou catálogo com nome da modalidade. Fonte e variantes devem ser válidas no mesmo contrato canônico; provar acertos/erros/gabarito e quatro alternativas no aluno dos jogos compatíveis.
+
+Não editar testes existentes sem autorização específica. Fixtures novas do autor usam formatos incorretos; informar quais adaptações de fixtures serão necessárias e preservar todas as verificações. Continuar correções independentes; não acrescentar compatibilidade fictícia ao domínio para acomodar mock errado.
+
+Preferência Gemini Free via camada/configuração existente, sem troca silenciosa, fanout por jogo, credencial persistida ou IA real nos testes. Salvar origem não pode depender de modelo disponível. Revisão/publicação dos derivados explícita; preservação de imagens/contexto, fontes, revisões, matrículas, isolamento de contas e snapshots passados. Cancelamento/troca de conta/resposta tardia não aplicam geração ao recurso errado.
+
+Atualizar specs/TASKS/conclusão/evidências e pendências com comandos e resultados honestos; medir tamanho de documento com variantes e amplificação de leituras/IA. Baseline5/5 e apresentações preservados. Dirigidos, regressões Lote A, suíte/build/lint/diffcheck, emulador demo e evidências390px/rede lenta. Entrega local para segunda revisão, SEM commit/push/deploy, dados reais, retroativo produtivo, migração, dependências novas ou alterações em notas/permissões globais.

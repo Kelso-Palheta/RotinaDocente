@@ -1,0 +1,4 @@
+03/12/2026 — validação local com firebase-admin real
+Aplicação demo-multijogo-revisao; db.batch().set(ref,{variantes:{multipla_escolha:{dados:{correta:undefined}}}}); nenhum commit executado.
+SDK rejeitou antes de rede: Value for argument "data" is not a valid Firestore document. Cannot use "undefined" as a Firestore value (found in field "variantes.multipla_escolha.dados.correta"). If you want to ignore undefined values, enable `ignoreUndefinedProperties`.
+Não habilitar essa opção para ocultar erro de schema.

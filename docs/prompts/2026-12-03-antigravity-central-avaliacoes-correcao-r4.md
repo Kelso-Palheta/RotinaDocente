@@ -1,0 +1,12 @@
+# Antigravity — Central de Avaliações, correção R4
+
+Projeto `/Users/kelsopalheta/Developer/RotinaDocente`. Ler AGENTS.md, specs e `docs/analises/2026-12-03-central-avaliacoes-quarta-revisao.md`. R3 corrigiu quatro cenários anteriores, mas dois bloqueios persistem. Preservar correções GREEN e todos os outros lotes.
+
+1. C-R11: página `/avaliacoes/[id]` revalida contexto antes de res.json(), porém chama setFormulario depois do JSON sem revalidar. RespostaJSON tardia do salvamento deA restaura dados privados após mudar paraB. Corrigir guarda no componente PAI após cada await e na desmontagem, para salvar/publicar e demais operações desse fluxo. Não basta remontar filho ou verificar contexto só após fetch. Provar respostaJSON pendente→troca de conta/recurso→403→JSONantigo resolve sem dados antigos reaparecerem.
+2. C-R5 Portal: seção em `/aluno/notas` precisa oferecer “Carregar mais formulários” quando há cursor mesmo com formularios:[] e nenhuma atividade/jogo. Isso ocorre legitimamente ao atingir orçamento de páginas de revogados antes de item ativo. Corrigir integração sem varredura/polling infinito; permitir continuação explícita, erro/retry e isolamento de conta. Provar API→Portal com página vazia+cursor→próxima página ativa.
+
+Executar `tests/unit/components/CentralFormulariosQuartaRevisao.test.jsx` (2 RED); corrigir implementação mantendo aceites. Manter todos os testes das revisões anteriores GREEN, inclusive wrapper Django, revogar/encerrar→ler resposta, troca de conta, publicação não salva e paginação entre professores. Ampliar integração para o orçamento real de rodadas sem mock que já entrega o resultado final.
+
+Atualização posterior: o usuário autorizou somente as quatro fixtures antigas de Portal + store de paginação. As cinco foram adaptadas neste chat, preservando literalmente todas as asserções;60 dirigidos da Central/Portal passaram. Ver `docs/analises/2026-12-03-central-fixtures-autorizadas.md`. Não ampliar essa autorização para testes Multijogo ou outros arquivos, nem retirar testes/relaxar asserções.
+
+Atualizar TASKS/conclusão/evidências e pendências. Dirigidos/suíte/build/lint/diffcheck/emulador demo, hashes9/9 e5/5, sem IA real. Entrega local para nova revisão; sem commit/push/deploy, dependências, dados reais, notas/Diário ou regras globais. Não misturar multijogo/apresentações. Índices/homologação autenticada seguem etapas posteriores ao aceite.

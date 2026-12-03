@@ -289,6 +289,21 @@ export default function Dashboard() {
         </div>
 
         <AcessoAulaGamificada />
+        {(temAcessoAoModulo(perfil, "atividades") || temAcessoAoModulo(perfil, "planejamento")) && (
+          <div className="rounded-2xl border border-[#e2d9f7] bg-white p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div>
+              <h3 className="font-head font-bold text-sm text-[#25104a]">Central de Avaliações e Formulários</h3>
+              <p className="text-xs text-[#5b4b86]">Crie formulários pedagógicos, escalas e autoavaliações sem nota oficial.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.push('/avaliacoes')}
+              className="btn-brand-primary px-4 py-2 rounded-xl text-xs font-bold"
+            >
+              Abrir Central de Avaliações
+            </button>
+          </div>
+        )}
 
         {/* Seção de Módulos */}
         <div>

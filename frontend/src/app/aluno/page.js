@@ -29,6 +29,15 @@ function interpretarSessaoAluno(snapshot) {
 }
 const sessaoAlunoServidor = () => '';
 
+const destinoInternoSeguro = () => {
+  if (typeof window === 'undefined') return '/aluno/notas';
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (!next || !/^\/aluno(\/[\w-]+)*$/.test(next) || /loginKey|token|segredo/i.test(next)) {
+    return '/aluno/notas';
+  }
+  return next;
+};
+
 export default function AlunoLoginPage() {
   const [login, setLogin] = useState('');
   const [erro, setErro] = useState('');
@@ -112,7 +121,8 @@ export default function AlunoLoginPage() {
             loginKey: dados.loginKey
           }));
         }
-        router.push('/aluno/notas');
+        const destino = destinoInternoSeguro();
+        router.push(destino);
       } else {
         // Se tiver múltiplos professores, exibe a lista para seleção
         setAlunoBase({ login: valor, nome: dados.nome, loginKey: dados.loginKey });
@@ -143,7 +153,7 @@ export default function AlunoLoginPage() {
         openRedacao
       }));
     }
-    router.push('/aluno/notas');
+    router.push(openRedacao ? '/aluno/notas' : destinoInternoSeguro());
   };
 
   return (

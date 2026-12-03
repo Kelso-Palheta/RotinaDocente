@@ -1,0 +1,22 @@
+CSS: [
+  '/_next/static/chunks/3squ_1n4eg8ki.css (783 B)',
+  '/_next/static/chunks/3yyn2o960_c9e.css (170434 B)'
+]
+JS: [
+  '/_next/static/chunks/25yo66rc16_zk.js (30440 B)',
+  '/_next/static/chunks/1340pdeclge5f.js (229155 B)',
+  '/_next/static/chunks/25ponppw-ntlt.js (160521 B)',
+  '/_next/static/chunks/turbopack-077hmtqrhcoji.js (11199 B)',
+  '/_next/static/chunks/302megm1kelb8.js (19810 B)',
+  '/_next/static/chunks/07d2t0o2bpn_-.js (44313 B)',
+  '/_next/static/chunks/1xmhrhi9w4wms.js (125942 B)',
+  '/_next/static/chunks/27ru1xarcm4wy.js (551447 B)',
+  '/_next/static/chunks/1hvteqcfe-dla.js (28650 B)',
+  '/_next/static/chunks/1bpqnqvmjz1ag.js (21416 B)',
+  '/_next/static/chunks/2yj17fub-qi1q.js (29685 B)',
+  '/_next/static/chunks/2i8g0vfzlwf5w.js (55433 B)',
+  '/_next/static/chunks/1fl37e4wktdfy.js (123446 B)',
+  '/_next/static/chunks/0cz1d0mv5g_q7.js (112594 B)',
+  '/_next/static/chunks/2aogxmu4nbny0.js (13683 B)'
+]
+Total CSS bytes: 171217 Total JS bytes: 1557734

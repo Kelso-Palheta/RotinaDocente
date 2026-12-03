@@ -5,8 +5,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { EstadoVazio } from '@/components/ui/EstadoVazio';
 import { BarraAcoes } from '@/components/ui/BarraAcoes';
 import { FormularioQuestao } from './FormularioQuestao';
+import { PainelVariantesMultijogo } from './PainelVariantesMultijogo';
 import { RenderTextoSeguro } from './RenderTextoSeguro';
-import { gerarRequestId, revisarQuestao, salvarQuestao } from './api';
+import { adaptarQuestaoVariantes, buscarPreviaRetroativaQuestoes, gerarRequestId, revisarQuestao, salvarQuestao } from './api';
+import { getClientAIHeaders } from '@/utils/aiHeaders';
 import {
   DIFICULDADES,
   TIPOS_QUESTAO,
@@ -39,6 +41,8 @@ export function BancoQuestoes({
   const [erroEditor, setErroEditor] = useState(null);
   const [erroAcao, setErroAcao] = useState(null);
   const [avisoSucesso, setAvisoSucesso] = useState(null);
+  const [previaRetroativa, setPreviaRetroativa] = useState(null);
+  const [carregandoPrevia, setCarregandoPrevia] = useState(false);
 
   const montadoRef = useRef(true);
   const operacaoSalvarRef = useRef(null);
@@ -95,6 +99,23 @@ export function BancoQuestoes({
       operacaoSalvarRef.current = null;
       if (res?.questao) {
         onQuestaoAtualizada?.(res.questao);
+        const aiHeaders = getClientAIHeaders();
+        if (aiHeaders && aiHeaders['x-user-ai-key']) {
+          adaptarQuestaoVariantes({
+            id: res.questao.id,
+            formatos: ['multipla_escolha', 'pares', 'ordenacao'],
+            requestId: `auto_${requestId}`,
+            obterToken,
+          })
+            .then((ad) => {
+              if (montadoRef.current && ad?.questao) {
+                onQuestaoAtualizada?.(ad.questao);
+              }
+            })
+            .catch(() => {
+              // Origem já salva em segurança; falha de adaptação mantém origem intacta.
+            });
+        }
       }
       setEditando(null);
       onLimparTipoInicial?.();
@@ -130,6 +151,23 @@ export function BancoQuestoes({
       operacaoRevisarRef.current = null;
       if (res?.questao) {
         onQuestaoAtualizada?.(res.questao);
+        const aiHeaders = getClientAIHeaders();
+        if (aiHeaders && aiHeaders['x-user-ai-key']) {
+          adaptarQuestaoVariantes({
+            id: res.questao.id,
+            formatos: ['multipla_escolha', 'pares', 'ordenacao'],
+            requestId: `auto_${requestId}`,
+            obterToken,
+          })
+            .then((ad) => {
+              if (montadoRef.current && ad?.questao) {
+                onQuestaoAtualizada?.(ad.questao);
+              }
+            })
+            .catch(() => {
+              // Origem já salva em segurança; falha de adaptação mantém origem intacta.
+            });
+        }
       }
       setAvisoSucesso('Aprovação concluída e liberada para uso em salas ao vivo.');
     } catch (err) {
@@ -151,17 +189,52 @@ export function BancoQuestoes({
             Somente itens com revisão docente aprovada entram em sala; editar conteúdo ou gabarito retorna para rascunho.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setErroEditor(null);
-            setEditando({ __novo: true, tipo: 'multipla_escolha' });
-          }}
-          className="min-h-11 rounded-xl bg-[#6315D9] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#5411B8]"
-        >
-          + Nova questão manual
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={carregandoPrevia}
+            onClick={async () => {
+              setCarregandoPrevia(true);
+              setErroAcao(null);
+              try {
+                const res = await buscarPreviaRetroativaQuestoes({ obterToken });
+                if (montadoRef.current) setPreviaRetroativa(res);
+              } catch (e) {
+                if (montadoRef.current) setErroAcao(e?.message || 'Não foi possível gerar a prévia retroativa.');
+              } finally {
+                if (montadoRef.current) setCarregandoPrevia(false);
+              }
+            }}
+            className="min-h-11 rounded-xl border border-[#E2D9F7] bg-white px-4 py-2 text-sm font-bold text-[#25104A] transition hover:bg-[#F3EDFF] disabled:opacity-50"
+          >
+            {carregandoPrevia ? 'Analisando acervo...' : 'Prévia retroativa do acervo'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setErroEditor(null);
+              setEditando({ __novo: true, tipo: 'multipla_escolha' });
+            }}
+            className="min-h-11 rounded-xl bg-[#6315D9] px-4 py-2 text-sm font-extrabold text-white transition hover:bg-[#5411B8]"
+          >
+            + Nova questão manual
+          </button>
+        </div>
       </BarraAcoes>
+
+      {previaRetroativa && (
+        <div className="rounded-2xl border border-[#E2D9F7] bg-[#FBF9FF] p-4 text-xs text-[#25104A] space-y-1">
+          <p className="font-extrabold">
+            Prévia retroativa (somente leitura): {previaRetroativa.totalOriginais} questões analisadas
+          </p>
+          <p>
+            Múltipla escolha: {previaRetroativa.resumoPorTipo?.multipla_escolha || 0} · Pares:{' '}
+            {previaRetroativa.resumoPorTipo?.pares || 0} · Ordenação:{' '}
+            {previaRetroativa.resumoPorTipo?.ordenacao || 0} · Abertas:{' '}
+            {previaRetroativa.resumoPorTipo?.resposta_aberta || 0}
+          </p>
+        </div>
+      )}
 
       {avisoSucesso && (
         <p role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900">
@@ -358,6 +431,15 @@ export function BancoQuestoes({
               </div>
 
               <PublicacaoRevisao key={`${q.id}:${q.revision}`} questao={q} turmas={turmas} obterToken={obterToken} onAtualizar={onQuestaoAtualizada} />
+              <PainelVariantesMultijogo
+                questao={q}
+                obterToken={obterToken}
+                onAtualizar={onQuestaoAtualizada}
+                onEditar={(item) => {
+                  setErroEditor(null);
+                  setEditando(item);
+                }}
+              />
               <div className="text-base font-bold text-[#25104A]">
                 <RenderTextoSeguro texto={q.enunciado} />
               </div>

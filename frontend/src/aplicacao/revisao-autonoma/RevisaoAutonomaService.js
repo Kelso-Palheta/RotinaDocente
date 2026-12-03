@@ -4,6 +4,7 @@ import { MODALIDADES, obterModalidade } from '@/dominio/aula-gamificada/modalida
 import { criarSessaoJogos, projetarJogos, resumoJogos, aplicarAcaoJogos } from './sessaoJogos';
 import { embaralhar, falha, idPadrao, inteiroFaixa, segmento, textoObrigatorio } from '@/dominio/aula-gamificada/comum';
 import { validarParaRevisao } from '@/dominio/aula-gamificada/questoes';
+import { resolverQuestaoParaModalidade } from '@/dominio/aula-gamificada/variantes';
 import {
   configuracaoValida,
   distribuirReforco,
@@ -24,7 +25,12 @@ const raiz = key => `revisaoAutonomaAlunos/${key}`;
 const sessaoPath = (key, id) => `${raiz(key)}/sessoes/${segmento(id, { max: 80 })}`;
 const questoesPath = uid => `aulaGamificadaDocentes/${uid}/questoes`;
 const publicada = (q, turmaId) => q?.status === 'revisada' && q.revisaoAutonomaLiberada === true && q.turmaIdsRevisaoAutonoma?.includes(String(turmaId));
-const elegivel = (q, turmaId, modo = null) => publicada(q, turmaId) && (modo ? obterModalidade(modo).tiposQuestoes.includes(q.tipo) && q.tipo !== 'resposta_aberta' : q.tipo === 'multipla_escolha');
+const elegivel = (q, turmaId, modo = null) => {
+  if (!publicada(q, turmaId)) return false;
+  if (!modo) return !!resolverQuestaoParaModalidade(q, 'quiz', { exigirAprovada: true });
+  const resolvida = resolverQuestaoParaModalidade(q, modo, { exigirAprovada: true });
+  return !!resolvida && resolvida.questao.tipo !== 'resposta_aberta';
+};
 
 export class RevisaoAutonomaService {
   constructor({ store, agora = Date.now, gerarId = idPadrao }) { this.store = store; this.agora = agora; this.gerarId = gerarId; }
@@ -64,7 +70,23 @@ export class RevisaoAutonomaService {
       if (q.status !== 'revisada') throw falha(422, 'Aprove a revisão da questão antes de liberar.');
       const turmas = await this.turmas(uid, tx);
       if (ids.some(id => !turmas.some(t => String(t.id) === id && !t.arquivada))) throw falha(403, 'Uma das turmas não pertence à sua conta.');
-      const questao = { ...q, turmaIdsRevisaoAutonoma: ids, revisaoAutonomaLiberada: ids.length > 0, revision: q.revision + 1, atualizadoEmMs: this.agora() };
+      const proximaRev = q.revision + 1;
+      const variantesAtualizadas = q.variantes ? { ...q.variantes } : undefined;
+      if (variantesAtualizadas) {
+        for (const [fmt, v] of Object.entries(variantesAtualizadas)) {
+          if (v && v.hashFonte === q.hashFonte) {
+            variantesAtualizadas[fmt] = { ...v, revisaoFonte: proximaRev };
+          }
+        }
+      }
+      const questao = {
+        ...q,
+        ...(variantesAtualizadas ? { variantes: variantesAtualizadas } : {}),
+        turmaIdsRevisaoAutonoma: ids,
+        revisaoAutonomaLiberada: ids.length > 0,
+        revision: proximaRev,
+        atualizadoEmMs: this.agora(),
+      };
       tx.set(`${questoesPath(uid)}/${id}`, questao);
       return { questao };
     });
@@ -82,13 +104,22 @@ export class RevisaoAutonomaService {
         v.professorUid,
         () => this.store.list(questoesPath(v.professorUid), [['revisaoAutonomaLiberada', '==', true]]),
       );
-      for (const q of banco.filter(q => publicada(q, turma.id) && ['multipla_escolha','pares','ordenacao'].includes(q.tipo))) {
+      for (const q of banco.filter(q => publicada(q, turma.id))) {
         const anoEscolar = q.anoEscolar ? String(q.anoEscolar).trim() : '';
         const item = { professorId: v.professorUid, turma: turma.nome || 'Minha turma', disciplina: q.disciplina, anoEscolar, conteudo: q.conteudo, dificuldade: q.dificuldade };
         const id = JSON.stringify(item);
-        if (q.tipo === 'multipla_escolha') grupos.set(id, { ...item, quantidade: (grupos.get(id)?.quantidade || 0) + 1 });
-        const chave = JSON.stringify([item,q.tipo]);
-        jogos.set(chave, { ...item, tipo:q.tipo, modalidades:MODALIDADES.filter(m => m.tiposQuestoes.includes(q.tipo)).map(m => m.id), quantidade:(jogos.get(chave)?.quantidade || 0)+1 });
+        const formas = [
+          ['multipla_escolha', 'quiz'],
+          ['pares', 'memoria'],
+          ['ordenacao', 'ordenacao'],
+        ];
+        for (const [tipo, modoRef] of formas) {
+          const resolvida = resolverQuestaoParaModalidade(q, modoRef, { exigirAprovada: true });
+          if (!resolvida) continue;
+          if (tipo === 'multipla_escolha') grupos.set(id, { ...item, quantidade: (grupos.get(id)?.quantidade || 0) + 1 });
+          const chave = JSON.stringify([item, tipo]);
+          jogos.set(chave, { ...item, tipo, modalidades: MODALIDADES.filter(m => m.tiposQuestoes.includes(tipo)).map(m => m.id), quantidade: (jogos.get(chave)?.quantidade || 0) + 1 });
+        }
       }
     }
     return { conteudos: [...grupos.values()], jogos:[...jogos.values()] };
@@ -216,7 +247,7 @@ export class RevisaoAutonomaService {
           q.conteudo === conteudo &&
           (estrategia === 'progressiva' ? ORDEM_NIVEIS.includes(q.dificuldade) : q.dificuldade === dificuldade) &&
           (!temSerie || String(q.anoEscolar ?? '').trim() === anoEscolar),
-        );
+        ).map(q => resolverQuestaoParaModalidade(q, modoJogo || 'quiz', { exigirAprovada: true })?.questao || q);
         let v2 = v2Pedido;
         let avatarOrigem = AVATAR_PADRAO;
         let estrategiaFinal = estrategia;

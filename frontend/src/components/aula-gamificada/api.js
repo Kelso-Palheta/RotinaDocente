@@ -119,6 +119,55 @@ export async function revisarQuestao({ id, expectedRevision, requestId, obterTok
   });
 }
 
+export async function adaptarQuestaoVariantes({ id, formatos, requestId, obterToken, signal, fetcher } = {}) {
+  return requisitar(`/questoes/${encodeURIComponent(id)}/adaptar`, {
+    method: 'POST',
+    body: {
+      formatos,
+      requestId: requestId || gerarRequestId('adaptar'),
+    },
+    obterToken,
+    incluirBYOK: true,
+    signal,
+    fetcher,
+  });
+}
+
+export async function aprovarVariantesQuestao({
+  id,
+  formatos,
+  edicoes,
+  versoesVariantes,
+  expectedRevision,
+  requestId,
+  obterToken,
+  signal,
+  fetcher,
+} = {}) {
+  return requisitar(`/questoes/${encodeURIComponent(id)}/variantes/aprovar`, {
+    method: 'POST',
+    body: {
+      formatos,
+      ...(edicoes && Object.keys(edicoes).length ? { edicoes } : {}),
+      ...(versoesVariantes && Object.keys(versoesVariantes).length ? { versoesVariantes } : {}),
+      expectedRevision,
+      requestId: requestId || gerarRequestId('aprovar_var'),
+    },
+    obterToken,
+    signal,
+    fetcher,
+  });
+}
+
+export async function buscarPreviaRetroativaQuestoes({ obterToken, signal, fetcher } = {}) {
+  return requisitar('/questoes/retroativo', {
+    method: 'GET',
+    obterToken,
+    signal,
+    fetcher,
+  });
+}
+
 export async function criarSala({ configuracao, requestId, obterToken, signal, fetcher } = {}) {
   return requisitar('/salas', {
     method: 'POST',
