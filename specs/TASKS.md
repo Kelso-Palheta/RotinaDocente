@@ -712,3 +712,11 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Conferir implementação atual e preparar evolução S1 geração/recuperação + S2 layouts/player com bibliotecas existentes, conforme continuidade autorizada. Spec `APRESENTACOES_EVOLUCAO_V2_SPEC.md`, plano `docs/plans/2026-12-02-apresentacoes-retomada-v2.md`, repasse `docs/prompts/2026-12-02-antigravity-apresentacoes-v2.md`.
 - [ ] Antigravity executar localmente com testes novos, sem alterar testes antigos/dependências/produção e sem IA real automática; S1 pode ser entregue antes de S2. Repasse preparado, não enviado automaticamente.
 - [ ] Revisão independente e homologação Gemini real por gesto do proprietário, seguidas de publicação autorizada. Não confundir testes simulados com disponibilidade da chave/projeto Free. Storage e recursos cinematográficos avançados continuam pendentes.
+
+
+## 03/12/2026 — Central de Avaliações/Formulários, Fase1 aprovada
+- [x] Auditoria de leitura e aprovação da Fase1 registradas; correção expressa do proprietário: avaliação pedagógica/reflexão sem nota, sem campo0–10, sem ranking e sem lançamento no Diário. Cadastro de turmas/alunos apenas consultado com autorização.
+- [x] Especificação, modelos, matriz CF-01..CF-15, plano e repasse preparados. Fontes: `CENTRAL_AVALIACOES_FASE1_SPEC.md`, `CENTRAL_AVALIACOES_MODELOS_JOGOS_ESCOLARES.md`, `CENTRAL_AVALIACOES_FASE1_TESTS_SPEC.md`, `docs/plans/2026-12-03-central-avaliacoes-fase1.md` e `docs/prompts/2026-12-03-antigravity-central-avaliacoes-fase1.md`.
+- [ ] Antigravity implementar localmente: construtor manual, modelos Comissão/Estudantes, aplicações por turma/prazo, Portal nas abas existentes, rascunhos/envios identificados e acompanhamento sem notas. Repasse pronto, não enviado automaticamente.
+- [ ] Testes novos TDD, segurança/rules/concorrência em emulador, consumo1/30/60 e capturas reais; revisão independente e homologação antes da publicação. Sem alterar testes antigos sem autorização específica.
+- [ ] IA transversal, gráficos, exportações, QRCode, pares/anonimato e instituições compartilhadas continuam fases futuras. Notas e integração de lançamento no Diário estão excluídas por decisão do usuário, não adiadas. Pendência de slides16:9 permanece separada.
