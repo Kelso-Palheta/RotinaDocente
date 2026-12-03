@@ -725,3 +725,9 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 ## 03/12/2026 — Multijogo e quatro alternativas
 - [x] Conferido código/specs: adaptação automática de novas questões/acervo para todos os jogos ainda pendente; múltipla escolha já é compartilhada entre modalidades compatíveis. Complemento registrado na spec e no repasse multijogo existente.
 - [ ] Lote B: preparar variantes de manual/IA/importação e prévia do acervo, com quatro alternativas como padrão em múltipla escolha e preservação das quatro nos jogos compatíveis. Sem inventar distratores, migrar produção ou alterar sessões históricas; revisão docente e testes por modalidade.
+
+## 03/12/2026 — Multijogo: quatro fixtures autorizadas
+- [x] Autorização específica recebida e aplicada somente às alternativas de banco, complementos, jogos e medição; nove linhas acrescentadas, IDs/gabaritos/asserções preservados.
+- [x] RED18 falhas reproduzidas; GREEN23/23 aprovados nos quatro arquivos.
+- [x] Suíte global:680 arquivos aprovados/12 ignorados;3204 testes aprovados/22 ignorados;zero falhas,EXIT0. Relatório `docs/analises/2026-12-03-multijogo-fixtures-autorizadas.md`.
+- [ ] Revisão R3 reserva/replay, prazo do emulador, homologação e publicação funcional continuam separados.

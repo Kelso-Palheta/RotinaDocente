@@ -81,6 +81,8 @@ const questaoBase = (extra = {}) => ({
   alternativas: [
     { id: 'A', texto: 'Evaporação' },
     { id: 'B', texto: 'Condensação' },
+    { id: 'C', texto: 'Precipitação' },
+    { id: 'D', texto: 'Infiltração' },
   ],
   respostaCorreta: 'B',
   explicacao: 'A condensação forma gotas.',

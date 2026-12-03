@@ -1042,3 +1042,6 @@ Aprovação de implementação local, ainda sem testes/código nesta preparaçã
 
 ### 03/12/2026 — Quatro alternativas multijogo (planejado)
 Nos novos testes de variantes/adaptação, cobrir quatro alternativas padrão para múltipla escolha manual/IA, importação preservada, uma correta e distratores não vazios/duplicados, IDs e embaralhamento até snapshot/UI de cada jogo compatível; legado2/3/>4 preservado, complementação revisável sem contexto não inventada, pares/ordenação sem imposição artificial de alternativas. Ainda não implementado; não alterar testes antigos sem autorização.
+
+### 03/12/2026 — Multijogo: quatro fixtures autorizadas
+Autorização expressa para acrescentar alternativas até quatro somente em `aula_gamificada_banco`, `aula_gamificada_complementos_revisao`, `aula_gamificada_jogos` e `aula_gamificada_medicao_leituras`. Nove linhas inseridas; comparação integral garante IDs, gabaritos e todas as asserções originais intactos. RED18 falhas; GREEN23/23 aprovados. Suíte global680 arquivos aprovados/12 ignorados,3204 testes aprovados/22 ignorados,zero falhas,EXIT0. Evidências em `docs/evidencias/2026-12-03-multijogo-fixtures-autorizadas/`. Nenhuma mudança em fonte produtiva, prazo ou verificações do emulador.

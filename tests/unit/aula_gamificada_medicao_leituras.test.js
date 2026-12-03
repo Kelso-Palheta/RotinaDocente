@@ -166,6 +166,8 @@ async function montarCenario(totalAlunos, totalRodadas = 5) {
         alternativas: [
           { id: 'A', texto: 'Opção A' },
           { id: 'B', texto: 'Opção B' },
+          { id: 'C', texto: 'Opção C' },
+          { id: 'D', texto: 'Opção D' },
         ],
         respostaCorreta: 'B',
         dificuldade: 'facil',

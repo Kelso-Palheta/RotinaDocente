@@ -1,0 +1,26 @@
+[
+  {
+    "arquivo": "tests/integration/aula_gamificada_banco.test.js",
+    "assercoesPreservadas": true,
+    "somenteAlternativasAcrescentadas": true,
+    "linhasAcrescentadas": 2
+  },
+  {
+    "arquivo": "tests/integration/aula_gamificada_complementos_revisao.test.js",
+    "assercoesPreservadas": true,
+    "somenteAlternativasAcrescentadas": true,
+    "linhasAcrescentadas": 4
+  },
+  {
+    "arquivo": "tests/integration/aula_gamificada_jogos.test.js",
+    "assercoesPreservadas": true,
+    "somenteAlternativasAcrescentadas": true,
+    "linhasAcrescentadas": 1
+  },
+  {
+    "arquivo": "tests/unit/aula_gamificada_medicao_leituras.test.js",
+    "assercoesPreservadas": true,
+    "somenteAlternativasAcrescentadas": true,
+    "linhasAcrescentadas": 2
+  }
+]

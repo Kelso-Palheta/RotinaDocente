@@ -89,6 +89,8 @@ describe('Complementos de revisão — presença vs. respondentes e proteção d
           alternativas: [
             { id: 'A', texto: 'Mitocôndria' },
             { id: 'B', texto: 'Ribossomo' },
+            { id: 'C', texto: 'Complexo golgiense' },
+            { id: 'D', texto: 'Retículo endoplasmático' },
           ],
           respostaCorreta: 'A',
           explicacao: 'Explicação 1',
@@ -111,6 +113,8 @@ describe('Complementos de revisão — presença vs. respondentes e proteção d
           alternativas: [
             { id: 'A', texto: 'Núcleo' },
             { id: 'B', texto: 'Lisossomo' },
+            { id: 'C', texto: 'Centríolo' },
+            { id: 'D', texto: 'Vacúolo' },
           ],
           respostaCorreta: 'A',
           explicacao: 'Explicação 2',

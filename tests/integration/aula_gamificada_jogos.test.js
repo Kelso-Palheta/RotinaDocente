@@ -79,6 +79,7 @@ const multipla = (numero = 1, gabarito = 'B') => ({
     { id: 'A', texto: 'Evaporação' },
     { id: 'B', texto: 'Condensação' },
     { id: 'C', texto: 'Precipitação' },
+    { id: 'D', texto: 'Infiltração' },
   ],
   respostaCorreta: gabarito,
 });
