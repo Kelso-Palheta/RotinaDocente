@@ -715,8 +715,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 
 
 ## 03/12/2026 — Central de Avaliações/Formulários, Fase1 aprovada
-- [x] Auditoria de leitura e aprovação da Fase1 registradas; correção expressa do proprietário: avaliação pedagógica/reflexão sem nota, sem campo0–10, sem ranking e sem lançamento no Diário. Cadastro de turmas/alunos apenas consultado com autorização.
+- [x] Auditoria de leitura e aprovação da Fase1 registradas; correção expressa do proprietário: avaliação pedagógica com critérios, escalas, reflexão e autoavaliação numérica opcional0–10; sem nota oficial, ranking acadêmico ou lançamento no Diário. Cadastro de turmas/alunos apenas consultado com autorização.
 - [x] Especificação, modelos, matriz CF-01..CF-15, plano e repasse preparados. Fontes: `CENTRAL_AVALIACOES_FASE1_SPEC.md`, `CENTRAL_AVALIACOES_MODELOS_JOGOS_ESCOLARES.md`, `CENTRAL_AVALIACOES_FASE1_TESTS_SPEC.md`, `docs/plans/2026-12-03-central-avaliacoes-fase1.md` e `docs/prompts/2026-12-03-antigravity-central-avaliacoes-fase1.md`.
-- [ ] Antigravity implementar localmente: construtor manual, modelos Comissão/Estudantes, aplicações por turma/prazo, Portal nas abas existentes, rascunhos/envios identificados e acompanhamento sem notas. Repasse pronto, não enviado automaticamente.
+- [ ] Antigravity implementar localmente: construtor manual, modelos Comissão/Estudantes, aplicações por turma/prazo, Portal nas abas existentes, rascunhos/envios identificados e acompanhamento sem notas oficiais. Repasse pronto, não enviado automaticamente.
 - [ ] Testes novos TDD, segurança/rules/concorrência em emulador, consumo1/30/60 e capturas reais; revisão independente e homologação antes da publicação. Sem alterar testes antigos sem autorização específica.
-- [ ] IA transversal, gráficos, exportações, QRCode, pares/anonimato e instituições compartilhadas continuam fases futuras. Notas e integração de lançamento no Diário estão excluídas por decisão do usuário, não adiadas. Pendência de slides16:9 permanece separada.
+- [ ] IA transversal, gráficos, exportações, QRCode, pares/anonimato e instituições compartilhadas continuam fases futuras. Notas oficiais e integração de lançamento no Diário estão excluídas por decisão do usuário, não adiadas. Pendência de slides16:9 permanece separada.

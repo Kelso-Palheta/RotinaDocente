@@ -4,11 +4,11 @@
 
 ## 1. Escopo e arquitetura
 
-Módulo nativo de formulários identificados e assíncronos. Professor cria manualmente, salva rascunho, publica versão imutável para uma turma, acompanha recebimento e lê respostas. Não há nota, pontuação acadêmica ou lançamento no Diário. Estudante abre pelas mesmas abas Pendentes/Realizadas/Encerradas do Portal, salva rascunho e envia sem professor conectado. Link direto também funciona após login e autorização; não concede acesso sozinho.
+Módulo nativo de formulários identificados e assíncronos. Professor cria manualmente, salva rascunho, publica versão imutável para uma turma, acompanha recebimento e lê respostas. Não há nota oficial, pontuação acadêmica ou lançamento no Diário. A avaliação pedagógica mantém critérios, escalas, autoavaliação e reflexão. Estudante abre pelas mesmas abas Pendentes/Realizadas/Encerradas do Portal, salva rascunho e envia sem professor conectado. Link direto também funciona após login e autorização; não concede acesso sozinho.
 
-Inclui: biblioteca com dois modelos e cópia/reutilização, editor de seções/perguntas, escalas1–5 com Não se aplica, seleção única/múltipla, texto curto/longo, prévia, prazo, destinatários, recebimento/pendências, histórico de publicação e encerramento. Uma aplicação pertence a uma turma; aplicar em outra turma reutiliza a versão, criando aplicação independente. Jogos Escolares é evento/modelo pedagógico, não sala do módulo Aula Gamificada.
+Inclui: biblioteca com dois modelos e cópia/reutilização, editor de seções/perguntas, escalas1–5 com Não se aplica, autoavaliação numérica opcional0–10, seleção única/múltipla, texto curto/longo, prévia, prazo, destinatários, recebimento/pendências, histórico de publicação e encerramento. Uma aplicação pertence a uma turma; aplicar em outra turma reutiliza a versão, criando aplicação independente. Jogos Escolares é evento/modelo pedagógico, não sala do módulo Aula Gamificada.
 
-Ficam nas fases posteriores: IA transversal, preenchimento autônomo, rubricas descritivas, gráficos/estatísticas de percepção, PDF/Excel, QRCode, avaliação entre pares, acesso público/anônimo e compartilhamento institucional. Não criar botões inoperantes desses recursos. Por correção expressa do proprietário, esta Central não é atividade com nota: não incluir campo0–10, nota final, peso de nota ou sincronização com o Diário, nem prometer essa integração como fase futura. Escalas1–5 são percepções pedagógicas; autoavaliação final é reflexiva textual. Não instalar bibliotecas novas ou depender de Google Forms. Sem upload ou Storage.
+Ficam nas fases posteriores: IA transversal, preenchimento autônomo, rubricas descritivas, gráficos/estatísticas de percepção, PDF/Excel, QRCode, avaliação entre pares, acesso público/anônimo e compartilhamento institucional. Não criar botões inoperantes desses recursos. Por esclarecimento expresso do proprietário, excluir nota oficial, peso acadêmico e sincronização com o Diário não reduz o valor da avaliação. Escalas1–5 e autoavaliação numérica opcional0–10 são instrumentos pedagógicos de percepção, acompanhados de reflexão textual; não convertê-los em nota oficial nem prometer lançamento no Diário como fase futura. Não instalar bibliotecas novas ou depender de Google Forms. Sem upload ou Storage.
 
 Reutilizar Next/React e fronteiras de domínio/aplicação/infraestrutura. Domínio puro em `frontend/src/dominio/formularios`; casos de uso em `aplicacao/formularios`; HTTP/auth/store em `infraestrutura/formularios`; componentes em `components/formularios`. Reutilizar cadastros e autenticação verificada existentes, não duplicar professores/turmas/alunos ou instanciar salas fictícias para usar seus métodos. A integração com o Diário limita-se à leitura autorizada do cadastro existente de turmas/alunos, sem escrever atividades ou notas nele.
 
@@ -25,6 +25,7 @@ Tipos fechados de pergunta:
 | `selecao_unica` |ID de opção existente|
 | `selecao_multipla` |IDs únicos existentes; opção exclusiva incompatível com demais|
 | `escala` |inteiro1–5 OU `{naoSeAplica:true}` quando autorizado pela pergunta|
+| `autoavaliacao` |número finito de0 a10, com no máximo2 casas decimais; percepção declarada pelo respondente, sem conversão em nota oficial|
 
 Cada pergunta tem enunciado, ajuda opcional, `obrigatoria` e tipo. Opções têm IDs estáveis, texto e marca exclusiva opcional. Não usar índices da posição como identidade da resposta. Não aceitar HTML/JS, tipos desconhecidos, IDs duplicados/proibidos, valores fora da faixa, coerções como `'NaN'`, campos de nota oficial ou respostas a perguntas inexistentes. `Não se aplica` é diferente de pergunta omitida e de zero; satisfaz obrigatório somente quando permitido. Omissão de opcional é aceita e não recebe valor inventado.
 
@@ -97,7 +98,7 @@ Integrar cards nas abas já existentes em `/aluno/notas` com `origem:'central_fo
 
 ## 7. Recebimento, custos e medidas
 
-Acompanhamento é de participação e reflexão, sem nota, ranking ou cálculo de desempenho acadêmico. Fase1 mostra destinatários previstos, recebidos, pendentes e indisponíveis por revogação/matrícula removida, com regras explícitas e sem negativos. Snapshot de publicação é histórico; autorização atual prevalece para novos envios. Leitura individual de respostas só pelo professor e com paginação; não há média, nota oficial ou interpretação IA nesta etapa.
+Acompanhamento é de participação e reflexão, sem nota oficial, ranking acadêmico ou cálculo de desempenho acadêmico. Fase1 mostra destinatários previstos, recebidos, pendentes e indisponíveis por revogação/matrícula removida, com regras explícitas e sem negativos. Snapshot de publicação é histórico; autorização atual prevalece para novos envios. Leitura individual de respostas só pelo professor e com paginação; não há média, nota oficial ou interpretação IA nesta etapa.
 
 Aluno não faz polling. Atualizar professor é manual, sem timer/SSE novo. Acompanhamento pode ler metadados dos destinatários, inclusive elegibilidade atual, mas não reler todas as respostas/textos para contar recebimentos. Detalhar diferença entre total histórico e destinatários ativos quando houver revogação. GET não corrige banco silenciosamente.
 

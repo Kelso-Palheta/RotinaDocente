@@ -4,8 +4,8 @@
 
 | ID | Aceite verificável | Teste novo proposto |
 |---|---|---|
-|CF-01|tipos fechados,IDs estáveis/únicos, limites/required, NA distinto de ausente/zero, autoavaliação textual sem nota, seleção exclusiva|`tests/unit/central_formularios_modelo.test.js`|
-|CF-02|duas factories completas, campos/escala/equidade, cópia sem mutar modelo, nenhuma nota0–10 ou final/sincronização com Diário|`tests/unit/central_formularios_modelos_jogos.test.js`|
+|CF-01|tipos fechados,IDs estáveis/únicos, limites/required, NA distinto de ausente/zero, reflexão textual e autoavaliação numérica opcional0–10 finita/até2 decimais, rejeitando fora da faixa, strings e NaN/Infinity, seleção exclusiva|`tests/unit/central_formularios_modelo.test.js`|
+|CF-02|duas factories completas, campos/escala/equidade, cópia sem mutar modelo, autoavaliação0–10 opcional preservada, nenhuma conversão em nota oficial ou sincronização com Diário|`tests/unit/central_formularios_modelos_jogos.test.js`|
 |CF-03|criar/editar com revisão, conflito preserva rascunho; publicar somente versão válida/própria e destinatários reais|`tests/integration/central_formularios_publicacao.test.js`|
 |CF-04|snapshot imutável, duas turmas independentes, replay idempotente, payload alterado409, publicação parcial nunca aberta|mesmo arquivo CF-03|
 |CF-05|cookie/Bearer verificados, UID/turma/aluno não escolhidos no body, matrícula/vínculo revogado, dono alheio, origem externa e corpo excessivo negados|`tests/integration/central_formularios_acesso.test.js`|

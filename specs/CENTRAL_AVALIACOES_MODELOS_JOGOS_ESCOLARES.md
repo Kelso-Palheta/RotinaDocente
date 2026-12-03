@@ -1,10 +1,10 @@
 # Modelos iniciais — Jogos Escolares,1º ano do Ensino Médio
 
-03/12/2026. Conteúdo inicial revisável pelo professor, parte da Fase1 aprovada. Não possui nota final ou integração de lançamento no Diário, por correção expressa do proprietário. Criar factories puras; cópias ganham formulário/revisão próprios e não alteram modelo nem formulários anteriores. Perguntas/seções/opções têm IDs estáveis.
+03/12/2026. Conteúdo inicial revisável pelo professor, parte da Fase1 aprovada. Não possui nota acadêmica oficial ou integração de lançamento no Diário, por correção expressa do proprietário. Criar factories puras; cópias ganham formulário/revisão próprios e não alteram modelo nem formulários anteriores. Perguntas/seções/opções têm IDs estáveis.
 
 ## Escala comum
 
-Escala1–5:1 “Precisa melhorar bastante”,2 “Pode melhorar”,3 “Adequado”,4 “Bom”,5 “Muito bom”; oferecer “Não se aplica”. É percepção do respondente, não fato certificado. Ajuda: “Considere as oportunidades reais de participação e os combinados da turma. Participação esportiva e não esportiva têm o mesmo valor.” Perguntas de escala são obrigatórias com NA permitido. Textos reflexivos abaixo são opcionais, salvo a síntese final de autoavaliação textual, obrigatória. Não usar escala0–10 nem converter respostas em nota.
+Escala1–5:1 “Precisa melhorar bastante”,2 “Pode melhorar”,3 “Adequado”,4 “Bom”,5 “Muito bom”; oferecer “Não se aplica”. É percepção do respondente, não fato certificado. Ajuda: “Considere as oportunidades reais de participação e os combinados da turma. Participação esportiva e não esportiva têm o mesmo valor.” Perguntas de escala são obrigatórias com NA permitido. Textos reflexivos abaixo são opcionais, salvo a síntese final de autoavaliação textual, obrigatória. Oferecer também autoavaliação numérica opcional0–10, com até2 casas decimais, como percepção do estudante. Ela complementa a reflexão e não se converte em nota oficial.
 
 ## Modelo A — Comissão Organizadora (`jogos_comissao_v1`)
 
@@ -30,9 +30,10 @@ Título: “Jogos Escolares — avaliação da comissão organizadora”. Objeti
 |Reflexão / `a_positivo`|O que funcionou bem na organização e merece ser mantido?|texto_longo|
 |Reflexão / `a_melhorar`|O que poderia ser melhorado numa próxima edição?|texto_longo|
 |Reflexão / `a_aprendizagem`|O que você aprendeu com sua participação?|texto_longo|
+|Autoavaliação / `a_auto_percepcao`|De0 a10, como você avalia sua participação, considerando suas possibilidades e contribuições?|autoavaliacao, opcional|
 |Autoavaliação / `a_auto_reflexao`|Como você avalia sua contribuição e o que pretende melhorar em outra oportunidade?|texto_longo, obrigatória|
 
-Instrução final: “Este formulário é de reflexão e avaliação da experiência. Suas respostas não geram nota.”
+Instrução final: “Este formulário é de reflexão e avaliação da experiência. Suas respostas orientam a avaliação pedagógica e não geram nota oficial ou lançamento no Diário.”
 
 ## Modelo B — Estudantes (`jogos_estudantes_v1`)
 
@@ -52,8 +53,9 @@ Público padrão: turma inteira; pode ser seleção explícita. Título: “Jogo
 |Turma / `b_turma`|Como você avalia a experiência da turma nos Jogos Escolares?|escala|
 |Reflexão / `b_turma_texto`|O que sua turma fez bem e o que poderia melhorar?|texto_longo|
 |Reflexão / `b_aprendi`|O que você aprendeu ou faria diferente em outra oportunidade?|texto_longo|
+|Autoavaliação / `b_auto_percepcao`|De0 a10, como você avalia sua participação, considerando suas possibilidades e contribuições?|autoavaliacao, opcional|
 |Autoavaliação / `b_auto_reflexao`|Como você avalia sua participação, considerando suas possibilidades, e o que gostaria de melhorar?|texto_longo, obrigatória|
 
 Opções estáveis de `b_formas`: `esporte` participação esportiva; `organizacao` organização/logística; `arbitragem` arbitragem/apoio às regras; `comunicacao` comunicação/registro; `apoio` apoio/acessibilidade/acolhimento; `torcida` torcida respeitosa; `outra` outra contribuição; `nao_participei` não participei. A última é exclusiva e não pode coexistir com qualquer outra opção. Não exigir dado de saúde ou justificativa pessoal para NA/não participação.
 
-Não premiar automaticamente quantidade de funções, desempenho atlético ou popularidade. Não converter escala em nota, lançar autoavaliação no Diário ou criar ranking. Eventual média estatística futura de percepção deve ser rotulada como tal, nunca como nota do estudante. Professor pode editar cópia antes de publicar; mudanças posteriores exigem outra versão/aplicação. BNCC/IA e devolutivas automáticas ficam nas fases próprias.
+Não premiar automaticamente quantidade de funções, desempenho atlético ou popularidade. Não converter escala ou autoavaliação em nota oficial, lançar autoavaliação no Diário ou criar ranking. Eventual média estatística futura de percepção deve ser rotulada como tal, nunca como nota oficial do estudante. Professor pode editar cópia antes de publicar; mudanças posteriores exigem outra versão/aplicação. BNCC/IA e devolutivas automáticas ficam nas fases próprias.

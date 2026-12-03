@@ -1,18 +1,18 @@
 # Central de Avaliações Fase1 Implementation Plan
 
-**Goal:** entregar formulários nativos identificados para Jogos Escolares, sem nota e sem lançamento no Diário.
+**Goal:** entregar formulários nativos identificados para Jogos Escolares, sem nota oficial e sem lançamento no Diário.
 
 **Architecture:** domínio declarativo, serviços transacionais e BFF autenticado com Firestore existente. Turmas/alunos são lidos do cadastro atual; respostas e versões ficam em coleções próprias server-only. Portal apresenta cards nas abas existentes; não há sala ao vivo ou backend externo.
 
 **Tech Stack:** Next.js/React, Firebase Admin, ferramentas de teste existentes. Sem novas dependências, IA automática ou Storage.
 
-Executar localmente pelo Antigravity com TDD. O proprietário aprovou a Fase1 e corrigiu expressamente que ela não é atividade com nota. Não incluir0–10, notas finais ou integração de lançamento no Diário, inclusive como extensão implícita. Entrega externa sem commit/push/deploy, para revisão neste chat.
+Executar localmente pelo Antigravity com TDD. O proprietário aprovou a Fase1 e esclareceu que ausência de nota no Diário não reduz o valor da avaliação. Preservar critérios, escalas1–5, reflexão e autoavaliação numérica opcional0–10; não converter em nota oficial nem integrar lançamento no Diário, inclusive como extensão implícita. Entrega externa sem commit/push/deploy, para revisão neste chat.
 
 ## Tarefa1 — baseline e domínio
 
 Ler `CENTRAL_AVALIACOES_FASE1_SPEC.md`, `CENTRAL_AVALIACOES_MODELOS_JOGOS_ESCOLARES.md`, `CENTRAL_AVALIACOES_FASE1_TESTS_SPEC.md`, RULES/PRD e testes existentes. Há mudanças locais de apresentações não pertencentes a este lote: registrar hashes e preservar tudo, sem stashes/reset/clean/checkout destrutivos.
 
-Criar `frontend/src/dominio/formularios/{modelo,modelosJogosEscolares,respostas,estados}.js` e os dois testes unitários previstos CF-01/02. Escrever teste RED, executar, implementar mínimo e confirmar GREEN por conjunto: tipos/limites, IDs estáveis, NA/opcional/exclusiva, templates e cópia imutável. Nenhuma média/nota/ranking. Registrar schema antes das rotas; não inserir templates direto em produção.
+Criar `frontend/src/dominio/formularios/{modelo,modelosJogosEscolares,respostas,estados}.js` e os dois testes unitários previstos CF-01/02. Escrever teste RED, executar, implementar mínimo e confirmar GREEN por conjunto: tipos/limites, IDs estáveis, NA/opcional/exclusiva, templates e cópia imutável. Sem média nesta fase, nota oficial ou ranking acadêmico. Validar autoavaliação opcional0–10 finita/até2 decimais, distinguindo zero válido de ausência. Registrar schema antes das rotas; não inserir templates direto em produção.
 
 ## Tarefa2 — auth, store e contratos HTTP
 
@@ -46,7 +46,7 @@ CF-10 RED com atividades antigas+jogos+formulários deve demonstrar que aluno en
 
 ## Tarefa7 — recebimento, segurança e custo
 
-Adicionar painel por aplicação com listas paginadas/contagens e detalhe da resposta própria do professor; implementar encerramento/revogação auditados. Sem nota, sincronização, ranking, análise IA, gráficos ou exportações nesta fase.
+Adicionar painel por aplicação com listas paginadas/contagens e detalhe da resposta própria do professor; implementar encerramento/revogação auditados. Sem nota oficial, sincronização com Diário, ranking acadêmico, análise IA, gráficos ou exportações nesta fase.
 
 Executar CF-08/12/13/14. Emulador local/projeto demo com SDK real:30 envios, replay concorrente, encerramento concorrente, interrupção/retomada e negação de acesso SDK direto. Medir1/30/60 estudantes, bytes/retries, leitura paginada do Portal, atualização manual docente por metadados e respostas individuais. Não atualizar um documento comum a cada envio ou reler conteúdo completo de todas as respostas para contar recebimentos. Confirmar ator/responsável e classificação no consumo existente como Atividades; mapeamento adicional só se necessário e testado, sem mudar permissões do painel administrativo.
 
