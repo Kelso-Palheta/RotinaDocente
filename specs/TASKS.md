@@ -844,3 +844,9 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Alterado somente o prazo do teste dos9 jogos para30s, mantendo todos os demais bytes.
 - [x] Comando normal sem sobreposição CLI:3 arquivos/4 testes aprovados no emulador,EXIT0,11,22s. Pendência de prazo encerrada; revisão R3 tecnicamente validada no escopo auditado.
 - [ ] Homologação autenticada e publicação do pacote funcional continuam separadas. Não publicar teste órfão do serviço local. Ver quarta revisão Multijogo e evidências `prazo-autorizado`.
+
+## 03/12/2026 — Publicação integrada em produção (Central + busca, Multijogo Lote B R3 e Apresentações V2)
+- [x] Gate pré-publicação integral aprovado após últimas alterações (busca por nome em `PublicarFormulario.jsx` e adaptações autorizadas): emulador Firestore `4/4` (`6/6` em `10,31s` sem `--testTimeout`), suíte Vitest completa `682 passed | 13 skipped (695)` / `3208 passed | 23 skipped (3231)` (`0` falhas, `SUITE_EXIT=0`), `npm run lint` (`0` erros), `npm run build` (`EXIT=0`), `git diff --check` limpo e scan sem segredos.
+- [x] Commit de implementação `40d03df` (`40d03dfa00fa1e59eb3a6736ce06351b098fe27c`) enviado atomicamente para `origin/codex/estudio-pedagogico` e `origin/master`; `6` novos índices Firestore (`destinatarios`, `formulariosPedagogicos`, `aplicacoesFormularios` x4) confirmados em `dashboard-gestao-notas`.
+- [x] Deploy Vercel Production `dpl_7AATWAwdWEhWJW6ep8d1tQ9r8FrU` (`https://rotinadocente-l7cex453c-kelso-palhetas-projects.vercel.app`, alias `https://rotinadocente.vercel.app`) **READY** e smoke público `16/16` aprovado (`docs/evidencias/2026-12-03-publicacao-integrada/smoke.json`). Relatório: `docs/analises/2026-12-03-publicacao-integrada.md`.
+- [ ] Acompanhamentos separados pós-publicação: homologação autenticada real, chamada Gemini/narrador com chave BYOK real, eventual retroativo de acervo e Firebase Storage do Estúdio.
