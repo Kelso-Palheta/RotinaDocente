@@ -1,0 +1,62 @@
+{
+  "data": "2026-12-04",
+  "notasReaisLancadas": false,
+  "portalRealPublicado": false,
+  "producaoAlterada": false,
+  "suite": {
+    "passaram": 3272,
+    "ignorados": 26,
+    "falharam": 0,
+    "arquivosAprovados": 697,
+    "arquivosIgnorados": 15,
+    "comando": "npm test -- --maxWorkers=2"
+  },
+  "emuladorFirestore": {
+    "passaram": 2,
+    "falharam": 0,
+    "inclui": [
+      "concorrencia",
+      "replaySemRegravar",
+      "falhaAtomica",
+      "matriculaRevogada",
+      "isolamento",
+      "rulesComControlePositivo",
+      "fontePortalPreservados"
+    ]
+  },
+  "ui": {
+    "passaram": 12,
+    "teclado": "foco inicial, Tab/Shift+Tab contidos, Escape restaura foco",
+    "viewport": 390,
+    "documento": 390,
+    "tabelaArea": 314,
+    "tabelaConteudo": 760,
+    "dados": "inteiramente sintéticos"
+  },
+  "portalInvestigacao": {
+    "testesAprovados": 5,
+    "turmaSelecionadaRespeitada": true,
+    "inalteradosRegravados": true,
+    "correcaoDePublicacaoImplementada": false
+  },
+  "lint": {
+    "erros": 0,
+    "avisosPreexistentes": 27,
+    "alteradosAposLintCompleto": "0 erros"
+  },
+  "build": {
+    "local": "bloqueio ambiental de porta interna Turbopack (EPERM)",
+    "preview": "READY",
+    "deploymentId": "dpl_2pNhAysfKEAaZBv3JoCBtG6iZojN",
+    "url": "https://rotinadocente-8hgw52qb2-kelso-palhetas-projects.vercel.app",
+    "producao": false,
+    "autorizacaoExplicitaPosterior": true
+  },
+  "revisao": {
+    "conformidadeBackend": "independente aprovada",
+    "qualidadeAdicionalSubagente": "interrompida por falta de créditos; revisão direta pelo responsável principal",
+    "testesAntigosModificados": false
+  },
+  "diffCheck": "aprovado",
+  "git": "commit/push após os gates; consultar histórico da branch codex/estudio-pedagogico"
+}

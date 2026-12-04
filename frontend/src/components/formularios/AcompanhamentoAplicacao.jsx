@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { TabelaNotas } from './TabelaNotas';
 import { RendererFormulario } from './RendererFormulario';
 import { ConfiguracaoNota, ResultadoNota } from './CalculoNota';
+import { EnvioNotasDiario } from './EnvioNotasDiario';
 
 export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterToken, obterHeaders }) {
   const resolverHeaders = useCallback(
@@ -288,6 +289,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
             setAviso('Cálculo de nota salvo. Abra a resposta para consultar o resultado.');
           }} />
           <TabelaNotas key={`${chaveAtual}::${dados.aplicacao.revisao}::${tabelaSeq}`} dados={dados} obterHeaders={resolverHeaders} onAbrir={abrirResposta} onRevogar={revogar} ocupado={ocupado || carregando} />
+          <EnvioNotasDiario key={`envio::${chaveAtual}::${dados.aplicacao.revisao}::${tabelaSeq}`} aplicacao={dados.aplicacao} contaUid={contaUid} recebidos={dados.contagens.recebidos} obterHeaders={resolverHeaders} />
 
           {detalhe && dados.versao && (
             <section ref={detalheRef} role="region" aria-labelledby="titulo-resposta" tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-3 rounded-3xl border-2 border-[#6315D9] bg-white p-5">

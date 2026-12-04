@@ -192,3 +192,7 @@ Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apen
 
 ## Tabela de notas — 04/12/2026
 Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de notas resumidas e tabela no acompanhamento, sem Diário.
+
+## Envio opcional de formulários ao Diário — 04/12/2026
+
+Adendo autorizado `FORMULARIOS_ENVIO_DIARIO_SPEC.md`: atividade existente, nova coluna ou simulado da turma de origem. Seleção explícita, conversão proporcional sem arredondamento intermediário, prévia e confirmação transacional; proteger notas existentes, permitir substituições reconhecidas e desfazer seguro. Nenhum lançamento automático, nenhuma publicação automática no Portal. Testes e homologação somente com dados sintéticos.

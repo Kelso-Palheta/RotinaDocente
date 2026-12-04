@@ -54,3 +54,11 @@ export function calcularNota(versao, respostas, config) {
   }
   return { ...pendente, estado: 'calculada', nota: arredondar(soma / pesos / 10 * config.valorMaximo), criterios, pesoConsiderado: pesos };
 }
+
+/** Aproveitamento não arredondado, compartilhado com o lançamento no Diário. */
+export function calcularAproveitamento(versao, respostas, config) {
+  const resultado = calcularNota(versao, respostas, config);
+  if (resultado?.estado !== 'calculada') return null;
+  const soma = resultado.criterios.reduce((n, c) => n + (c.media === null ? 0 : c.media * c.peso), 0);
+  return soma / resultado.pesoConsiderado / 10;
+}

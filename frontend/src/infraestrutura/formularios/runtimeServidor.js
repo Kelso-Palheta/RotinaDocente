@@ -1,3 +1,5 @@
+import { EnvioDiarioRepository } from './EnvioDiarioRepository';
+import { EnvioNotasDiarioService } from '@/aplicacao/formularios/EnvioNotasDiarioService';
 import { getAdminDb } from '@/lib/firebase-admin';
 import {
   derivarIdentidadeAtor,
@@ -9,6 +11,7 @@ import { FormulariosService } from '@/aplicacao/formularios/FormulariosService';
 import { AplicacoesService } from '@/aplicacao/formularios/AplicacoesService';
 import { RespostasAlunoService } from '@/aplicacao/formularios/RespostasAlunoService';
 import {
+  criarHandlerEnvioDiario,
   criarHandlerFormularios,
   criarHandlerAplicacoes,
   criarHandlerAlunoFormularios,
@@ -30,25 +33,47 @@ export function obterRuntimeFormularios() {
       Object.entries(handlers).map(([k, fn]) => [
         k,
         async (req, ...args) => {
-          const ator = await autenticarCentralFormularios(req).catch(() => null);
+          const ator = await autenticarCentralFormularios(req).catch(
+            () => null,
+          );
           const ctx = derivarIdentidadeAtor(ator);
           return executarComContextoConsumo(ctx, () => fn(req, ...args));
         },
-      ])
+      ]),
     );
 
   return {
+    envioDiario: envolver(
+      criarHandlerEnvioDiario({
+        autenticar: autenticarComContexto,
+        service: new EnvioNotasDiarioService({
+          repository: new EnvioDiarioRepository({
+            db: getAdminDb({ modulo: 'diario' }),
+          }),
+        }),
+      }),
+      { papel: 'professor' },
+    ),
     formularios: envolver(
-      criarHandlerFormularios({ autenticar: autenticarComContexto, service: formulariosService }),
-      { papel: 'professor' }
+      criarHandlerFormularios({
+        autenticar: autenticarComContexto,
+        service: formulariosService,
+      }),
+      { papel: 'professor' },
     ),
     aplicacoes: envolver(
-      criarHandlerAplicacoes({ autenticar: autenticarComContexto, service: aplicacoesService }),
-      { papel: 'professor' }
+      criarHandlerAplicacoes({
+        autenticar: autenticarComContexto,
+        service: aplicacoesService,
+      }),
+      { papel: 'professor' },
     ),
     aluno: envolver(
-      criarHandlerAlunoFormularios({ autenticar: autenticarComContexto, service: alunoService }),
-      { papel: 'aluno' }
+      criarHandlerAlunoFormularios({
+        autenticar: autenticarComContexto,
+        service: alunoService,
+      }),
+      { papel: 'aluno' },
     ),
   };
 }

@@ -16,8 +16,12 @@ service cloud.firestore {
       allow read, write: if isOwner(userId);
 
       match /{colecao}/{documento}/{restante=**} {
-        allow read, write: if isOwner(userId) && colecao != 'acessosAluno';
+        allow read, write: if isOwner(userId) && !(colecao in ['acessosAluno', 'previasFormulariosDiario', 'enviosFormulariosDiario']);
       }
+
+      // Planos e recibos do Diário são imutáveis pelo cliente, inclusive o dono.
+      match /previasFormulariosDiario/{documento}/{restante=**} { allow read, write: if false; }
+      match /enviosFormulariosDiario/{documento}/{restante=**} { allow read, write: if false; }
 
       // Índice do registro global: manutenção exclusiva pelo BFF/Admin.
       match /acessosAluno/{loginKey} {

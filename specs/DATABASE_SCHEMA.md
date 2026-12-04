@@ -203,3 +203,10 @@ Complemento da revisão independente (30/11/2026): gestão bloqueia respostas ab
 
 ## Nota calculada de formulários — 03/12/2026
 Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.
+
+## Envio opcional ao Diário — 04/12/2026
+
+- `professores/{uid}/previasFormulariosDiario/{planoId}`: plano privado com expiração30min, hashes de fonte/Diário, seleção, valores numéricos antes/depois e destino. Consumo marcado na mesma transação do lançamento; cliente não lê nem grava.
+- `professores/{uid}/enviosFormulariosDiario/{requestId}`: recibo idempotente, origem mínima auditável (IDs, fórmula/configuração/revisão e hashes de submissões), patches numéricos e evento de desfazer. Sem nomes, respostas textuais, dados clínicos ou cópia integral do Diário; cliente não lê nem grava.
+- `aplicacoesFormularios/{id}/enviosDiarioVinculos/{vinculoId}`: reserva/reutilização de coluna por lotes; vínculo inativo após remoção segura no desfazer.
+- Documento canônico `professores/{uid}/turmas/data`: patch das células/coluna selecionadas, `revision` e `lastUpdated`, na mesma transação dos documentos acima. Fonte do formulário e snapshots publicados no Portal permanecem preservados.

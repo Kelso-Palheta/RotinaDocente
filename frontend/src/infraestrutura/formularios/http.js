@@ -204,3 +204,33 @@ export function criarHandlerAlunoFormularios({ autenticar, service }) {
       }),
   };
 }
+
+/** Todas as mutações do Diário exigem sessão docente e origem explícita. */
+export function criarHandlerEnvioDiario({ autenticar, service }) {
+  const get = (acao) => (req, id) =>
+    executarComSeguranca(req, {
+      metodo: 'GET',
+      autenticar,
+      acao: async (ator) => ({ data: await acao(ator, id, req) }),
+    });
+  const post = (acao) => (req, id) =>
+    executarComSeguranca(req, {
+      metodo: 'POST',
+      mutacao: true,
+      autenticar,
+      acao: async (ator, body) => ({ data: await acao(ator, id, body) }),
+    });
+  return {
+    destinos: get((ator, id) => service.destinos(ator, id)),
+    previa: post((ator, id, body) => service.previa(ator, id, body)),
+    confirmar: post((ator, id, body) => service.confirmar(ator, id, body)),
+    envios: get((ator, id, req) =>
+      service.envios(ator, id, {
+        cursor: new URL(req.url).searchParams.get('cursor') || null,
+      }),
+    ),
+    previaDesfazer: post((ator, id, body) =>
+      service.previaDesfazer(ator, id, body),
+    ),
+  };
+}

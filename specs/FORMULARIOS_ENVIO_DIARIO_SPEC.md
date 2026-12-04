@@ -1,8 +1,8 @@
 # Envio opcional de notas de formulários ao Diário
 
-04/12/2026 · Especificação proposta · Implementação pendente.
+04/12/2026 · Implementação autorizada pelo proprietário nesta conversa.
 
-Autorização desta tarefa: analisar e especificar. Não implementar, migrar, publicar funcionalidade nem lançar notas reais nesta etapa. O comportamento atual dos formulários permanece sem escrita no Diário. Futuro envio será exclusivamente manual, por prévia e confirmação explícita; ativar cálculo, receber resposta ou alterar máximo nunca dispara lançamento.
+Autorização atual: implementar o envio opcional conforme esta especificação. Não lançar notas reais durante desenvolvimento/testes. O envio será exclusivamente manual, por prévia e confirmação explícita; ativar cálculo, receber resposta ou alterar máximo nunca dispara lançamento.
 
 ## 1. Diagnóstico do código atual
 
@@ -121,4 +121,4 @@ Histórico: autor, data do servidor, origem aplicação/resposta/configuração/
 | ED-12 | Pós-envio | Origem alterada não ressincroniza; histórico reconstrutível; desfazer não apaga edição posterior |
 | ED-13 | Interface | Teclado,390px, sem overflow externo; duplo clique, navegação/troca de conta e resposta tardia seguros |
 
-Novos testes previstos: `tests/unit/formularios_envio_diario.test.js`, `tests/integration/formularios_envio_diario.test.js`, `tests/integration/formularios_envio_diario_emulador.test.js`, `tests/unit/components/EnvioNotasDiario.test.jsx`. Criar RED antes da implementação, preservar testes atuais; suíte completa, lint, build e revisão independente das regras de notas/isolamento/persistência. Homologar em ambiente sintético antes de qualquer lançamento real. Não executar implementação nem lançamentos como parte desta especificação.
+Novos testes previstos: `tests/unit/formularios_envio_diario.test.js`, `tests/integration/formularios_envio_diario.test.js`, `tests/integration/formularios_envio_diario_emulador.test.js`, `tests/unit/components/EnvioNotasDiario.test.jsx`. Criar RED antes da implementação, preservar testes atuais; suíte completa, lint, build e revisão independente das regras de notas/isolamento/persistência. Homologar em ambiente sintético antes de qualquer lançamento real. Implementação autorizada nesta conversa; não executar lançamentos reais sem prévia e confirmação do professor.

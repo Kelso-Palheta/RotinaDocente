@@ -279,3 +279,17 @@ Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apen
 
 ## Tabela de notas — 04/12/2026
 Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de notas resumidas e tabela no acompanhamento, sem Diário.
+
+## Envio opcional ao Diário — 04/12/2026
+
+Base privada `/api/formularios/aplicacoes/[id]/diario`, conforme `FORMULARIOS_ENVIO_DIARIO_SPEC.md`:
+
+| Método/caminho | Entrada/resultado |
+|---|---|
+| GET `/destinos` | Contexto da turma/ano, alunos e destinos por bimestre; sem escrita |
+| POST `/previa` | `{anoLetivo,bimestre,destino,alunoIds,substituirAlunoIds}` → plano/hash/expiração, linhas e impacto no total |
+| POST `/confirmar` | `{planoId,hash,requestId,confirmarSubstituicoes?,reconhecerTeto?}` → `{recibo,replay}` após commit atômico |
+| GET `/envios?cursor=` | Histórico paginado por ID estável, sem promessa de ordem cronológica; origem alterada sinalizada |
+| POST `/desfazer/previa` | `{envioId}` → prévia reversa; confirmação pelo mesmo `/confirmar` |
+
+Identidade canônica docente, proprietário revalidado, origem obrigatória nas mutações e `private, no-store`. Até100 selecionados; excesso/orçamento413, validação422, contexto alterado/expiração409. Cliente não envia notas calculadas nem autoridade de outro usuário. Nenhuma rota publica notas no Portal.
