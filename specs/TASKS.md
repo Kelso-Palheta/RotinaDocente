@@ -855,3 +855,11 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Publicação integrada READY confirmada;7 índices READY; duas aplicações abertas32+3 destinatários, todos matriculados e não revogados. Consulta de listagem real retornou200 e encontrou aplicação; nenhuma escrita de dados reais.
 - [ ] Usuário ainda não conferiu após recarregar Boletim → Atividades e Tarefas → Pendentes. Não republicar; confirmar em sessão real de estudante. Diagnóstico `docs/analises/2026-12-03-formularios-turma-103-diagnostico.md`.
 - [x] Teste novo de geometria: corrigido somente charset do HTML de laboratório paraUTF-8;17 medidas preview/player/fullscreen, quatro larguras,1 teste Chromium aprovado. Conteúdo produtivo não alterado nesse ajuste.
+
+## 03/12/2026 — Acompanhamento: abertura de resposta e atualização
+- [x] Usuário confirmou que os formulários já aparecem no Portal; pendência anterior de listagem encerrada.
+- [x] Diagnóstico na sessão real: detalhe carregado abaixo de 32 destinatários, fora do viewport, e largura do main variando de 663 para 993px. Atualizar lista executa, mas sem retorno explícito de conclusão.
+- [x] Correção: largura explícita, foco/rolagem no detalhe, carregamento e bloqueio de abertura concorrente, erro para resposta vazia/versão ausente, confirmação de atualização. Quatro regressões novas RED→GREEN; 30 testes dirigidos de componentes aprovados.
+- [x] Suíte completa: 3212 aprovados, 23 ignorados, zero falhas; lint zero erros/27 avisos preexistentes.
+- [ ] Build/publicação: Turbopack bloqueado na abertura de porta interna, inclusive execução escalada. Fallback Webpack falhou em `node:https` via pptxgenjs. Sem commit/push/deploy; ver `docs/analises/2026-12-03-acompanhamento-formularios-ux.md`. Validar build padrão em ambiente permitido e geometria/foco na interface corrigida.
+- [x] Liberação destravada por build padrão remoto em prévia Vercel: compilação aprovada, 57/57 páginas, `dpl_DWHVa5Zdr7yEbJjPTuPKKhec9ebY` Ready confirmado. Sem alterar dependências/bundler; restrição de porta continua apenas no ambiente local. Publicação autorizada expressamente pelo usuário após os checks.

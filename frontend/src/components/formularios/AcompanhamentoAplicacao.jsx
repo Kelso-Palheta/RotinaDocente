@@ -15,6 +15,9 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   const [carregando, setCarregando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [abrindoResposta, setAbrindoResposta] = useState(false);
+  const detalheRef = useRef(null);
   const vivoRef = useRef(true);
   const contextoSeqRef = useRef(0);
   const carregarSeqRef = useRef(0);
@@ -26,6 +29,8 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     setPrevResolver(() => resolverHeaders);
     setDados(null);
     setDetalhe(null);
+    setAviso('');
+    setAbrindoResposta(false);
     setErro('');
     setCarregando(true);
     setOcupado(false);
@@ -39,11 +44,19 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     };
   }, []);
 
+  useEffect(() => {
+    if (detalhe) {
+      detalheRef.current?.focus({ preventScroll: true });
+      detalheRef.current?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    }
+  }, [detalhe]);
+
   const carregar = useCallback(async () => {
     const ctx = contextoSeqRef.current;
     const seq = ++carregarSeqRef.current;
     setCarregando(true);
     setErro('');
+    setAviso('');
     try {
       const headers = await resolverHeaders();
       if (!vivoRef.current || contextoSeqRef.current !== ctx || carregarSeqRef.current !== seq) return;
@@ -55,6 +68,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
       if (!vivoRef.current || contextoSeqRef.current !== ctx || carregarSeqRef.current !== seq) return;
       if (!res.ok) throw new Error(json.message || 'Erro ao carregar acompanhamento.');
       setDados(json);
+      setAviso('Lista atualizada.');
     } catch (e) {
       if (vivoRef.current && contextoSeqRef.current === ctx && carregarSeqRef.current === seq) {
         setDados(null);
@@ -111,7 +125,10 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     const ctx = contextoSeqRef.current;
     const mut = ++mutacaoSeqRef.current;
     setOcupado(true);
+    setAbrindoResposta(true);
+    setDetalhe(null);
     setErro('');
+    setAviso('');
     try {
       const headers = await resolverHeaders();
       if (!vivoRef.current || contextoSeqRef.current !== ctx || mutacaoSeqRef.current !== mut) return;
@@ -123,7 +140,9 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
       const json = await res.json().catch(() => ({}));
       if (!vivoRef.current || contextoSeqRef.current !== ctx || mutacaoSeqRef.current !== mut) return;
       if (!res.ok) throw new Error(json.message || 'Não foi possível abrir a resposta.');
-      setDetalhe(json.respostas?.[0] || null);
+      if (!json.respostas?.[0]) throw new Error('Resposta não encontrada. Atualize a lista e tente novamente.');
+      if (!dados?.versao) throw new Error('Versão do formulário indisponível. Atualize a lista e tente novamente.');
+      setDetalhe(json.respostas[0]);
     } catch (e) {
       if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut) {
         setErro(e?.message || 'Erro ao ler resposta.');
@@ -131,6 +150,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     } finally {
       if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut) {
         setOcupado(false);
+        setAbrindoResposta(false);
       }
     }
   };
@@ -206,14 +226,14 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   if (carregando && !dados) return <p className="p-6 text-sm font-bold">Carregando...</p>;
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
+    <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 break-words p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/avaliacoes" className="text-xs font-bold text-[#6315D9] underline">
           ← Voltar à Central
         </Link>
         <div className="flex gap-2">
           <button type="button" onClick={carregar} disabled={carregando} className="min-h-11 rounded-xl border border-[#E2D9F7] bg-white px-4 py-2 text-xs font-bold">
-            Atualizar lista
+            {carregando ? 'Atualizando lista…' : 'Atualizar lista'}
           </button>
           {dados?.aplicacao?.estadoEfetivo === 'aberta' && (
             <button type="button" onClick={encerrar} disabled={ocupado} className="min-h-11 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white">
@@ -223,6 +243,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
         </div>
       </div>
 
+      {(abrindoResposta || aviso) && <p role="status" className="rounded-xl bg-[#F3EDFF] p-3 text-sm font-bold text-[#25104A]">{abrindoResposta ? 'Carregando resposta…' : aviso}</p>}
       {erro && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-bold text-red-900">{erro}</p>}
 
       {dados && (
@@ -261,7 +282,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
                   </div>
                   <div className="flex gap-2">
                     {d.enviado && (
-                      <button type="button" onClick={() => abrirResposta(d.destId)} className="rounded-xl bg-[#F3EDFF] px-3 py-1.5 text-xs font-bold text-[#6315D9]">
+                      <button type="button" onClick={() => abrirResposta(d.destId)} disabled={ocupado} className="rounded-xl bg-[#F3EDFF] px-3 py-1.5 text-xs font-bold text-[#6315D9]">
                         Ver resposta
                       </button>
                     )}
@@ -277,9 +298,9 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
           </section>
 
           {detalhe && dados.versao && (
-            <section className="space-y-3 rounded-3xl border-2 border-[#6315D9] bg-white p-5">
+            <section ref={detalheRef} role="region" aria-labelledby="titulo-resposta" tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-3 rounded-3xl border-2 border-[#6315D9] bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black text-[#25104A]">Resposta de {detalhe.alunoNome || detalhe.alunoId}</h2>
+                <h2 id="titulo-resposta" className="text-lg font-black text-[#25104A]">Resposta de {detalhe.alunoNome || detalhe.alunoId}</h2>
                 <button type="button" onClick={() => setDetalhe(null)} className="text-xs font-bold underline">Fechar</button>
               </div>
               <RendererFormulario formulario={dados.versao} respostas={detalhe.respostas || {}} readOnly />

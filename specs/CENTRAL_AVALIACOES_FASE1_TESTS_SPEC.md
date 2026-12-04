@@ -27,3 +27,7 @@ Testes de auth devem usar identidade verificada pelo adaptador injetável; não 
 Comandos previstos: `cd frontend && npm test -- central_formularios CentralFormularios --maxWorkers=2`; depois `npm test -- --maxWorkers=2`, lint dos alterados, `npm run build` e `git diff --check`. Firestore real local via emulador/projeto `demo-*`/JDK21 portátil já existente; guards impedem host externo. Testes ignorados são declarados, não aprovados. Medir contenção com SDK real, não apenas store sequencial em memória.
 
 Aceite final: dois modelos utilizáveis por professor/aluno, sem professor ao vivo; testes novos/antigos aprovados nas execuções adequadas, relatório de consumo/bytes, capturas reais e revisão independente. Sem deploy, banco real, dados de alunos, IA real ou instalação de dependências na entrega externa.
+
+## 03/12/2026 — Acompanhamento: resposta visível e retorno das ações
+
+Complemento CF-12/CF-15: após abrir uma resposta com lista longa de destinatários, mover foco e rolagem para a região de detalhe somente após renderização. Manter largura do acompanhamento estável e responsiva. Informar carregamento da resposta, bloquear abertura concorrente e mostrar erro para retorno vazio ou versão indisponível. Atualização manual deve sinalizar andamento e conclusão, mesmo sem novos envios, sem mostrar sucesso após falha. Preservar isolamento de conta/recurso e descarte de respostas tardias. Regressões novas: `tests/unit/components/CentralFormulariosAcompanhamentoUX.test.jsx`; testes anteriores preservados.
