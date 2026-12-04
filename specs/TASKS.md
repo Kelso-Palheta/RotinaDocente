@@ -874,3 +874,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] 45 testes dirigidos aprovados; emulador Firestore real: concorrência/replay0writes/preservação da resposta aprovados.
 - [x] Gate final:3228testes aprovados/24ignorados,zero falhas;688arquivos aprovados/14ignorados; lint0erros/27avisos; build remoto final READY/57páginas; diffcheck limpo. Emulador novo aprovado separadamente.
 - [ ] Publicação de produção e homologação visual autenticada da ativação real não executadas nesta entrega; não ativar cálculo em aplicações reais automaticamente.
+
+## 04/12/2026 — Nota final publicada e homologada
+- [x] Produção autorizada:91e2a24 em master, build padrão aprovado, deployment `dpl_2Gv7so7TyBBfo3bJ18UWmNNcmMie` READY/alias público atualizado.
+- [x] Configuração real na aplicação de participação/autoavaliação da turma103: máximo2→10, nota1,44/2→7,20/10; proporcionalidade conferida e máximo10 persistido após recarga. Cálculo deixado ativo nessa aplicação (revisão2).
+- [x] Nenhum lançamento no Diário; nenhuma edição de resposta. Smoke16/16 aprovado. Relatório `docs/analises/2026-12-04-nota-producao.md`.

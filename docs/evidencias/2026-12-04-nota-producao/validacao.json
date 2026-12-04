@@ -1,0 +1,36 @@
+{
+  "commitImplementacao": "91e2a24",
+  "deploymentId": "dpl_2Gv7so7TyBBfo3bJ18UWmNNcmMie",
+  "status": "READY",
+  "url": "https://rotinadocente.vercel.app",
+  "buildProducao": "npm run build / Turbopack aprovado",
+  "homologacao": {
+    "aplicacao": "participação e autoavaliação turma103",
+    "maximoInicial": null,
+    "notaComMaximo2": 1.44,
+    "notaComMaximo10": 7.2,
+    "criteriosBase10": [
+      6,
+      8.666666666666666,
+      6,
+      10
+    ],
+    "pesos": [
+      40,
+      30,
+      20,
+      10
+    ],
+    "calculadoIndependentemente": true,
+    "valorFinal": 10,
+    "revisaoConfiguracaoFinal": 2,
+    "persistenciaAposRecarga": true,
+    "detalheAntigoDescartado": true,
+    "botaoEncerrarPreservado": true
+  },
+  "alteracoesReais": "Somente configuração da aplicação, revisão e trilha de operação; respostas originais preservadas pelo fluxo implementado. Nenhuma ação no Diário executada.",
+  "smoke": {
+    "aprovados": 16,
+    "total": 16
+  }
+}
