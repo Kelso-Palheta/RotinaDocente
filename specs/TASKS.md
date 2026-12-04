@@ -850,3 +850,8 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Commit de implementação `40d03df` (`40d03dfa00fa1e59eb3a6736ce06351b098fe27c`) enviado atomicamente para `origin/codex/estudio-pedagogico` e `origin/master`; `6` novos índices Firestore (`destinatarios`, `formulariosPedagogicos`, `aplicacoesFormularios` x4) confirmados em `dashboard-gestao-notas`.
 - [x] Deploy Vercel Production `dpl_7AATWAwdWEhWJW6ep8d1tQ9r8FrU` (`https://rotinadocente-l7cex453c-kelso-palhetas-projects.vercel.app`, alias `https://rotinadocente.vercel.app`) **READY** e smoke público `16/16` aprovado (`docs/evidencias/2026-12-03-publicacao-integrada/smoke.json`). Relatório: `docs/analises/2026-12-03-publicacao-integrada.md`.
 - [ ] Acompanhamentos separados pós-publicação: homologação autenticada real, chamada Gemini/narrador com chave BYOK real, eventual retroativo de acervo e Firebase Storage do Estúdio.
+
+## 03/12/2026 — Verificação dos formulários da turma103
+- [x] Publicação integrada READY confirmada;7 índices READY; duas aplicações abertas32+3 destinatários, todos matriculados e não revogados. Consulta de listagem real retornou200 e encontrou aplicação; nenhuma escrita de dados reais.
+- [ ] Usuário ainda não conferiu após recarregar Boletim → Atividades e Tarefas → Pendentes. Não republicar; confirmar em sessão real de estudante. Diagnóstico `docs/analises/2026-12-03-formularios-turma-103-diagnostico.md`.
+- [x] Teste novo de geometria: corrigido somente charset do HTML de laboratório paraUTF-8;17 medidas preview/player/fullscreen, quatro larguras,1 teste Chromium aprovado. Conteúdo produtivo não alterado nesse ajuste.

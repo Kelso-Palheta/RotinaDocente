@@ -1,0 +1,17 @@
+{
+  "turma": "103",
+  "matriculaEncontrada": true,
+  "totalMatriculados": 35,
+  "aplicacoes": [
+    {
+      "destinatarios": 32,
+      "revogados": 0,
+      "comMatriculaAtual": 32
+    },
+    {
+      "destinatarios": 3,
+      "revogados": 0,
+      "comMatriculaAtual": 3
+    }
+  ]
+}

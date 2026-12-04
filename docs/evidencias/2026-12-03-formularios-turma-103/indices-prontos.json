@@ -1,0 +1,159 @@
+[
+  {
+    "collection": "aplicacoesFormularios",
+    "state": "READY",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {
+        "fieldPath": "ownerUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "estado",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "publicadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "formulariosPedagogicos",
+    "state": "READY",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {
+        "fieldPath": "ownerUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "atualizadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "vinculos",
+    "state": "READY",
+    "queryScope": "COLLECTION_GROUP",
+    "fields": [
+      {
+        "fieldPath": "professorUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "modulo",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "ASCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "aplicacoesFormularios",
+    "state": "READY",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {
+        "fieldPath": "ownerUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "turmaId",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "publicadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "aplicacoesFormularios",
+    "state": "READY",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {
+        "fieldPath": "ownerUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "publicadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "destinatarios",
+    "state": "READY",
+    "queryScope": "COLLECTION_GROUP",
+    "fields": [
+      {
+        "fieldPath": "modulo",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "destId",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "publicadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "aplicacaoId",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  },
+  {
+    "collection": "aplicacoesFormularios",
+    "state": "READY",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {
+        "fieldPath": "ownerUid",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "turmaId",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "estado",
+        "order": "ASCENDING"
+      },
+      {
+        "fieldPath": "publicadoEmMs",
+        "order": "DESCENDING"
+      },
+      {
+        "fieldPath": "__name__",
+        "order": "DESCENDING"
+      }
+    ]
+  }
+]

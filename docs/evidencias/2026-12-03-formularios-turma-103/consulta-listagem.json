@@ -1,0 +1,15 @@
+{
+  "turma": "103",
+  "camposDestinatario": [
+    "modulo",
+    "turmaId",
+    "aplicacaoId",
+    "destId",
+    "publicadoEmMs"
+  ],
+  "consultaPortal": {
+    "status": 200,
+    "error": null,
+    "encontrados": 1
+  }
+}

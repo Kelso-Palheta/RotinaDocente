@@ -42,7 +42,7 @@ describe.skipIf(!browserModule)('S-R6 — geometria real do palco compartilhado'
             : <SlideVisual slide={slide} />);
           const page = await browser.newPage({ viewport: { width, height: 900 } });
           const html = `<style>${css}</style><main style="padding:24px">${container.innerHTML}</main>`;
-          await page.route('http://localhost:48387/**', route => route.fulfill({ contentType: 'text/html', body: html }));
+          await page.route('http://localhost:48387/**', route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));
           await page.goto('http://localhost:48387/');
           const read = () => page.evaluate(() => {
             const a = document.querySelector('article'); const r = a.getBoundingClientRect();
