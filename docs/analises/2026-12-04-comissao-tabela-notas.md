@@ -17,3 +17,11 @@ Testes novos foram RED antes da implementação; serviço/HTTP cobre autorizaç�
 ## Gate aprovado
 
 Suíte completa:691arquivos aprovados/14ignorados,3234testes aprovados/24ignorados,zero falhas,EXIT0. Lint0erros/27avisos preexistentes. Build padrão remoto READY `dpl_Dtb8pkDstpPSN7oLYfYr5tUAprrz`,57/57páginas. Diffcheck limpo e testes anteriores preservados.
+
+## Publicação e homologação
+
+Commit82b0bba enviado às duas branches. Produção `dpl_FT3VV2Rr5Jd5DepF4SFBVYfSZi5k` READY, alias `https://rotinadocente.vercel.app`; build padrão também aprovado em produção. Smoke17/17 aprovado, incluindo GETnotas sem sessão401/private no-store.
+
+Na sessão docente real, comissão103 permanece máximo10/revisão3 após recarga:3alunos pendentes/Não enviado,0notas carregadas. No formulário de participação da turma103, tabela com32linhas carregou5notas em um lote, sem abrir detalhes individuais. Máximo preexistente4 desse formulário foi preservado; não confundir com máximo10 solicitado para a comissão.
+
+Viewport390px: página390px sem overflow lateral externo,5notas mantidas. Viewport restaurado. Aba de conferência deixada aberta como entrega. Nenhuma nota foi lançada no Diário; única configuração alterada foi máximo da comissão conforme autorização. Dados de estudantes não foram registrados nas evidências além de contagens agregadas.

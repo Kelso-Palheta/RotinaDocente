@@ -1,0 +1,39 @@
+{
+  "commitImplementacao": "82b0bba",
+  "deploymentId": "dpl_FT3VV2Rr5Jd5DepF4SFBVYfSZi5k",
+  "status": "READY",
+  "suite": {
+    "aprovados": 3234,
+    "ignorados": 24,
+    "falhas": 0
+  },
+  "lint": {
+    "erros": 0,
+    "avisosPreexistentes": 27
+  },
+  "comissao": {
+    "turma": "103",
+    "maximo": 10,
+    "revisao": 3,
+    "destinatarios": 3,
+    "pendentes": 3,
+    "enviados": 0,
+    "persistidoAposRecarga": true
+  },
+  "tabelaEstudantes": {
+    "linhas": 32,
+    "notasEmLote": 5,
+    "detalhesAbertos": 0,
+    "maximoPreexistentePreservado": 4
+  },
+  "movel": {
+    "viewport": 390,
+    "larguraPagina": 390,
+    "notasEmLote": 5
+  },
+  "smoke": {
+    "aprovados": 17,
+    "total": 17
+  },
+  "lancamentoDiario": false
+}

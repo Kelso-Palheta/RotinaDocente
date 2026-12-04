@@ -886,3 +886,5 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Revisão independente e correção de notas tardias durante refresh lento; regressões novas e antigas preservadas.
 - [ ] Gate final e publicação da tabela; relatório `docs/analises/2026-12-04-comissao-tabela-notas.md`.
 - [x] Gate da tabela:3234testes aprovados/24ignorados; lint0erros/27avisos; prévia READY e build padrão aprovado; testes anteriores preservados.
+- [x] Tabela publicada:82b0bba nas duas branches, produção `dpl_FT3VV2Rr5Jd5DepF4SFBVYfSZi5k` READY. Smoke17/17 aprovado.
+- [x] Homologação: comissão103máximo10/revisão3,3pendentes sem zero; participação10332linhas/5notas em lote sem abrir detalhes (máximo4 preexistente preservado).390px sem overflow externo. Nenhum lançamento no Diário.
