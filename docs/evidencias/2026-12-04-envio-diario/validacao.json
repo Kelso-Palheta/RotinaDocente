@@ -58,5 +58,10 @@
     "testesAntigosModificados": false
   },
   "diffCheck": "aprovado",
-  "git": "commit/push após os gates; consultar histórico da branch codex/estudio-pedagogico"
+  "git": {
+    "implementacao": "9014ac0",
+    "branch": "codex/estudio-pedagogico",
+    "push": "confirmado",
+    "masterAlterada": false
+  }
 }

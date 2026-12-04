@@ -900,6 +900,6 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Implementação autorizada nesta conversa; plano em `docs/plans/2026-12-04-envio-diario-e-publicacao.md`.
 - [x] Backend com prévia/commit idempotente/histórico/desfazer, revisão independente de conformidade e emulador real2/2.
 - [x] Interface com seleção explícita, confirmação, histórico e proteção de rascunho/contexto;12 testes e navegador390px/teclado.
-- [ ] Validação integrada, suíte completa, lint, build e commit/push.
+- [x] Validação integrada:3272testes/26ignorados, lint0erros/27avisos e prévia Vercel READY. Implementação9014ac0 enviada à branch `codex/estudio-pedagogico`; produção preservada.
 - [x] Portal investigado: recorte por turma respeitado; publicação regrava todos os alunos selecionados, mesmo inalterados.5 testes sintéticos aprovados; sem alteração do fluxo produtivo.
 - [x] Evidências em `docs/evidencias/2026-12-04-envio-diario/validacao.json`; nenhum lançamento real. Suíte3272/26ignorados, lint0erros/27avisos, prévia READY. Produção preservada.
