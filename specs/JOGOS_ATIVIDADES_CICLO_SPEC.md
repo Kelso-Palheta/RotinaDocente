@@ -22,3 +22,9 @@ Novos testes: acesso cruzado/revogação, vínculo vigente, pendentes sem data, 
 47 testes novos em seis arquivos; suíte completa: 597 arquivos aprovados, 5 ignorados; 2790 testes aprovados, 11 ignorados, zero falhas (145,17 s). Build 50/50 aprovado. Lint sem erros, com um aviso preexistente em PrepararSala. Revisão independente: dois P2 corrigidos e reavaliados, sem novo P1/P2 nos ajustes. Evidências em `docs/evidencias/2026-11-30-jogos-atividades/`.
 
 Publicação consolidada de 30/11/2026 concluída: código 3703a55 em produção, Vercel READY e regras Firestore publicadas; smoke público 10/10. Homologação autenticada real/capacidade de turma continuam pendentes. Registro em `docs/analises/2026-11-30-publicacao-consolidada.md`.
+
+## Histórico de aplicações arquivadas — 04/12/2026
+- Portal separa jogos com `arquivada: true` em aba Histórico, independentemente da categoria anterior. Pendentes, realizadas e encerradas mantêm apenas aplicações não arquivadas.
+- Cada card histórico identifica “Aplicação arquivada” e data/hora de criação em America/Belem (não confundir com prazo); legado sem data informa “Data de criação indisponível”.
+- Preservar acesso à participação e ao resultado publicado. Histórico parcial usa “Ver participação”, nunca convite para jogar.
+- DTO acrescenta apenas indicador de arquivamento quando verdadeiro; nenhuma gravação, exclusão, migração, alteração de respostas, notas ou publicação.

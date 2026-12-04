@@ -129,6 +129,7 @@ export async function atividadesAluno(service, ator, contexto = {}) {
       atividades.push({
         id: `ag_${sala.codigo}_${p.turmaId}`,
         origem: 'aula_gamificada',
+        ...(sala.arquivada === true ? { arquivada: true } : {}),
         salaCodigo: sala.codigo,
         titulo: sala.avaliacao?.tituloAtividade || sala.titulo,
         disciplina: sala.avaliacao?.disciplina || '',

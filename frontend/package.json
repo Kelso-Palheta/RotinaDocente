@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:check": "npm run test && next build",
+    "build": "next build --webpack",
+    "build:check": "npm run test && npm run build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --dir ../tests --passWithNoTests"

@@ -300,18 +300,18 @@ export default function AlunoNotasPage() {
   const idsJogos = new Set(jogos.map(j=>j.id));
   const atividadesVisiveis = [...atividades.filter(a=>!idsJogos.has(a.id)), ...jogos];
   const pendentes = atividadesVisiveis.filter(atv => {
-    if(atv.salaCodigo) return atv.categoria === 'pendentes';
+    if(atv.salaCodigo) return !atv.arquivada && atv.categoria === 'pendentes';
     const prazo = interpretarDataEntrega(atv.dataEntrega);
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !entrega && prazo && prazo >= agora;
   });
   const realizadas = atividadesVisiveis.filter(atv => {
-    if(atv.salaCodigo) return atv.categoria === 'realizadas';
+    if(atv.salaCodigo) return !atv.arquivada && atv.categoria === 'realizadas';
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !!entrega;
   });
   const encerradas = atividadesVisiveis.filter(atv => {
-    if(atv.salaCodigo) return atv.categoria === 'encerradas';
+    if(atv.salaCodigo) return !atv.arquivada && atv.categoria === 'encerradas';
     const prazo = interpretarDataEntrega(atv.dataEntrega);
     const entrega = entregas.find(e => e.activityId === atv.id);
     return !entrega && prazo && prazo < agora;
@@ -322,7 +322,8 @@ export default function AlunoNotasPage() {
   const todasRealizadas = [...realizadas, ...formsPorAba.realizadas];
   const todasEncerradas = [...encerradas, ...formsPorAba.encerradas];
 
-  const abaMap = { pendentes: todasPendentes, realizadas: todasRealizadas, encerradas: todasEncerradas };
+  const historicoJogos = jogos.filter(jogo => jogo.arquivada === true);
+  const abaMap = { historico: historicoJogos, pendentes: todasPendentes, realizadas: todasRealizadas, encerradas: todasEncerradas };
   const abaAtual = abaMap[abaAtv] || [];
 
   return (
@@ -463,15 +464,17 @@ export default function AlunoNotasPage() {
             {erroJogos && <AvisoSecao onRetry={()=>setTentativa(n=>n+1)} tentando={recarregando}>Não foi possível carregar os jogos avaliativos. Tente novamente.</AvisoSecao>}
             {erroFormularios && <AvisoSecao onRetry={()=>setTentativaFormularios(n=>n+1)} tentando={recarregando}>Alguns formulários estão indisponíveis agora. Suas notas e jogos continuam preservados.</AvisoSecao>}
             {/* Abas */}
-            <div className="flex gap-1.5 mb-4 bg-white border border-[#e2d9f7] rounded-2xl p-1 shadow-2xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-4 bg-white border border-[#e2d9f7] rounded-2xl p-1 shadow-2xs">
               {[
                 { key: 'pendentes', label: 'Pendentes', count: todasPendentes.length },
                 { key: 'realizadas', label: 'Realizadas', count: todasRealizadas.length },
                 { key: 'encerradas', label: 'Encerradas', count: todasEncerradas.length },
+                { key: 'historico', label: 'Histórico', count: historicoJogos.length },
               ].map(({ key, label, count }) => (
                 <button
                   key={key}
                   onClick={() => setAbaAtv(key)}
+                  aria-pressed={abaAtv === key}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold transition-all ${
                     abaAtv === key 
                       ? 'bg-[#25104a] text-white shadow-2xs'
@@ -491,6 +494,7 @@ export default function AlunoNotasPage() {
             </div>
 
             <div className="space-y-3">
+              {abaAtv === 'historico' && <p className="text-xs text-[#5B4B86]">Aplicações arquivadas. Suas participações e resultados foram preservados. As datas indicam quando cada aplicação foi criada.</p>}
               {abaAtual.length === 0 ? (
                 <p className="text-xs text-[#6e5f94] text-center py-8 bg-white border border-dashed border-[#e2d9f7] rounded-2xl">
                   {falhas.atividades || falhas.entregas

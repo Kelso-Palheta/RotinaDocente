@@ -1125,3 +1125,11 @@ Implementação autorizada: matriz ED-01..ED-13 em `FORMULARIOS_ENVIO_DIARIO_SPE
 
 ## 04/12/2026 — Publicação incremental do Portal
 Matriz PI-01..PI-08 em `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`: comparação acadêmica, no-op0writes, alteração individual, escopo por turma/período, limpeza/zero, isolamento/concorrência/atomicidade reais, contrato da tela e publicação conjunta com envio opcional ao Diário. Criar testes novos unit/integration/components/emulador, preservar integralmente testes antigos e ramo legado. Suíte completa/lint/build e revisão independente antes de produção.
+
+## Histórico de jogos arquivados — 04/12/2026
+- `portal_jogos_historico.test.js`: DTO de arquivo concluído/parcial/publicado, legado ativo, leituras sem mutação de respostas/notas.
+- `PortalJogosHistorico.test.jsx`: segregação entre abas, títulos iguais preservados, datas de aplicações distintas, data ausente, acesso ao resultado e participação parcial sem jogar.
+
+## Compilação portátil do exportador PPTX — 04/12/2026
+- Webpack cliente deve respeitar os mapeamentos browser:false da versão instalada do PptxGenJS, sem importar node:fs/node:https. Servidor mantém resolução original.
+- Teste real de compilação cliente executa bundle sem Node e gera PPTX editável. Build de produção usa Webpack; sem alterações acadêmicas ou migrações.
