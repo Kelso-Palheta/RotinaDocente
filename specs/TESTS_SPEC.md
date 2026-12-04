@@ -1119,3 +1119,6 @@ Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apen
 
 ## Tabela de notas — 04/12/2026
 Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de notas resumidas e tabela no acompanhamento, sem Diário.
+
+## 04/12/2026 — Especificação do envio opcional de formulários ao Diário
+Planejamento, não implementação: matriz ED-01..ED-13 em `FORMULARIOS_ENVIO_DIARIO_SPEC.md`. Testes futuros de conversão/seleção, autorização e DTO, prévia/confirmar/idempotência/concorrência, emulador real e componentes. Preservar RN-68, notas ausentes/zero e publicação separada do Portal. Nenhum teste existente alterado; nenhum lançamento autorizado nesta etapa documental.

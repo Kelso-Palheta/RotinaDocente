@@ -888,3 +888,9 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Gate da tabela:3234testes aprovados/24ignorados; lint0erros/27avisos; prévia READY e build padrão aprovado; testes anteriores preservados.
 - [x] Tabela publicada:82b0bba nas duas branches, produção `dpl_FT3VV2Rr5Jd5DepF4SFBVYfSZi5k` READY. Smoke17/17 aprovado.
 - [x] Homologação: comissão103máximo10/revisão3,3pendentes sem zero; participação10332linhas/5notas em lote sem abrir detalhes (máximo4 preexistente preservado).390px sem overflow externo. Nenhum lançamento no Diário.
+
+## 04/12/2026 — Envio opcional de formulário ao Diário: análise e especificação
+- [x] Conferidos destinos reais, soma limitada das atividades, escala/peso do simulado, revisão do Diário e precedentes de sincronização/publicação.
+- [x] Especificação `FORMULARIOS_ENVIO_DIARIO_SPEC.md` com atividade existente/nova/simulado, conversão, prévia, confirmação, seleção, conflitos, auditoria/idempotência e testes futuros. Repasse futuro da UI em `docs/prompts/2026-12-04-formularios-envio-diario-ui.md`, não enviado/executado.
+- [x] Revisão documental independente concluída: incorporadas precisão de escala fracionária e regra de não regravar Diário em lote sem alterações.
+- [ ] Implementação e revisão independente do código futuras. Etapa atual apenas documental; nenhum código produtivo ou nota real alterado.
