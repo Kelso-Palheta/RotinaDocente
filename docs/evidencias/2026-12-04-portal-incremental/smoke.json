@@ -1,0 +1,160 @@
+{
+  "base": "https://rotinadocente.vercel.app",
+  "verificadoEm": "2026-12-04T13:17:47.645Z",
+  "aprovados": 19,
+  "total": 19,
+  "resultados": [
+    {
+      "nome": "inicio",
+      "pathname": "/",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "diario",
+      "pathname": "/diario",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "central",
+      "pathname": "/avaliacoes",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "portal",
+      "pathname": "/aluno",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "notas_turma",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/notas",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "diario_destinos",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/diario/destinos",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "diario_historico",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/diario/envios",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "diario_previa",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/diario/previa",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "diario_confirmar",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/diario/confirmar",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "diario_desfazer",
+      "pathname": "/api/formularios/aplicacoes/smoke-publicacao/diario/desfazer/previa",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "publicar_sem_sessao",
+      "pathname": "/api/publicar-notas",
+      "status": 401,
+      "esperado": 401,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "boletim_sem_sessao",
+      "pathname": "/api/aluno/boletim",
+      "status": 401,
+      "esperado": 401,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "formularios_docente",
+      "pathname": "/api/formularios",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "formularios_aluno",
+      "pathname": "/api/aluno/formularios",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "consumo_privado",
+      "pathname": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "jogos",
+      "pathname": "/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "portal_jogos",
+      "pathname": "/aluno/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_docente",
+      "pathname": "/api/aula-gamificada/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_aluno",
+      "pathname": "/api/revisao-autonoma/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    }
+  ]
+}

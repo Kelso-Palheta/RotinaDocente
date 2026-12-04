@@ -28,5 +28,41 @@
     "url": "https://rotinadocente-518qheace-kelso-palhetas-projects.vercel.app"
   },
   "notasReaisLancadasOuPublicadasParaTeste": false,
-  "producao": "publicação autorizada após gates; resultado acrescentado após verificação"
+  "producao": {
+    "commit": "359278d31a83b1900b6908fd3122795d2167b18e",
+    "branch": "master",
+    "deployment": "dpl_2j98pv16eiMy2dFY1NiYo5i62Lfv",
+    "url": "https://rotinadocente-iwb8z454v-kelso-palhetas-projects.vercel.app",
+    "alias": "https://rotinadocente.vercel.app",
+    "status": "READY",
+    "aliasConfereDeployment": true,
+    "smoke": {
+      "aprovados": 19,
+      "total": 19
+    },
+    "deploymentAnterior": "dpl_3oqs1kLQqw9Ld6EVgMYAX4dPpAQo"
+  },
+  "regras": {
+    "antes": {
+      "project": "dashboard-gestao-notas",
+      "release": "projects/dashboard-gestao-notas/releases/cloud.firestore",
+      "ruleset": "projects/dashboard-gestao-notas/rulesets/3011979a-a14e-41e1-a832-80280a4fd0f5",
+      "hash": "55e9f73f474949902e1c00f9bb83ca39eb218ee85728dd8f1cf86f31594ea8b6",
+      "coincideComMaster": true,
+      "coincideComCandidato": false
+    },
+    "depois": {
+      "project": "dashboard-gestao-notas",
+      "release": "projects/dashboard-gestao-notas/releases/cloud.firestore",
+      "ruleset": "projects/dashboard-gestao-notas/rulesets/52970325-fc95-4784-b6da-ce579b25b2e0",
+      "hash": "46d8fa7033f48c0dfe40b98dbcc2bbaaeda3b902ef9c83888d12127a67981353",
+      "coincideComMaster": false,
+      "coincideComCandidato": true
+    },
+    "deploy": "sucesso; conteúdo publicado coincide com candidato"
+  },
+  "git": {
+    "commitImplementacao": "359278d",
+    "push": "branch codex/estudio-pedagogico e master confirmados atomicamente; registro documental final enviado na branch de trabalho"
+  }
 }

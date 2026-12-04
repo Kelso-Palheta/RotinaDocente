@@ -910,5 +910,5 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Revisão independente corrigiu escopo contraditório, metadata, boletim antigo inválido, conta tardia e retry entre turmas.
 - [x] Emulador real: incremental+envioDiário3/3, concorrência/retry/falha de commit/Rules; notas reais intactas.
 - [x] Gates finais:3293testes/27ignorados,703arquivos/16ignorados,zero falhas; lint0erros/27avisos; emulador3/3 e prévia READY. Timeout OCR da primeira rodada passou isolado e na suíte repetida, sem alterar teste/prazo.
-- [ ] Publicar Rules restritas do Diário, integrar/push e publicar produção.
-- [ ] Smoke pós-produção e relatório final sem publicação acadêmica real.
+- [x] Rules restritas publicadas e conteúdo conferido;359278d enviado atomicamente à branch de trabalho e master; produção automática READY com alias público conferido.
+- [x] Smoke pós-produção19/19; deployment `dpl_2j98pv16eiMy2dFY1NiYo5i62Lfv`. Relatório/evidências em `2026-12-04-portal-incremental`; nenhuma nota real lançada/publicada para teste.

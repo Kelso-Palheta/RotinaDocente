@@ -19,3 +19,9 @@ Emulador Firestore real validou concorrência, retry sem mudança de updateTime 
 Regras de produção antes do deploy coincidiram com origin/master. A mudança do envio ao Diário restringe os documentos de planos/recibos ao backend; publicar Rules antes de disponibilizar a API nova. Não acrescenta permissões de leitura/escrita.
 
 Gates finais e deployments ficam em `docs/evidencias/2026-12-04-portal-incremental/validacao.json`; smoke público/privado sem sessão em `smoke.json`. Homologação acadêmica foi sintética; smoke de produção não confirma nem desfaz notas reais.
+
+## Publicação concluída
+
+Commit359278d integrado e enviado atomicamente em master e branch de trabalho. Rules compiladas/publicadas; hash46d8fa7033f48c0dfe40b98dbcc2bbaaeda3b902ef9c83888d12127a67981353 confere com candidato. Deploy automático `dpl_2j98pv16eiMy2dFY1NiYo5i62Lfv` em produção READY, alias https://rotinadocente.vercel.app aponta para esse deployment. Smoke19/19, sem sessão e sem escrita acadêmica.
+
+Gates:3293testes aprovados/27ignorados,703arquivos aprovados/16ignorados,zero falhas; lint0erros/27avisos anteriores; emulador3/3; build de prévia e produção aprovados. Primeira rodada global teve timeout de5s no OCR antigo sob checks concorrentes;5/5 desse arquivo passaram isolados e toda a suíte repetida passou, sem alterar teste/prazo.
