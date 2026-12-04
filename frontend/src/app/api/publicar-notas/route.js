@@ -6,6 +6,7 @@ import { getAdminApp } from '@/lib/firebase-admin';
 import { projetarBimestresAluno } from '@/dominio/diario/notasIndividuais';
 import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
 import { criarRegistroAcessoServidor } from '@/infraestrutura/alunos/registroServidor';
+import { lerCorpoJsonLimitado } from '@/infraestrutura/formularios/acessoServidor';
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'dashboard-gestao-notas';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -65,8 +66,15 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Sessão inválida ou expirada.' }, { status: 401 });
     }
 
-    const { userId, turmas, periodo = 'ano', alvos = null } = await request.json();
+    const body = await lerCorpoJsonLimitado(request, 5 * 1024 * 1024);
+    const { userId, turmas, periodo = 'ano', alvos = null } = body;
     if (userId !== uid) return NextResponse.json({ error: 'Acesso negado.' }, { status: 403 });
+    if (body.modo !== undefined) {
+      if (body.modo !== 'alteradas') return NextResponse.json({ error: 'Modo de publicação inválido.' }, { status: 400 });
+      const { criarPublicacaoServidor } = await import('@/infraestrutura/diario/publicacaoServidor');
+      const data = await criarPublicacaoServidor().publicar(uid, body);
+      return NextResponse.json(data, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     if (periodo !== 'ano' && ![1, 2, 3, 4].includes(Number(periodo))) return NextResponse.json({ error: 'Período inválido.' }, { status: 400 });
     if (alvos !== null && (!Array.isArray(alvos) || alvos.some(a => !a?.turmaId || !a?.alunoId))) return NextResponse.json({ error: 'Alvos inválidos.' }, { status: 400 });
 
@@ -149,6 +157,7 @@ export async function POST(request) {
 
     return NextResponse.json({ total, erros, errosDetails, semData, alunosSemData, resultados });
   } catch (e) {
-    return NextResponse.json({ error: e.message }, { status: 500 });
+    const status = [400, 403, 409, 413, 422].includes(e?.status) ? e.status : 500;
+    return NextResponse.json({ error: status === 500 ? 'Não foi possível publicar. Tente novamente.' : e.message }, { status, headers: { 'Cache-Control': 'private, no-store' } });
   }
 }

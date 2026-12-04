@@ -705,3 +705,6 @@ Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de no
 ## Envio opcional de formulários ao Diário — 04/12/2026
 
 `FORMULARIOS_ENVIO_DIARIO_SPEC.md` autoriza somente envio manual com prévia e confirmação do professor. Preservar turma/ano, matrícula atual, escalas do destino, zero existente e edições posteriores; confirmação idempotente e atômica. Receber respostas ou mudar cálculo não lança notas. Lançar no Diário não publica boletim no Portal (RN-68). Planos e recibos são privados e não contêm respostas reflexivas, nomes ou dados clínicos.
+
+## Publicação incremental no Portal — 04/12/2026
+Comparação acadêmica canônica por aluno/período; idêntico0writes, alteração individual atômica com acesso, isolamento por UID/IDs e matrícula atual. Origem mudou após conferência: conflito, sem publicar estado antigo ou substituir conferência silenciosamente. Publicação continua explícita e independente de salvar/enviar ao Diário. Contrato detalhado `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`.

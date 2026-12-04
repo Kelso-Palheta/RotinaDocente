@@ -1122,3 +1122,6 @@ Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de no
 
 ## 04/12/2026 — Especificação do envio opcional de formulários ao Diário
 Implementação autorizada: matriz ED-01..ED-13 em `FORMULARIOS_ENVIO_DIARIO_SPEC.md`. Novos testes de conversão/seleção, autorização e DTO, prévia/confirmar/idempotência/concorrência, emulador real e componentes. Preservar RN-68, notas ausentes/zero e publicação separada do Portal. Nenhum teste existente pode ser alterado para aprovar a implementação; homologação usa somente dados sintéticos, sem lançamentos reais.
+
+## 04/12/2026 — Publicação incremental do Portal
+Matriz PI-01..PI-08 em `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`: comparação acadêmica, no-op0writes, alteração individual, escopo por turma/período, limpeza/zero, isolamento/concorrência/atomicidade reais, contrato da tela e publicação conjunta com envio opcional ao Diário. Criar testes novos unit/integration/components/emulador, preservar integralmente testes antigos e ramo legado. Suíte completa/lint/build e revisão independente antes de produção.

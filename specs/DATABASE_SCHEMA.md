@@ -210,3 +210,6 @@ Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apen
 - `professores/{uid}/enviosFormulariosDiario/{requestId}`: recibo idempotente, origem mínima auditável (IDs, fórmula/configuração/revisão e hashes de submissões), patches numéricos e evento de desfazer. Sem nomes, respostas textuais, dados clínicos ou cópia integral do Diário; cliente não lê nem grava.
 - `aplicacoesFormularios/{id}/enviosDiarioVinculos/{vinculoId}`: reserva/reutilização de coluna por lotes; vínculo inativo após remoção segura no desfazer.
 - Documento canônico `professores/{uid}/turmas/data`: patch das células/coluna selecionadas, `revision` e `lastUpdated`, na mesma transação dos documentos acima. Fonte do formulário e snapshots publicados no Portal permanecem preservados.
+
+## Publicação incremental no Portal — 04/12/2026
+Sem coleção nova. Boletim individual em `professores/{uid}/notasAluno/v2_{base64url([turmaId,alunoId])}`. Comparação usa conteúdo acadêmico efetivo privado+legado; gravação parcial preserva outros períodos. Registro de acesso existente e boletim são gravados na mesma transação somente se houver alteração acadêmica. `atualizadoEm` não muda no-op. Não copiar Diário completo nem notas de colegas ao boletim. Fonte canônica apenas lida; metadados de publicação do Diário só são salvos pelo cliente quando ao menos um aluno foi publicado.

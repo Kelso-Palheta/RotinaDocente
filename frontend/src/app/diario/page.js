@@ -57,8 +57,22 @@ export default function DiarioPage() {
   }, [user, persistencia.carregando, persistencia.turmas]);
   const contextoConta = useRef(null);
   const contextoUid = useRef(null);
+  const uidAtual = user?.uid || null;
+  const [uidExibido, setUidExibido] = useState(uidAtual);
+  if (uidExibido !== uidAtual) {
+    setUidExibido(uidAtual);
+    setUltimoResultado(null);
+    setPublicacao(null);
+    setShowHistorico(false);
+    setTurmaSelecionada(null);
+  }
   const listaContexto = filtrarTurmasAno(turmas, ano, arquivadas);
   const turmaAtual = listaContexto.find(t => t.id === turmaSelecionada) || listaContexto[0] || null;
+
+  // A identidade muda antes de o Diário da próxima conta terminar de carregar.
+  useEffect(() => {
+    contextoUid.current = uidAtual;
+  }, [uidAtual]);
 
   useEffect(() => {
     if (!user?.uid || persistencia.carregando || contextoConta.current === user.uid) return;
@@ -67,8 +81,6 @@ export default function DiarioPage() {
     try { contexto = JSON.parse(localStorage.getItem(`diario_contexto_${user.uid}`) || '{}'); } catch { /* Preferência inválida não altera dados. */ }
     setAno(contexto.ano || (persistencia.turmas.some(t => !anoLetivoTurma(t)) ? 'legado' : String(new Date().getFullYear())));
     setBimestre([1, 2, 3, 4].includes(contexto.bimestre) ? contexto.bimestre : 1);
-    if (contextoUid.current !== user.uid) { setUltimoResultado(null); setPublicacao(null); setShowHistorico(false); setTurmaSelecionada(null); }
-    contextoUid.current = user.uid;
   }, [user?.uid, persistencia.carregando, persistencia.turmas]);
 
   useEffect(() => {
@@ -146,12 +158,13 @@ export default function DiarioPage() {
     return atual.map(t => ids.has(t.id) ? recorte[index++] : t);
   }, { origem: 'organizacao', descricao: 'Reordenar turmas deste ano' });
 
-  const publicar = async ({ turmas: selecionadas, periodo, alvos, resultadoAnterior }) => {
+  const publicar = async ({ modo, turmaId, todasTurmas, turmas: selecionadas, periodo, alvos, resultadoAnterior }) => {
     await persistencia.aguardarSalvamento();
     if (contextoUid.current !== user.uid) throw new Error('A conta mudou. Reabra a publicação na conta correta.');
     const token = await user.getIdToken();
+    if (contextoUid.current !== user.uid) throw new Error('A conta mudou. Reabra a publicação na conta correta.');
     const response = await fetch('/api/publicar-notas', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ userId: user.uid, nomeProfessor: perfil?.nome || user.displayName || 'Professor', turmas: selecionadas, periodo, alvos }) });
+      body: JSON.stringify({ modo, turmaId, todasTurmas, userId: user.uid, nomeProfessor: perfil?.nome || user.displayName || 'Professor', turmas: selecionadas, periodo, alvos }) });
     const data = await response.json();
     if (contextoUid.current !== user.uid) throw new Error('A conta mudou. Reabra a publicação na conta correta.');
     if (!response.ok) throw new Error(data.error || 'Não foi possível publicar.');
@@ -161,10 +174,10 @@ export default function DiarioPage() {
     const resultado = { ...data, periodo, resultados, turmaIds: selecionadas.map(t => t.id), em: new Date().toISOString() };
     setUltimoResultado(resultado);
     try {
-      await setTurmas(atual => atual.map(t => {
+      if (modo !== 'alteradas' || data.total > 0) await setTurmas(atual => atual.map(t => {
         if (!selecionadas.some(s => s.id === t.id) || (alvos && !alvos.some(a => a.turmaId === t.id))) return t;
         const individuais = resultados.filter(r => r.turmaId === t.id);
-        return { ...t, publicacoes: { ...(t.publicacoes || {}), [periodo]: { periodo, em: resultado.em, assinatura: resumirAssinatura(assinaturaPublicacao(t, periodo)), estado: individuais.length && individuais.every(r => r.status === 'ok') ? 'completa' : 'parcial' } } };
+        return { ...t, publicacoes: { ...(t.publicacoes || {}), [periodo]: { periodo, em: resultado.em, assinatura: resumirAssinatura(assinaturaPublicacao(selecionadas.find(s => s.id === t.id), periodo)), estado: individuais.length && individuais.every(r => r.status === 'ok' || r.status === 'sem_alteracao') ? 'completa' : 'parcial' } } };
       }), { origem: 'publicacao', descricao: `Registrar publicação: ${periodo === 'ano' ? 'ano completo' : periodo + 'º bimestre'}` });
     } catch (error) { resultado.aviso = `As notas foram enviadas, mas o registro de publicação ficou pendente: ${error.message}`; }
     if (!guardarResultadoPublicacao(localStorage, user.uid, ano, resultado)) resultado.aviso = 'Publicação concluída; o resumo não pôde ser guardado neste navegador.';
@@ -192,7 +205,7 @@ export default function DiarioPage() {
         onAtribuirAno={() => executar(async () => { const destino = prompt('Ano letivo desta turma legada: confirme o ano dos registros existentes.', String(new Date().getFullYear())); if (destino === null) return; const numero = Number(destino); if (!Number.isInteger(numero) || numero < 1900 || numero > 2200) throw new Error('Ano inválido.'); if (!confirm(`Atribuir todos os registros da turma ${turmaAtual.nome} ao ano ${numero}? Nenhuma nota será copiada ou apagada.`)) return; await setTurmas(atual => atual.map(t => t.id === turmaAtual.id ? { ...t, anoLetivo: numero } : t), { origem: 'organizacao', descricao: `Identificar ano letivo ${numero}` }); setAno(String(numero)); })} />
       {(persistencia.erro || erroAcao) && <div role="alert" className="p-3 bg-[#F3EDFF] text-[#25104A] text-xs flex flex-wrap gap-3 items-center"><span>{erroAcao || persistencia.erro}</span><button type="button" onClick={() => executar(persistencia.tentarNovamente)} className="underline font-bold">Tentar novamente</button><button type="button" onClick={() => baixarJSON(criarBackupVersionado(turmas), 'diario-rascunho.json')} className="underline font-bold">Baixar rascunho</button><button type="button" onClick={() => executar(async () => { if (confirm('Recarregar a versão da nuvem? Baixe antes o rascunho para preservar alterações pendentes.')) await persistencia.recarregar(); })} className="underline font-bold">Recarregar nuvem</button></div>}
       {rascunhoAnterior && <div className="p-3 bg-[#F3EDFF] text-[#25104A] text-xs flex flex-wrap gap-3"><p>Há dados de uma sessão anterior desta conta diferentes da nuvem. Baixe para conferir e, se necessário, use Restaurar backup. Eles não foram aplicados automaticamente.</p><button type="button" className="underline font-bold" onClick={() => baixarJSON({ formato: 'rotina-docente-turmas', versao: 1, criadoEm: new Date().toISOString(), turmas: rascunhoAnterior }, 'diario-rascunho-anterior.json')}>Baixar rascunho anterior</button></div>}
-      {ultimoResultado && <div className="p-2 border-b bg-[#F3EDFF] text-xs flex justify-between gap-2"><span>Última publicação: {ultimoResultado.resultados.filter(r => r.status === 'ok').length} publicados · {ultimoResultado.resultados.filter(r => r.status === 'error').length} falhas · {ultimoResultado.resultados.filter(r => r.status === 'semData').length} sem nascimento</span><button type="button" onClick={() => setPublicacao({ turmaInicialId: 'todas', resultadoInicial: ultimoResultado })} className="underline">Ver resultado / repetir falhas</button></div>}
+      {ultimoResultado && <div className="p-2 border-b bg-[#F3EDFF] text-xs flex justify-between gap-2"><span>Última publicação: {ultimoResultado.resultados.filter(r => r.status === 'ok').length} publicados · {ultimoResultado.resultados.filter(r => r.status === 'sem_alteracao').length} sem alteração · {ultimoResultado.resultados.filter(r => r.status === 'error').length} falhas · {ultimoResultado.resultados.filter(r => r.status === 'semData').length} sem nascimento</span><button type="button" onClick={() => setPublicacao({ turmaInicialId: ultimoResultado.turmaIds?.length === 1 ? ultimoResultado.turmaIds[0] : turmaAtual?.id, resultadoInicial: ultimoResultado })} className="underline">Ver resultado / repetir falhas</button></div>}
       {!persistencia.podeEditar ? <div className="p-6 text-sm">Edição bloqueada até revisar o carregamento ou conflito. Seu rascunho permanece preservado.</div> : turmaAtual ? <div className="flex-1 flex flex-col overflow-hidden">{turmaAtual.arquivada && <p className="p-2 bg-[#F3EDFF] text-xs">Turma arquivada. Reative em “Organizar turma” para editar.</p>}<fieldset disabled={Boolean(turmaAtual.arquivada)} className="flex-1 flex flex-col min-h-0 min-w-0">
         <TurmaView key={`${user.uid}-${turmaAtual.id}-${bimestre}`} turma={turmaAtual} turmas={turmas} bimestre={bimestre} user={user} alunoInicialId={alunoConsulta}
           onPublicar={() => setPublicacao({ turmaInicialId: turmaAtual.id })}

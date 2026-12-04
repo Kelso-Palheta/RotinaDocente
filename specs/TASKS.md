@@ -903,3 +903,12 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Validação integrada:3272testes/26ignorados, lint0erros/27avisos e prévia Vercel READY. Implementação9014ac0 enviada à branch `codex/estudio-pedagogico`; produção preservada.
 - [x] Portal investigado: recorte por turma respeitado; publicação regrava todos os alunos selecionados, mesmo inalterados.5 testes sintéticos aprovados; sem alteração do fluxo produtivo.
 - [x] Evidências em `docs/evidencias/2026-12-04-envio-diario/validacao.json`; nenhum lançamento real. Suíte3272/26ignorados, lint0erros/27avisos, prévia READY. Produção preservada.
+
+## 04/12/2026 — Publicação incremental e produção conjunta
+- [x] Contrato e plano aprovados: PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md; novo fluxo opt-in preserva contratos e testes anteriores.
+- [x] Domínio/serviço/HTTP/tela implementados em TDD; no-op0writes, comparação canônica, escopo explícito e confirmação transacional por aluno.
+- [x] Revisão independente corrigiu escopo contraditório, metadata, boletim antigo inválido, conta tardia e retry entre turmas.
+- [x] Emulador real: incremental+envioDiário3/3, concorrência/retry/falha de commit/Rules; notas reais intactas.
+- [x] Gates finais:3293testes/27ignorados,703arquivos/16ignorados,zero falhas; lint0erros/27avisos; emulador3/3 e prévia READY. Timeout OCR da primeira rodada passou isolado e na suíte repetida, sem alterar teste/prazo.
+- [ ] Publicar Rules restritas do Diário, integrar/push e publicar produção.
+- [ ] Smoke pós-produção e relatório final sem publicação acadêmica real.

@@ -1,0 +1,32 @@
+{
+  "data": "2026-12-04",
+  "suite": {
+    "aprovados": 3293,
+    "ignorados": 27,
+    "falhas": 0,
+    "arquivosAprovados": 703,
+    "arquivosIgnorados": 16
+  },
+  "primeiraRodada": {
+    "timeout": "RevisaoArquivoIAB2,5s",
+    "acao": "5/5 isolados aprovados; suíte repetida sem checks concorrentes, íntegra e sem aumentar prazos"
+  },
+  "lint": {
+    "erros": 0,
+    "avisosPreexistentes": 27
+  },
+  "emuladorFirestore": {
+    "arquivos": 2,
+    "testesAprovados": 3,
+    "inclui": "publicação incremental, envio opcional ao Diário, Rules/concorrência/retry/falha atômica"
+  },
+  "revisaoIndependente": "aprovada; cinco achados corrigidos e adaptação final UID revalidada",
+  "testesAnterioresAlterados": false,
+  "buildPreview": {
+    "status": "READY",
+    "deployment": "dpl_8b84Rbt4oXGXoMXb3T6oxM4ekKxx",
+    "url": "https://rotinadocente-518qheace-kelso-palhetas-projects.vercel.app"
+  },
+  "notasReaisLancadasOuPublicadasParaTeste": false,
+  "producao": "publicação autorizada após gates; resultado acrescentado após verificação"
+}

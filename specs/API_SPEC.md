@@ -293,3 +293,8 @@ Base privada `/api/formularios/aplicacoes/[id]/diario`, conforme `FORMULARIOS_EN
 | POST `/desfazer/previa` | `{envioId}` → prévia reversa; confirmação pelo mesmo `/confirmar` |
 
 Identidade canônica docente, proprietário revalidado, origem obrigatória nas mutações e `private, no-store`. Até100 selecionados; excesso/orçamento413, validação422, contexto alterado/expiração409. Cliente não envia notas calculadas nem autoridade de outro usuário. Nenhuma rota publica notas no Portal.
+
+## Publicação incremental no Portal — 04/12/2026
+`POST /api/publicar-notas` mantém Bearer docente verificado com revogação e `userId` compatível com UID canônico. Cliente atual acrescenta `modo:"alteradas"`, `turmaId` explícito e `todasTurmas:false`; Todas exige `turmaId:null,todasTurmas:true`. `turmas`, `periodo` e `alvos` são a conferência/escopo; valores persistidos vêm do Diário canônico revalidado transacionalmente. Corpo limitado5MiB, máximo1000alunos; IDs/duplicatas/escopo incoerentes400, excesso413. Modo desconhecido não recai em legado.
+
+Retorno inclui `total` (alunos efetivamente publicados), `semAlteracao`, `erros`, `semData` e `resultados` com `status:"ok"|"sem_alteracao"|"error"|"semData"`. No-op não grava nem acesso; conflitos de fonte/acesso são erros individuais para nova conferência. `private,no-store` no retorno incremental. Contrato sem `modo` preservado para clientes antigos; tela atual sempre utiliza incremental. Detalhes em `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`.
