@@ -1,0 +1,136 @@
+{
+  "base": "https://rotinadocente.vercel.app",
+  "verificadoEm": "2026-12-04T02:06:36.657Z",
+  "aprovados": 16,
+  "total": 16,
+  "resultados": [
+    {
+      "nome": "inicio",
+      "path": "/",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "jogos",
+      "path": "/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "portal_jogos",
+      "path": "/aluno/aula-gamificada",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "revisar",
+      "path": "/aluno/revisar",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "central",
+      "path": "/avaliacoes",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "central_aluno",
+      "path": "/aluno/formularios/smoke-publicacao",
+      "status": 200,
+      "esperado": 200,
+      "cache": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "apresentacoes",
+      "path": "/planejamento/apresentacoes",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "consumo",
+      "path": "/admin/consumo",
+      "status": 200,
+      "esperado": 200,
+      "cache": "public, max-age=0, must-revalidate",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_docente",
+      "path": "/api/aula-gamificada/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "catalogo_aluno",
+      "path": "/api/revisao-autonoma/catalogo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "formularios_docente",
+      "path": "/api/formularios",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "turmas_formularios",
+      "path": "/api/formularios/turmas",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "aplicacoes",
+      "path": "/api/formularios/aplicacoes",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "formularios_aluno",
+      "path": "/api/aluno/formularios",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "consumo_privado",
+      "path": "/api/admin/consumo",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    },
+    {
+      "nome": "adaptacao_sem_sessao",
+      "path": "/api/aula-gamificada/questoes/smoke-publicacao/adaptar",
+      "status": 401,
+      "esperado": 401,
+      "cache": "private, no-store",
+      "ok": true
+    }
+  ]
+}

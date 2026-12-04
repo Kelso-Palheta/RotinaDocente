@@ -1,0 +1,39 @@
+{
+  "commitImplementacao": "699d87d2ea84f208c631bd32cdea23e44c6dbf93",
+  "deploymentId": "dpl_3gG5CXSqUDeSVGBrAM9EXuWRiTR1",
+  "urlRevisao": "https://rotinadocente-7jaslpnub-kelso-palhetas-projects.vercel.app",
+  "alias": "https://rotinadocente.vercel.app",
+  "status": "READY",
+  "build": "npm run build / Turbopack, remoto Vercel, 57/57 páginas",
+  "testes": {
+    "aprovados": 3212,
+    "ignorados": 23,
+    "falhas": 0
+  },
+  "lint": {
+    "erros": 0,
+    "avisosPreexistentes": 27
+  },
+  "desktop": {
+    "viewportWidth": 1350,
+    "mainWidthAntes": 1024,
+    "mainWidthDepois": 1024,
+    "detailY": 16,
+    "focoNoDetalhe": true,
+    "scrollWidth": 1350
+  },
+  "movel": {
+    "viewportWidth": 390,
+    "mainWidthAntes": 390,
+    "mainWidthDepois": 390,
+    "detailY": 16,
+    "focoNoDetalhe": true,
+    "scrollWidth": 390
+  },
+  "atualizacao": "Atualizando lista… → Lista atualizada.",
+  "smoke": {
+    "aprovados": 16,
+    "total": 16
+  },
+  "dadosReaisAlterados": false
+}
