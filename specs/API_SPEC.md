@@ -273,3 +273,6 @@ Sala legada autorizada é preparada transacionalmente, com versão própria de l
 
 ### Reparo deliberado das projeções
 `POST /api/aula-gamificada/salas/:codigo/reparar-leitura`: somente professor proprietário autenticado, origem POST validada e body `{confirmar:true, expectedVersaoLeitura:inteiro, requestId:string}`. Dono e versão revalidados dentro da transação; replay idempotente. Reconstrói pelas fontes canônicas e incrementa versão de leitura, preservando controle/pontos/recibos. Não há reconstrução automática de projeções corrompidas em GET. Diagnóstico contém somente código fixo `LEITURA_INCOERENTE`, sem usuário, sala, caminho ou conteúdo.
+
+## Nota calculada de formulários — 03/12/2026
+Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.

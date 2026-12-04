@@ -105,6 +105,10 @@ export function criarHandlerFormularios({ autenticar, service }) {
 
 export function criarHandlerAplicacoes({ autenticar, service }) {
   return {
+    configurarNota: (req, id) => executarComSeguranca(req, {
+      metodo: 'PUT', mutacao: true, autenticar,
+      acao: async (ator, body) => ({ data: await service.configurarCalculoNota(ator, id, body) }),
+    }),
     listar: (req) =>
       executarComSeguranca(req, {
         metodo: 'GET',

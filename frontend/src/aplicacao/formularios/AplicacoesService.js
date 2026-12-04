@@ -1,3 +1,4 @@
+import { configurarNota, calcularNota } from '@/dominio/formularios/nota';
 import crypto from 'node:crypto';
 import {
   estadoEfetivoAplicacao,
@@ -112,6 +113,33 @@ export class AplicacoesService {
     };
   }
 
+  async configurarCalculoNota(ator, aplicacaoId, body = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Aplicação');
+    const requestId = idEstavelValido(body.requestId, 'Operação');
+    if (!Number.isInteger(body.expectedRevision) || body.expectedRevision < 1) throw falhaFormulario(422, 'Revisão esperada inválida.');
+    return this.store.runTransaction(async tx => {
+      const ref = this.store.doc(`aplicacoesFormularios/${id}`);
+      const opRef = this.store.doc(`aplicacoesFormularios/${id}/operacoes/${requestId}`);
+      const [ap, op] = await Promise.all([this.store.ler(ref, tx), this.store.ler(opRef, tx)]);
+      if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+      if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+      const versao = await this.store.ler(this.store.doc(`formulariosPedagogicos/${ap.formId}/versoes/${ap.versaoId}`), tx);
+      const config = configurarNota(versao, body.valorMaximo);
+      const hash = hashCanonicoTexto({ ...config, expectedRevision: body.expectedRevision });
+      if (op) {
+        if (op.tipo !== 'calculo_nota' || op.ownerUid !== uid || op.hash !== hash) throw falhaFormulario(409, 'Identificador reutilizado em outra configuração.');
+        return { aplicacao: ap, replay: true };
+      }
+      if ((ap.revisao || 1) !== body.expectedRevision) throw falhaFormulario(409, 'Aplicação alterada. Atualize a lista antes de salvar.');
+      const calculoNota = { ...config, revisao: (ap.calculoNota?.revisao || 0) + 1, autorUid: uid, configuradoEmMs: this.agora() };
+      const atualizada = { ...ap, calculoNota, revisao: body.expectedRevision + 1 };
+      tx.set(ref, atualizada);
+      tx.set(opRef, { tipo: 'calculo_nota', ownerUid: uid, hash, configuracao: calculoNota, configuracaoAnterior: ap.calculoNota || null });
+      return { aplicacao: atualizada, replay: false };
+    });
+  }
+
   async listarRespostas(ator, aplicacaoId, { cursor = null, limite, destId = null } = {}) {
     const uid = exigirProfessor(ator);
     const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
@@ -119,6 +147,8 @@ export class AplicacoesService {
     if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
     if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
 
+    const versao = ap.calculoNota ? await this.store.ler(this.store.doc(`formulariosPedagogicos/${ap.formId}/versoes/${ap.versaoId}`)) : null;
+    const comNota = resposta => ap.calculoNota ? { ...resposta, notaCalculada: resposta.versaoId === ap.versaoId ? calcularNota(versao, resposta.respostas, ap.calculoNota) : { estado: 'revisao', nota: null, valorMaximo: ap.calculoNota.valorMaximo } } : resposta;
     if (destId) {
       const did = idEstavelValido(destId, 'Destinatário');
       const [resp, dest] = await Promise.all([
@@ -129,7 +159,7 @@ export class AplicacoesService {
       return {
         respostas: [
           {
-            ...resp,
+            ...comNota(resp),
             alunoNome: dest?.alunoNome || '',
           },
         ],
@@ -141,7 +171,7 @@ export class AplicacoesService {
       limite: limitePaginacao(limite),
       cursor: cursor ? idEstavelValido(cursor, 'Cursor') : null,
     });
-    return { respostas: itens, proximoCursor };
+    return { respostas: itens.map(comNota), proximoCursor };
   }
 
   async encerrar(ator, aplicacaoId, body = {}) {

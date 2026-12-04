@@ -1,0 +1,29 @@
+{
+  "suite": {
+    "arquivosAprovados": 688,
+    "arquivosIgnorados": 14,
+    "testesAprovados": 3228,
+    "testesIgnorados": 24,
+    "falhas": 0,
+    "exit": 0
+  },
+  "emulador": {
+    "testesAprovados": 1,
+    "exit": 0,
+    "project": "demo-rotina-nota"
+  },
+  "lint": {
+    "erros": 0,
+    "avisosPreexistentes": 27,
+    "exit": 0
+  },
+  "build": {
+    "deploymentId": "dpl_54WqD96mG9gLqsqohFRWJbhxqbpt",
+    "status": "READY",
+    "paginas": 57,
+    "url": "https://rotinadocente-ha4sqikl5-kelso-palhetas-projects.vercel.app"
+  },
+  "producaoAlterada": false,
+  "aplicacoesReaisAtivadas": false,
+  "testesAnterioresAlterados": false
+}

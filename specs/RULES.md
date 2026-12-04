@@ -695,3 +695,6 @@ Complemento da revisão independente (30/11/2026): gestão bloqueia respostas ab
 
 ## Invariantes do Lote B — 01/12/2026
 Projeções de leitura são derivadas, privadas por papel e atualizadas atomicamente com dados canônicos. Não substituir autorização atual por projeção ou cache; não antecipar pontos, gabarito, faces ocultas ou recibos de colegas. `revision` de controle não muda só por responder; `versaoLeitura` separada é monotônica. Repetição de requestId sem escrita não muda projeções/pontos. Falha de orçamento/coerência aborta toda a transação. Redução de leituras não garante franquia gratuita nem recupera quota consumida.
+
+## Nota calculada de formulários — 03/12/2026
+Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.

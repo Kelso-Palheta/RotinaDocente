@@ -186,3 +186,6 @@ Em `/admin/consumo`, administrador proprietário acompanha leituras, gravações
 
 ## Expansão solicitada02/12/2026 — questões multijogo e revisão com níveis mistos
 Requisito aprovado para implementação, ainda ausente: o aluno escolhe Todos os níveis · progressivo na mesma atividade, com quantidade/composição reais e opção de usar todas da origem autorizada. Toda nova questão manual/IA/importada inicia preparação automática de variantes adequadas aos jogos existentes; original preservado, prontidão por formato, revisão docente e publicação autorizada. Lote retroativo das54 originais será preparado sem modificar produção durante implementação. Specs e plano próprios delimitam contratos, limites e validação; essa especificação não declara recurso disponível.
+
+## Nota calculada de formulários — 03/12/2026
+Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.

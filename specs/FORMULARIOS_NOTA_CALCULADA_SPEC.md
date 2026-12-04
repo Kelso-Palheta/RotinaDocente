@@ -1,0 +1,13 @@
+# Nota calculada por aplicação — autorização de 03/12/2026
+
+Este adendo substitui exclusivamente a proibição de pontuação calculada nas specs anteriores. O proprietário autorizou nota final no acompanhamento, inclusive em aplicações já publicadas; permanecem proibidos lançamento automático no Diário, alteração de respostas/snapshots, ranking e IA para pontuar textos.
+
+Configuração docente explícita por aplicação (aberta ou encerrada): valor máximo >0 até1000, até2 casas decimais, padrão10; fórmula `jogos_v1`, revisão de configuração, autor/data e trilha imutável. Alterar valor recalcula somente a projeção, nunca respostas. Operação transacional com revisão esperada da aplicação, requestId e replay sem escritas; reutilização com conteúdo diferente409; somente proprietário autenticado, origem e corpo limitados. Configuração fica fora do snapshot original; retroatividade é declarada na UI. Não ativar nenhuma aplicação real automaticamente.
+
+Pesos fixos: responsabilidade40%, cooperação30%, participação20%, autoavaliação10%. Estudantes: responsabilidade = média b_empenho,b_combinados,b_organizacao; cooperação = média b_equipe,b_respeito,b_esportivo; participação=b_engajamento; auto=b_auto_percepcao. Comissão: responsabilidade=média a_eu_iniciativa,a_eu_responsabilidade; cooperação=a_eu_cooperacao; participação=a_eu_empenho; auto=a_auto_percepcao. Escalas1..5 multiplicadas por2. Nota = soma ponderada / soma dos pesos considerados /10 × máximo; arredondar somente resultado final em2 casas. Não arredondar parcelas intermediárias.
+
+NA válido é excluído da média do bloco; bloco inteiro NA, resposta ausente/inválida ou versão incompatível ⇒ Aguardando revisão, nunca zero inventado. Autoavaliação opcional ausente remove seus10% (divisor0,90); zero explícito é válido. Perguntas coletivas, textos e quantidade de funções não pontuam. Ausência de envio ⇒ Não enviado. Modelo/schema desconhecido ou ID/tipo obrigatório ausente impede ativação422. Tipos alterados/opções de NA incompatíveis impedem resultado.
+
+Exibir configuração, pesos, nota obtida/máximo, versão/revisão e detalhamento por critério ao abrir resposta no acompanhamento. Leitura calcula no servidor para respostas antigas e novas sem gravação ou leitura de todas as respostas para contagens. Portal do aluno e suas respostas/recibos não mudam.
+
+Testes novos: domínio (dois modelos, proporcionalidade, NA, ausências, zero, arredondamento, limites/schema); integração HTTP→serviço→store (ativação após envio, dono, CSRF, conflitos/replay, trilha e zero escrita em respostas/Diário); UI (configuração, envio do máximo, erro/isolamento e detalhamento). Testes anteriores preservados. Suíte completa/lint/build remoto antes de publicar. Revisão independente das regras e persistência.

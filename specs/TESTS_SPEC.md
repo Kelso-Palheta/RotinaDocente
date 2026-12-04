@@ -1113,3 +1113,6 @@ Novo `questoes_multijogo_quarta_revisao.test.js`:2 casos em voo (store comum e s
 
 ### 03/12/2026 — Prazo autorizado do teste dos nove jogos
 Somente `it(..., 30_000)` em `questoes_multijogo_emulador_real.test.js`; comparação integral prova demais bytes intactos. Firestore Emulator local com comando normal, sem `--testTimeout`:3 arquivos/4 testes aprovados,EXIT0,11,22s (nove jogos + R3 + divergências em voo). Pendência de prazo encerrada. Evidências na quarta revisão Multijogo, `prazo-autorizado.log/json`.
+
+## Nota calculada de formulários — 03/12/2026
+Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.

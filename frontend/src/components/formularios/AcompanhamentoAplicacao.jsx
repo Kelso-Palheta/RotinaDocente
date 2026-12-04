@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { RendererFormulario } from './RendererFormulario';
+import { ConfiguracaoNota, ResultadoNota } from './CalculoNota';
 
 export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterToken, obterHeaders }) {
   const resolverHeaders = useCallback(
@@ -18,6 +19,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   const [aviso, setAviso] = useState('');
   const [abrindoResposta, setAbrindoResposta] = useState(false);
   const detalheRef = useRef(null);
+  const detalheSeqRef = useRef(0);
   const vivoRef = useRef(true);
   const contextoSeqRef = useRef(0);
   const carregarSeqRef = useRef(0);
@@ -52,6 +54,8 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   }, [detalhe]);
 
   const carregar = useCallback(async () => {
+    detalheSeqRef.current += 1;
+    setDetalhe(null);
     const ctx = contextoSeqRef.current;
     const seq = ++carregarSeqRef.current;
     setCarregando(true);
@@ -124,6 +128,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     if (ocupado) return;
     const ctx = contextoSeqRef.current;
     const mut = ++mutacaoSeqRef.current;
+    const leitura = ++detalheSeqRef.current;
     setOcupado(true);
     setAbrindoResposta(true);
     setDetalhe(null);
@@ -142,9 +147,10 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
       if (!res.ok) throw new Error(json.message || 'Não foi possível abrir a resposta.');
       if (!json.respostas?.[0]) throw new Error('Resposta não encontrada. Atualize a lista e tente novamente.');
       if (!dados?.versao) throw new Error('Versão do formulário indisponível. Atualize a lista e tente novamente.');
+      if (detalheSeqRef.current !== leitura) return;
       setDetalhe(json.respostas[0]);
     } catch (e) {
-      if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut) {
+      if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut && detalheSeqRef.current === leitura) {
         setErro(e?.message || 'Erro ao ler resposta.');
       }
     } finally {
@@ -269,6 +275,12 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
             </div>
           </section>
 
+          <ConfiguracaoNota key={`${chaveAtual}::${dados.aplicacao.revisao}`} aplicacao={dados.aplicacao} versao={dados.versao} obterHeaders={resolverHeaders} onSalvar={aplicacao => {
+            detalheSeqRef.current += 1;
+            setDados(atual => ({ ...atual, aplicacao: { ...atual.aplicacao, ...aplicacao } }));
+            setDetalhe(null);
+            setAviso('Cálculo de nota salvo. Abra a resposta para consultar o resultado.');
+          }} />
           <section className="space-y-3 rounded-3xl border border-[#E2D9F7] bg-white p-5">
             <h2 className="text-lg font-black text-[#25104A]">Destinatários</h2>
             <div className="space-y-2">
@@ -303,6 +315,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
                 <h2 id="titulo-resposta" className="text-lg font-black text-[#25104A]">Resposta de {detalhe.alunoNome || detalhe.alunoId}</h2>
                 <button type="button" onClick={() => setDetalhe(null)} className="text-xs font-bold underline">Fechar</button>
               </div>
+              <ResultadoNota nota={detalhe.notaCalculada} />
               <RendererFormulario formulario={dados.versao} respostas={detalhe.respostas || {}} readOnly />
             </section>
           )}

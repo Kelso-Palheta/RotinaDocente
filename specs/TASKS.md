@@ -865,3 +865,12 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Liberação destravada por build padrão remoto em prévia Vercel: compilação aprovada, 57/57 páginas, `dpl_DWHVa5Zdr7yEbJjPTuPKKhec9ebY` Ready confirmado. Sem alterar dependências/bundler; restrição de porta continua apenas no ambiente local. Publicação autorizada expressamente pelo usuário após os checks.
 - [x] Correção publicada: commit699d87d nas duas branches, produção `dpl_3gG5CXSqUDeSVGBrAM9EXuWRiTR1` READY/alias público confirmado. Build padrão de produção aprovado.
 - [x] Homologação autenticada desktop1350/390px: largura estável, resposta em y16px com foco, sem overflow; atualização com confirmação explícita. Smoke16/16 aprovado. Evidências agregadas em `docs/evidencias/2026-12-03-acompanhamento-formularios-ux/`. Nenhum dado real alterado.
+
+## 03/12/2026 — Nota calculada configurável por aplicação
+- [x] Adendo autorizado `FORMULARIOS_NOTA_CALCULADA_SPEC.md`: pesos40/30/20/10, máximo configurável e retroatividade explícita sem Diário.
+- [x] Domínio puro, configuração transacional docente/HTTP, trilha versionada e projeção da nota ao consultar respostas. Nenhuma resposta/snapshot alterado; nenhuma ativação automática em aplicações reais.
+- [x] UI de ativação/alteração do máximo e resultado detalhado na resposta do acompanhamento.
+- [x] Revisão independente identificou nota antiga em concorrência; reproduções RED→GREEN e invalidação imediata da leitura/detalhe ao configurar/atualizar resolveram o achado.
+- [x] 45 testes dirigidos aprovados; emulador Firestore real: concorrência/replay0writes/preservação da resposta aprovados.
+- [x] Gate final:3228testes aprovados/24ignorados,zero falhas;688arquivos aprovados/14ignorados; lint0erros/27avisos; build remoto final READY/57páginas; diffcheck limpo. Emulador novo aprovado separadamente.
+- [ ] Publicação de produção e homologação visual autenticada da ativação real não executadas nesta entrega; não ativar cálculo em aplicações reais automaticamente.

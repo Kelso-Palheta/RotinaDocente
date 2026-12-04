@@ -1,0 +1,10 @@
+import React from 'react';
+import {it,expect,vi,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup,waitFor,act} from '@testing-library/react';
+import {AcompanhamentoAplicacao} from '@/components/formularios/AcompanhamentoAplicacao';
+import {criarModeloJogosEstudantes} from '@/dominio/formularios/modelosJogosEscolares';
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
+const dados=max=>({aplicacao:{id:'ap',revisao:max,calculoNota:{valorMaximo:max,revisao:max}},versao:criarModeloJogosEstudantes(),contagens:{recebidos:1,pendentes:0,indisponiveis:0},destinatarios:[{destId:'d',alunoNome:'Aluno teste',enviado:true}]});
+const h=async()=>({});
+it('atualizar configuração por lista descarta nota antiga já aberta',async()=>{let max=2;vi.spyOn(globalThis,'fetch').mockImplementation(async url=>Response.json(String(url).includes('/respostas?')?{respostas:[{alunoNome:'Aluno teste',notaCalculada:{estado:'calculada',nota:2,valorMaximo:2}}]}:dados(max)));render(<AcompanhamentoAplicacao aplicacaoId="ap" obterHeaders={h}/>);fireEvent.click(await screen.findByRole('button',{name:'Ver resposta'}));expect(await screen.findByText('2,00 / 2,00')).toBeInTheDocument();max=5;fireEvent.click(screen.getByRole('button',{name:'Atualizar lista'}));await screen.findByText(/máximo 5,00/);expect(screen.queryByText('2,00 / 2,00')).toBeNull();});
+it('troca de configuração descarta leitura antiga ainda em voo',async()=>{let max=2,liberar;vi.spyOn(globalThis,'fetch').mockImplementation(async url=>String(url).includes('/respostas?')?new Promise(r=>{liberar=r;}):Response.json(dados(max)));render(<AcompanhamentoAplicacao aplicacaoId="ap" obterHeaders={h}/>);fireEvent.click(await screen.findByRole('button',{name:'Ver resposta'}));await waitFor(()=>expect(liberar).toBeTruthy());max=5;fireEvent.click(screen.getByRole('button',{name:'Atualizar lista'}));await screen.findByText(/máximo 5,00/);await act(async()=>liberar(Response.json({respostas:[{alunoNome:'Aluno teste',notaCalculada:{estado:'calculada',nota:2,valorMaximo:2}}]})));expect(screen.queryByText('2,00 / 2,00')).toBeNull();});

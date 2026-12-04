@@ -1,0 +1,12 @@
+import {it,expect} from 'vitest';
+import {configurarNota,calcularNota} from '@/dominio/formularios/nota';
+import {criarModeloJogosEstudantes,criarModeloJogosComissao} from '@/dominio/formularios/modelosJogosEscolares';
+const v=criarModeloJogosEstudantes();
+const respostas={b_empenho:3,b_combinados:4,b_organizacao:3.5,b_equipe:4,b_respeito:5,b_esportivo:4.5,b_engajamento:4,b_auto_percepcao:8};
+const base={b_empenho:3,b_combinados:4,b_organizacao:5,b_equipe:4,b_respeito:5,b_esportivo:3,b_engajamento:4};
+it('pesos e máximo proporcional, apenas arredondamento final',()=>{const c=configurarNota(v,2);expect(calcularNota(v,{...base,b_auto_percepcao:8},c).nota).toBe(1.6);expect(calcularNota(v,{...base,b_auto_percepcao:0},c).nota).toBe(1.44);});
+it('auto opcional ausente redistribui90%; NA exclui só pergunta válida',()=>{const c=configurarNota(v,10);expect(calcularNota(v,base,c).nota).toBe(8);expect(calcularNota(v,{...base,b_empenho:{naoSeAplica:true}},c).nota).toBe(8.44);});
+it('ausência, escala inválida ou bloco todo NA não inventa nota',()=>{const c=configurarNota(v,10);for(const r of [{},respostas,{...base,b_engajamento:{naoSeAplica:true}},{...base,b_respeito:'5'}])expect(calcularNota(v,r,c)).toMatchObject({estado:'revisao',nota:null});expect(calcularNota(v,null,c).estado).toBe('nao_enviado');});
+it('comissão usa somente avaliação individual; não pontua turma nem textos',()=>{const a=criarModeloJogosComissao(),c=configurarNota(a,5);const r={a_eu_iniciativa:5,a_eu_responsabilidade:5,a_eu_cooperacao:5,a_eu_empenho:5,a_turma_cooperacao:1};expect(calcularNota(a,r,c).nota).toBe(5);});
+it('máximo estrito e schema compatível',()=>{for(const n of [0,-1,NaN,Infinity,1001,1.234,'10'])expect(()=>configurarNota(v,n)).toThrow();for(const n of [0.01,2,10,1000])expect(configurarNota(v,n).valorMaximo).toBe(n);const errado=structuredClone(v);errado.secoes[0].perguntas=[];expect(()=>configurarNota(errado,10)).toThrow();});
+it('arredondamento só no resultado final, não nas médias ou base10',()=>{const r={...base,b_combinados:3,b_organizacao:4};expect(calcularNota(v,r,configurarNota(v,2)).nota).toBe(1.48);});

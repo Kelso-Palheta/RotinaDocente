@@ -1,0 +1,7 @@
+Prévia final: https://rotinadocente-ha4sqikl5-kelso-palhetas-projects.vercel.app
+Deployment dpl_54WqD96mG9gLqsqohFRWJbhxqbpt READY.
+Build padrão Turbopack remoto: compilação4,2s;57/57 páginas; nova rota /api/formularios/aplicacoes/[id]/calculo-nota incluída.
+Lint final:0erros/27avisos preexistentes.
+Firestore local demo-rotina-nota:1teste aprovado em13,70s; concorrência/replay sem escrita/preservação de resposta.
+Revisão independente: bloqueio de nota antiga resolvido; sem novos bloqueios concretos.
+Interface coberta por testes automatizados; não houve ativação de cálculo em aplicação real nem deploy de produção.
