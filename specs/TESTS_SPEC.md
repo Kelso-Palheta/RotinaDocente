@@ -1116,3 +1116,6 @@ Somente `it(..., 30_000)` em `questoes_multijogo_emulador_real.test.js`; compara
 
 ## Nota calculada de formulários — 03/12/2026
 Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apenas no acompanhamento docente, sem lançamento automático no Diário. PUT `/api/formularios/aplicacoes/[id]/calculo-nota`; configuração em `aplicacoesFormularios/{id}.calculoNota`, histórico em `operacoes/{requestId}`. Testes novos de domínio, HTTP/serviço/store e UI conforme adendo.
+
+## Tabela de notas — 04/12/2026
+Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de notas resumidas e tabela no acompanhamento, sem Diário.

@@ -113,6 +113,30 @@ export class AplicacoesService {
     };
   }
 
+  async listarNotas(ator, aplicacaoId, { cursor = null, limite } = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Aplicação');
+    const ap = await this.store.ler(this.store.doc(`aplicacoesFormularios/${id}`));
+    if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+    if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado.');
+    if (!ap.calculoNota) throw falhaFormulario(422, 'Ative o cálculo antes de carregar as notas.');
+    const versao = await this.store.ler(this.store.doc(`formulariosPedagogicos/${ap.formId}/versoes/${ap.versaoId}`));
+    const lote = await this.store.listarRespostasAplicacao(id, {
+      cursor: cursor ? idEstavelValido(cursor, 'Cursor') : null, limite: limitePaginacao(limite),
+    });
+    return {
+      revisaoCalculo: ap.calculoNota.revisao, valorMaximo: ap.calculoNota.valorMaximo,
+      notas: lote.itens.map(r => {
+        const resultado = r.versaoId === ap.versaoId ? calcularNota(versao, r.respostas, ap.calculoNota) : null;
+        return { destId: r.id, notaCalculada: {
+          estado: resultado?.estado || 'revisao', nota: resultado?.nota ?? null,
+          valorMaximo: ap.calculoNota.valorMaximo, revisao: ap.calculoNota.revisao,
+        } };
+      }),
+      proximoCursor: lote.proximoCursor,
+    };
+  }
+
   async configurarCalculoNota(ator, aplicacaoId, body = {}) {
     const uid = exigirProfessor(ator);
     const id = idEstavelValido(aplicacaoId, 'Aplicação');

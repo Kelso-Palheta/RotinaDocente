@@ -1,6 +1,7 @@
 'use client';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { TabelaNotas } from './TabelaNotas';
 import { RendererFormulario } from './RendererFormulario';
 import { ConfiguracaoNota, ResultadoNota } from './CalculoNota';
 
@@ -12,6 +13,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   const [prevChave, setPrevChave] = useState(`${contaUid || ''}::${aplicacaoId}`);
   const [prevResolver, setPrevResolver] = useState(() => resolverHeaders);
   const [dados, setDados] = useState(null);
+  const [tabelaSeq, setTabelaSeq] = useState(0);
   const [detalhe, setDetalhe] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
@@ -54,6 +56,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   }, [detalhe]);
 
   const carregar = useCallback(async () => {
+    setTabelaSeq(n => n + 1);
     detalheSeqRef.current += 1;
     setDetalhe(null);
     const ctx = contextoSeqRef.current;
@@ -72,6 +75,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
       if (!vivoRef.current || contextoSeqRef.current !== ctx || carregarSeqRef.current !== seq) return;
       if (!res.ok) throw new Error(json.message || 'Erro ao carregar acompanhamento.');
       setDados(json);
+      setTabelaSeq(n => n + 1);
       setAviso('Lista atualizada.');
     } catch (e) {
       if (vivoRef.current && contextoSeqRef.current === ctx && carregarSeqRef.current === seq) {
@@ -105,6 +109,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
       .then((json) => {
         if (ativo && vivoRef.current && contextoSeqRef.current === ctx && carregarSeqRef.current === seq && json) {
           setDados(json);
+      setTabelaSeq(n => n + 1);
         }
       })
       .catch((e) => {
@@ -279,35 +284,10 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
             detalheSeqRef.current += 1;
             setDados(atual => ({ ...atual, aplicacao: { ...atual.aplicacao, ...aplicacao } }));
             setDetalhe(null);
+            setTabelaSeq(n => n + 1);
             setAviso('Cálculo de nota salvo. Abra a resposta para consultar o resultado.');
           }} />
-          <section className="space-y-3 rounded-3xl border border-[#E2D9F7] bg-white p-5">
-            <h2 className="text-lg font-black text-[#25104A]">Destinatários</h2>
-            <div className="space-y-2">
-              {dados.destinatarios.map((d) => (
-                <div key={d.destId} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#F0EAFC] p-3 text-sm">
-                  <div>
-                    <p className="font-bold text-[#25104A]">{d.alunoNome || d.alunoId}</p>
-                    <p className="text-xs text-[#5B4B86]">
-                      {d.enviado ? 'Enviado' : d.revogado ? 'Revogado' : d.elegivelAtual ? 'Pendente' : 'Indisponível'}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    {d.enviado && (
-                      <button type="button" onClick={() => abrirResposta(d.destId)} disabled={ocupado} className="rounded-xl bg-[#F3EDFF] px-3 py-1.5 text-xs font-bold text-[#6315D9]">
-                        Ver resposta
-                      </button>
-                    )}
-                    {!d.revogado && !d.enviado && (
-                      <button type="button" onClick={() => revogar(d.destId)} className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700">
-                        Revogar
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <TabelaNotas key={`${chaveAtual}::${dados.aplicacao.revisao}::${tabelaSeq}`} dados={dados} obterHeaders={resolverHeaders} onAbrir={abrirResposta} onRevogar={revogar} ocupado={ocupado || carregando} />
 
           {detalhe && dados.versao && (
             <section ref={detalheRef} role="region" aria-labelledby="titulo-resposta" tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-3 rounded-3xl border-2 border-[#6315D9] bg-white p-5">

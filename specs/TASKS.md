@@ -879,3 +879,10 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Produção autorizada:91e2a24 em master, build padrão aprovado, deployment `dpl_2Gv7so7TyBBfo3bJ18UWmNNcmMie` READY/alias público atualizado.
 - [x] Configuração real na aplicação de participação/autoavaliação da turma103: máximo2→10, nota1,44/2→7,20/10; proporcionalidade conferida e máximo10 persistido após recarga. Cálculo deixado ativo nessa aplicação (revisão2).
 - [x] Nenhum lançamento no Diário; nenhuma edição de resposta. Smoke16/16 aprovado. Relatório `docs/analises/2026-12-04-nota-producao.md`.
+
+## 04/12/2026 — Comissão103 e tabela consolidada de notas
+- [x] Comissão: máximo10/revisão3 confirmado na interface após recarga.3destinatários/0envios; nenhum lançamento no Diário.
+- [x] Tabela e GET paginado de notas resumidas implementados conforme `FORMULARIOS_TABELA_NOTAS_SPEC.md`, sem textos no DTO/sem escrita.
+- [x] Revisão independente e correção de notas tardias durante refresh lento; regressões novas e antigas preservadas.
+- [ ] Gate final e publicação da tabela; relatório `docs/analises/2026-12-04-comissao-tabela-notas.md`.
+- [x] Gate da tabela:3234testes aprovados/24ignorados; lint0erros/27avisos; prévia READY e build padrão aprovado; testes anteriores preservados.

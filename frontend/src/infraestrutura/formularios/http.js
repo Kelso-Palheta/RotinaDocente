@@ -105,6 +105,12 @@ export function criarHandlerFormularios({ autenticar, service }) {
 
 export function criarHandlerAplicacoes({ autenticar, service }) {
   return {
+    notas: (req, id) => executarComSeguranca(req, {
+      metodo: 'GET', autenticar,
+      acao: async ator => { const u = new URL(req.url); return { data: await service.listarNotas(ator, id, {
+        cursor: u.searchParams.get('cursor') || null, limite: u.searchParams.get('limite') || undefined,
+      }) }; },
+    }),
     configurarNota: (req, id) => executarComSeguranca(req, {
       metodo: 'PUT', mutacao: true, autenticar,
       acao: async (ator, body) => ({ data: await service.configurarCalculoNota(ator, id, body) }),
