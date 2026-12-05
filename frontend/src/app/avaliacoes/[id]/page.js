@@ -18,6 +18,7 @@ export default function PaginaEditarAvaliacao() {
   const [prevContexto, setPrevContexto] = useState(contextoAtual);
   const [formulario, setFormulario] = useState(null);
   const [turmas, setTurmas] = useState([]);
+  const [aplicacoesFormulario, setAplicacoesFormulario] = useState([]);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(Boolean(uid && id));
   const [alteracoesNaoSalvas, setAlteracoesNaoSalvas] = useState(false);
@@ -28,6 +29,7 @@ export default function PaginaEditarAvaliacao() {
     setPrevContexto(contextoAtual);
     setFormulario(null);
     setTurmas([]);
+    setAplicacoesFormulario([]);
     setErro('');
     setCarregando(Boolean(uid && id));
     setAlteracoesNaoSalvas(false);
@@ -60,9 +62,10 @@ export default function PaginaEditarAvaliacao() {
     obterHeaders()
       .then(async (headers) => {
         if (!aindaValido()) return null;
-        const [rForm, rTurmas] = await Promise.all([
+        const [rForm, rTurmas, rAps] = await Promise.all([
           fetch(`/api/formularios/${encodeURIComponent(id)}`, { headers }),
           fetch('/api/formularios/turmas', { headers }),
+          fetch('/api/formularios/aplicacoes?limite=50', { headers }).catch(() => null),
         ]);
         if (!aindaValido()) return null;
         const jForm = await rForm.json().catch(() => ({}));
@@ -70,18 +73,44 @@ export default function PaginaEditarAvaliacao() {
         if (!rForm.ok) throw new Error(jForm.message || 'Erro ao carregar formulário.');
         const jTurmas = await rTurmas.json().catch(() => ({ turmas: [] }));
         if (!aindaValido()) return null;
-        return [jForm.formulario, jTurmas.turmas || []];
+
+        let aplicacoesDoForm = [];
+        if (rAps?.ok) {
+          const jAps = await rAps.json().catch(() => ({}));
+          if (!aindaValido()) return null;
+          if (Array.isArray(jAps?.aplicacoes)) {
+            aplicacoesDoForm.push(...jAps.aplicacoes.filter((a) => a?.formId === id));
+            let cursor = jAps.proximoCursor || null;
+            let paginas = 1;
+            while (cursor && paginas < 5 && aindaValido()) {
+              const rMais = await fetch(
+                `/api/formularios/aplicacoes?limite=50&cursor=${encodeURIComponent(cursor)}`,
+                { headers }
+              ).catch(() => null);
+              if (!aindaValido() || !rMais?.ok) break;
+              const jMais = await rMais.json().catch(() => ({}));
+              if (!aindaValido() || !Array.isArray(jMais?.aplicacoes)) break;
+              aplicacoesDoForm.push(...jMais.aplicacoes.filter((a) => a?.formId === id));
+              cursor = jMais.proximoCursor || null;
+              paginas += 1;
+            }
+          }
+        }
+
+        return [jForm.formulario, jTurmas.turmas || [], aplicacoesDoForm];
       })
       .then((res) => {
         if (!aindaValido() || !res) return;
-        const [form, ts] = res;
+        const [form, ts, aps] = res;
         setFormulario(form);
         setTurmas(ts);
+        setAplicacoesFormulario(aps);
       })
       .catch((e) => {
         if (aindaValido()) {
           setFormulario(null);
           setTurmas([]);
+          setAplicacoesFormulario([]);
           setErro(e?.message || 'Erro ao carregar.');
         }
       })
@@ -113,6 +142,23 @@ export default function PaginaEditarAvaliacao() {
     return json.formulario;
   };
 
+  const carregarDestinatariosAplicacao = useCallback(
+    async (aplicacaoId) => {
+      const chaveInicial = contextoRef.current;
+      const headers = await obterHeaders();
+      if (!contextoValido(chaveInicial)) return [];
+      const res = await fetch(`/api/formularios/aplicacoes/${encodeURIComponent(aplicacaoId)}`, {
+        headers,
+      });
+      if (!contextoValido(chaveInicial)) return [];
+      const json = await res.json().catch(() => ({}));
+      if (!contextoValido(chaveInicial)) return [];
+      if (!res.ok) throw new Error(json.message || 'Não foi possível carregar destinatários da aplicação.');
+      return (json.destinatarios || []).filter((d) => !d.revogado).map((d) => d.alunoId);
+    },
+    [obterHeaders, contextoValido]
+  );
+
   const publicar = async (payload) => {
     if (alteracoesNaoSalvas) {
       throw new Error('Salve as alterações do formulário antes de publicar a versão imutável.');
@@ -129,6 +175,12 @@ export default function PaginaEditarAvaliacao() {
     const json = await res.json().catch(() => ({}));
     if (!contextoValido(chaveInicial)) throw new Error('Conta ou formulário alterado durante a publicação.');
     if (!res.ok) throw new Error(json.message || 'Erro ao publicar.');
+    if (json?.aplicacao?.id) {
+      setAplicacoesFormulario((prev) => [
+        { ...json.aplicacao, estadoEfetivo: json.aplicacao.estadoEfetivo || 'aberta' },
+        ...prev.filter((a) => a.id !== json.aplicacao.id),
+      ]);
+    }
     return json;
   };
 
@@ -182,6 +234,8 @@ export default function PaginaEditarAvaliacao() {
         revisao={formulario.revisao || 1}
         tituloPadrao={formulario.titulo}
         turmas={turmas}
+        aplicacoesExistentes={aplicacoesFormulario}
+        onCarregarDestinatariosAplicacao={carregarDestinatariosAplicacao}
         temAlteracoesNaoSalvas={alteracoesNaoSalvas}
         onPublicar={publicar}
       />

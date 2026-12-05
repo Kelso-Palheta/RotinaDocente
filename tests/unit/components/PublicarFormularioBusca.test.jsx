@@ -40,6 +40,9 @@ it('filtra estudantes sem acentos/maiúsculas, preserva seleções entre buscas 
     />
   );
 
+  expect(screen.getByLabelText('Turma')).toHaveValue('');
+  fireEvent.change(screen.getByLabelText('Turma'), { target: { value: 't1' } });
+
   const busca = screen.getByLabelText('Buscar estudante por nome');
   fireEvent.change(busca, { target: { value: 'joao' } });
 
@@ -76,6 +79,8 @@ it('exibe estado vazio sem perder seleções e limpa busca/seleção ao trocar d
       onPublicar={vi.fn()}
     />
   );
+
+  fireEvent.change(screen.getByLabelText('Turma'), { target: { value: 't1' } });
 
   const busca = screen.getByLabelText('Buscar estudante por nome');
   fireEvent.change(busca, { target: { value: 'ana' } });

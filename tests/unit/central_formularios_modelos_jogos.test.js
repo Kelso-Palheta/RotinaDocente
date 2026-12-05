@@ -33,7 +33,11 @@ describe('CF-02 Modelos Jogos Escolares (1º EM) e cópia imutável', () => {
     expect(escalas.every((e) => e.obrigatoria && e.permiteNaoSeAplica)).toBe(true);
 
     const textoSerializado = JSON.stringify(modelo);
-    expect(textoSerializado).toContain('não geram nota oficial');
+    expect(modelo.instrucoes).toBe(
+      'Este formulário é de reflexão e avaliação da experiência. Suas respostas orientam a avaliação pedagógica.'
+    );
+    expect(textoSerializado).toContain('orientam a avaliação pedagógica');
+    expect(modelo.descricao).not.toContain('(1º ano EM)');
     expect(modelo.notaMaxima).toBeUndefined();
     expect(modelo.lancarNoDiario).toBeUndefined();
   });
@@ -41,6 +45,9 @@ describe('CF-02 Modelos Jogos Escolares (1º EM) e cópia imutável', () => {
   it('factory de Estudantes possui 14 perguntas, opções estáveis com nao_participei exclusiva e zero conversão em nota', () => {
     const modelo = normalizarFormulario(criarModeloJogosEstudantes());
     expect(modelo.modeloOrigem).toBe('jogos_estudantes_v1');
+    expect(modelo.descricao).toBe(
+      'Reconhecer diferentes contribuições e refletir sobre convivência e aprendizagem.'
+    );
 
     const perguntas = modelo.secoes.flatMap((s) => s.perguntas);
     expect(perguntas).toHaveLength(14);

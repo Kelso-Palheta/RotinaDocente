@@ -164,6 +164,13 @@ export function criarHandlerAplicacoes({ autenticar, service }) {
         autenticar,
         acao: async (ator, body) => ({ data: await service.revogarDestinatario(ator, id, body) }),
       }),
+    excluir: (req, id) =>
+      executarComSeguranca(req, {
+        metodo: 'DELETE',
+        mutacao: true,
+        autenticar,
+        acao: async (ator, body) => ({ data: await service.excluir(ator, id, body) }),
+      }),
   };
 }
 

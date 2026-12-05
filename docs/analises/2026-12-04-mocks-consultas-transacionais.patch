@@ -1,0 +1,47 @@
+--- tests/integration/central_formularios_publicacao.test.js
++++ tests/integration/central_formularios_publicacao.test.js
+@@ -28,13 +28,23 @@
+         docs.set(path, structuredClone(val));
+       },
+     }),
++    collection: (name) => {
++      const query = (filters = [], cap = Infinity) => ({
++        where: (key, _op, value) => query([...filters, [key, value]], cap),
++        limit: (size) => query(filters, size),
++        get: async () => ({ docs: [...docs.entries()]
++          .filter(([p, value]) => p.startsWith(name + '/') && !p.slice(name.length + 1).includes('/') && filters.every(([k, v]) => value[k] === v))
++          .slice(0, cap).map(([p]) => snap(p)) }),
++      });
++      return query();
++    },
+     runTransaction: async (fn) => {
+       const staged = [];
+       let leuAposEscrita = false;
+       const tx = {
+         get: async (ref) => {
+           if (staged.length > 0) leuAposEscrita = true;
+-          return snap(ref.path);
++          return ref.path ? snap(ref.path) : ref.get();
+         },
+         set: (ref, val) => {
+           staged.push(['set', ref.path, val]);
+--- tests/integration/central_formularios_exclusao.test.js
++++ tests/integration/central_formularios_exclusao.test.js
+@@ -59,7 +59,7 @@
+       if (isGroup && collName === 'destinatarios') {
+         return { docs: queryCollectionGroupDest(filtros) };
+       }
+-      return { docs: listarPorPrefixo(`${collName}/`) };
++      return { docs: listarPorPrefixo(`${collName}/`).filter(d => filtros.every(([k, v]) => d.data()[k] === v)) };
+     },
+   });
+
+@@ -74,7 +74,7 @@
+     runTransaction: async (fn) => {
+       const staged = [];
+       const tx = {
+-        get: async (ref) => snap(ref.path),
++        get: async (ref) => ref.path ? snap(ref.path) : ref.get(),
+         set: (ref, val) => staged.push(['set', ref.path, val]),
+         update: (ref, val) => staged.push(['update', ref.path, val]),
+         delete: (ref) => staged.push(['delete', ref.path]),

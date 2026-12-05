@@ -199,3 +199,6 @@ Adendo autorizado `FORMULARIOS_ENVIO_DIARIO_SPEC.md`: atividade existente, nova 
 
 ## Publicação incremental no Portal — 04/12/2026
 `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`: Conferir e publicar grava somente registros acadêmicos alterados dos alunos da turma/período escolhidos. Idênticos retornam Sem alteração sem regravar boletim/acesso; zero e limpeza preservados. Produção autorizada junto do envio opcional ao Diário, após gates completos.
+
+## Bloqueios de formulários — 04/12/2026
+Corrigir e publicar as pendências conforme `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`, preservando respostas/rascunhos e snapshots. Consultas transacionais substituem confiança no último lock e no cache da interface. Exclusão com rascunhos orienta encerramento e não remove conteúdo.

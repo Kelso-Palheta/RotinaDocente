@@ -1,0 +1,39 @@
+{
+  "data": "2026-12-04",
+  "suite": {
+    "aprovados": 3306,
+    "ignorados": 28,
+    "falhas": 0,
+    "arquivosAprovados": 711,
+    "arquivosIgnorados": 17
+  },
+  "lint": {
+    "erros": 0,
+    "avisosAnteriores": 27
+  },
+  "emulador": {
+    "aprovados": 1,
+    "cenarios": [
+      "duplicatas múltiplas",
+      "legado sem lock",
+      "publicações concorrentes",
+      "rascunhos preservados",
+      "retry excluído409",
+      "salvar rascunho versus excluir"
+    ]
+  },
+  "revisaoIndependente": "aprovada",
+  "mocks": "adaptação restrita de dois arquivos autorizada pelo usuário; asserções preservadas",
+  "indiceProducao": {
+    "consultaCompativel": true,
+    "documentos": 0,
+    "ids": "fictícios sem conta"
+  },
+  "build": {
+    "status": "READY",
+    "deployment": "dpl_6MFW4ezZGJnjV4wCdsLTAoNfPz15",
+    "url": "https://rotinadocente-9blxpcls0-kelso-palhetas-projects.vercel.app"
+  },
+  "operacoesAcademicasReaisParaTeste": false,
+  "producao": "aguardando publicação após gates aprovados"
+}

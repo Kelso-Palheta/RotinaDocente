@@ -272,6 +272,15 @@ export function CentralAvaliacoes({ obterToken, obterHeaders }) {
                   <h3 className="truncate font-bold text-[#25104A]">{a.titulo}</h3>
                   <p className="text-xs text-[#5B4B86]">
                     {a.turmaNome} · {a.estadoEfetivo} · {a.totalDestinatariosOriginal} destinatários
+                    {Number.isFinite(Number(a.prazoEmMs)) && Number(a.prazoEmMs) > 0
+                      ? ` · Prazo: ${new Date(a.prazoEmMs).toLocaleString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}`
+                      : ''}
                   </p>
                 </div>
                 <a href={`/avaliacoes/aplicacoes/${a.id}`} className="min-h-11 shrink-0 rounded-xl border border-[#E2D9F7] px-4 py-2.5 text-xs font-black text-[#25104A]">

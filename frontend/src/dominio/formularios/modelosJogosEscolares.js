@@ -6,7 +6,7 @@ const AJUDA_ESCALA_COMUM =
   'Considere as oportunidades reais de participação e os combinados da turma. Participação esportiva e não esportiva têm o mesmo valor.';
 
 const INSTRUCAO_FINAL_COMUM =
-  'Este formulário é de reflexão e avaliação da experiência. Suas respostas orientam a avaliação pedagógica e não geram nota oficial ou lançamento no Diário.';
+  'Este formulário é de reflexão e avaliação da experiência. Suas respostas orientam a avaliação pedagógica.';
 
 const escalaObrigatoria = (id, enunciado) => ({
   id,
@@ -22,7 +22,7 @@ export function criarModeloJogosComissao(id = 'jogos_comissao_v1') {
     id: idEstavelValido(id, 'Identificador do formulário'),
     titulo: 'Jogos Escolares — avaliação da comissão organizadora',
     descricao:
-      'Refletir sobre a experiência da turma, organização coletiva e contribuição individual (1º ano EM).',
+      'Refletir sobre a experiência da turma, organização coletiva e contribuição individual.',
     instrucoes: INSTRUCAO_FINAL_COMUM,
     disciplina: 'Educação Física',
     anoEscolar: '1º ano EM',
@@ -137,7 +137,7 @@ export function criarModeloJogosEstudantes(id = 'jogos_estudantes_v1') {
     id: idEstavelValido(id, 'Identificador do formulário'),
     titulo: 'Jogos Escolares — participação e autoavaliação',
     descricao:
-      'Reconhecer diferentes contribuições e refletir sobre convivência e aprendizagem (1º ano EM).',
+      'Reconhecer diferentes contribuições e refletir sobre convivência e aprendizagem.',
     instrucoes: INSTRUCAO_FINAL_COMUM,
     disciplina: 'Educação Física',
     anoEscolar: '1º ano EM',
@@ -263,13 +263,13 @@ export const MODELOS_CENTRAL_DISPONIVEIS = Object.freeze([
   {
     id: 'jogos_comissao_v1',
     titulo: 'Jogos Escolares — avaliação da comissão organizadora',
-    publico: 'Comissão organizadora selecionada da turma (1º ano EM)',
+    publico: 'Comissão organizadora selecionada da turma',
     perguntas: 18,
   },
   {
     id: 'jogos_estudantes_v1',
     titulo: 'Jogos Escolares — participação e autoavaliação',
-    publico: 'Turma inteira ou seleção explícita (1º ano EM)',
+    publico: 'Turma inteira ou seleção explícita',
     perguntas: 14,
   },
 ]);

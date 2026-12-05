@@ -21,6 +21,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
   const [abrindoResposta, setAbrindoResposta] = useState(false);
+  const [excluida, setExcluida] = useState(false);
   const detalheRef = useRef(null);
   const detalheSeqRef = useRef(0);
   const vivoRef = useRef(true);
@@ -36,6 +37,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     setDetalhe(null);
     setAviso('');
     setAbrindoResposta(false);
+    setExcluida(false);
     setErro('');
     setCarregando(true);
     setOcupado(false);
@@ -235,7 +237,68 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
     }
   };
 
-  if (carregando && !dados) return <p className="p-6 text-sm font-bold">Carregando...</p>;
+  const excluir = async () => {
+    if (ocupado || !dados) return;
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.confirm === 'function' &&
+      !window.confirm(
+        'Excluir esta aplicação sem respostas? Ela será removida da Central e do Portal do Aluno.'
+      )
+    ) {
+      return;
+    }
+    const ctx = contextoSeqRef.current;
+    const mut = ++mutacaoSeqRef.current;
+    setOcupado(true);
+    setErro('');
+    setAviso('');
+    try {
+      const headers = await resolverHeaders();
+      if (!vivoRef.current || contextoSeqRef.current !== ctx || mutacaoSeqRef.current !== mut) return;
+      const res = await fetch(`/api/formularios/aplicacoes/${encodeURIComponent(aplicacaoId)}`, {
+        method: 'DELETE',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expectedRevision: dados.aplicacao.revisao,
+        }),
+      });
+      if (!vivoRef.current || contextoSeqRef.current !== ctx || mutacaoSeqRef.current !== mut) return;
+      const json = await res.json().catch(() => ({}));
+      if (!vivoRef.current || contextoSeqRef.current !== ctx || mutacaoSeqRef.current !== mut) return;
+      if (!res.ok) throw new Error(json.message || 'Não foi possível excluir a aplicação.');
+      setDados(null);
+      setDetalhe(null);
+      setExcluida(true);
+      setAviso('Aplicação excluída e removida do Portal do Aluno.');
+    } catch (e) {
+      if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut) {
+        setErro(e?.message || 'Erro ao excluir.');
+      }
+    } finally {
+      if (vivoRef.current && contextoSeqRef.current === ctx && mutacaoSeqRef.current === mut) {
+        setOcupado(false);
+      }
+    }
+  };
+
+  if (carregando && !dados && !excluida) return <p className="p-6 text-sm font-bold">Carregando...</p>;
+
+  if (excluida) {
+    return (
+      <main className="mx-auto w-full min-w-0 max-w-5xl space-y-4 p-4 sm:p-8">
+        <p role="status" className="rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-bold text-green-900">
+          {aviso || 'Aplicação excluída e removida do Portal do Aluno.'}
+        </p>
+        <Link
+          href="/avaliacoes"
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#6315D9] px-5 py-2 text-sm font-black text-white"
+        >
+          ← Voltar à Central
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 break-words p-4 sm:p-8">
@@ -250,6 +313,16 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
           {dados?.aplicacao?.estadoEfetivo === 'aberta' && (
             <button type="button" onClick={encerrar} disabled={ocupado} className="min-h-11 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white">
               Encerrar aplicação
+            </button>
+          )}
+          {dados && (dados.contagens?.recebidos || 0) === 0 && (
+            <button
+              type="button"
+              onClick={excluir}
+              disabled={ocupado}
+              className="min-h-11 rounded-xl border border-red-300 bg-white px-4 py-2 text-xs font-bold text-red-700 disabled:opacity-50"
+            >
+              Excluir aplicação
             </button>
           )}
         </div>

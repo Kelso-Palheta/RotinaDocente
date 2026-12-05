@@ -1133,3 +1133,9 @@ Matriz PI-01..PI-08 em `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`: comparação aca
 ## Compilação portátil do exportador PPTX — 04/12/2026
 - Webpack cliente deve respeitar os mapeamentos browser:false da versão instalada do PptxGenJS, sem importar node:fs/node:https. Servidor mantém resolução original.
 - Teste real de compilação cliente executa bundle sem Node e gera PPTX editável. Build de produção usa Webpack; sem alterações acadêmicas ou migrações.
+
+## Conferência de pendências — exclusão/publicação de formulários
+Validar conjunto local de exclusão sem respostas, bloqueio opcional de duplicatas abertas, seleção explícita de turma e textos atualizados. Teste novo `formularios_exclusao_isolamento`: negar outro proprietário antes de consultar respostas/destinatários, além da revalidação transacional. Preservar respostas e revisão em concorrência. Build, lint, suíte completa e revisão antes de publicar; nenhuma exclusão real para teste.
+
+## Bloqueios de publicação e exclusão — correção autorizada
+Contrato `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`. Novos testes `formularios_bloqueios_publicacao`: duplicatas múltiplas/legadas, isolamento, rascunhos preservados, replay excluído409 e concorrência em emulador. Consultas devem ser transacionais; mocks antigos precisam representar QuerySnapshot sem alterar asserções, mediante autorização específica.

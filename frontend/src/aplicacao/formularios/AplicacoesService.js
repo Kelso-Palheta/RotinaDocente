@@ -293,4 +293,73 @@ export class AplicacoesService {
       return { destinatario: destAtualizado, replay: false };
     });
   }
+
+  async excluir(ator, aplicacaoId, body = {}) {
+    const uid = exigirProfessor(ator);
+    const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
+    const expectedRevision = Number(body?.expectedRevision);
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+      throw falhaFormulario(422, 'Revisão esperada inválida.');
+    }
+
+    const aplicacao = await this.store.ler(this.store.doc(`aplicacoesFormularios/${id}`));
+    if (!aplicacao) throw falhaFormulario(404, 'Aplicação não encontrada.');
+    if (aplicacao.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado a esta aplicação.');
+
+    const [destinatarios, respostasExistentes] = await Promise.all([
+      this.store.listarDestinatariosAplicacao(id),
+      this.store.listarRespostasAplicacao(id, { limite: 1 }),
+    ]);
+    if (respostasExistentes?.itens?.length > 0) {
+      throw falhaFormulario(
+        409,
+        'Não é possível excluir uma aplicação que já possui respostas enviadas. Use "Encerrar aplicação" para preservar as entregas.'
+      );
+    }
+
+    return this.store.runTransaction(async (tx) => {
+      const apRef = this.store.doc(`aplicacoesFormularios/${id}`);
+      const destRefs = (destinatarios || []).map((d) =>
+        this.store.doc(`aplicacoesFormularios/${id}/destinatarios/${d.id}`)
+      );
+
+      const [ap, ...destDocs] = await Promise.all([
+        this.store.ler(apRef, tx),
+        ...destRefs.map((ref) => this.store.ler(ref, tx)),
+      ]);
+
+      if (!ap) throw falhaFormulario(404, 'Aplicação não encontrada.');
+      if (ap.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado a esta aplicação.');
+      if ((ap.revisao || 1) !== expectedRevision) {
+        throw falhaFormulario(409, 'Aplicação alterada em outra sessão. Atualize a lista antes de excluir.');
+      }
+
+      if (destDocs.some((d) => d && d.enviadoEmMs)) {
+        throw falhaFormulario(
+          409,
+          'Não é possível excluir uma aplicação que já possui respostas enviadas. Use "Encerrar aplicação" para preservar as entregas.'
+        );
+      }
+
+      const lockRef =
+        ap.formId && ap.turmaId
+          ? this.store.doc(`formulariosPedagogicos/${ap.formId}/turmasPublicadas/${ap.turmaId}`)
+          : null;
+      const lockDoc = lockRef ? await this.store.ler(lockRef, tx) : null;
+
+      if (await this.store.possuiRascunhosAplicacao(id, tx)) {
+        throw falhaFormulario(409, 'Há rascunhos nesta aplicação. Use Encerrar aplicação para preservar o conteúdo dos alunos.');
+      }
+
+      for (let i = 0; i < destRefs.length; i += 1) {
+        if (destDocs[i]) tx.delete(destRefs[i]);
+      }
+      tx.delete(apRef);
+      if (lockRef && lockDoc?.aplicacaoId === id) {
+        tx.delete(lockRef);
+      }
+
+      return { excluida: true, aplicacaoId: id };
+    });
+  }
 }

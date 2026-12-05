@@ -708,3 +708,6 @@ Adendo autorizado `FORMULARIOS_TABELA_NOTAS_SPEC.md`: GET privado paginado de no
 
 ## Publicação incremental no Portal — 04/12/2026
 Comparação acadêmica canônica por aluno/período; idêntico0writes, alteração individual atômica com acesso, isolamento por UID/IDs e matrícula atual. Origem mudou após conferência: conflito, sem publicar estado antigo ou substituir conferência silenciosamente. Publicação continua explícita e independente de salvar/enviar ao Diário. Contrato detalhado `PORTAL_PUBLICACAO_INCREMENTAL_SPEC.md`.
+
+## Exclusão e duplicatas de formulários — 04/12/2026
+Adendo autorizado `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`: duplicatas verificadas canonicamente em transação; exclusão bloqueada por respostas ou rascunhos, sem apagar entregas; replay de aplicação excluída409. Proprietário validado antes das consultas privadas. Override de duplicata permanece explícito.

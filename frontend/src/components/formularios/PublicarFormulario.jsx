@@ -23,33 +23,72 @@ export function PublicarFormulario({
   revisao,
   tituloPadrao,
   turmas = [],
+  aplicacoesExistentes = [],
+  onCarregarDestinatariosAplicacao,
   temAlteracoesNaoSalvas = false,
   onPublicar,
 }) {
-  const [turmaId, setTurmaId] = useState(turmas[0]?.id || '');
+  const [turmaId, setTurmaId] = useState(() => (turmas.length === 1 ? turmas[0]?.id || '' : ''));
   const [selecionados, setSelecionados] = useState(() => new Set());
   const [buscaAluno, setBuscaAluno] = useState('');
+  const [prevTituloPadrao, setPrevTituloPadrao] = useState(tituloPadrao || '');
   const [tituloAplicacao, setTituloAplicacao] = useState(tituloPadrao || '');
-  const [evento, setEvento] = useState('Jogos Escolares — 1º EM');
+  const [evento, setEvento] = useState('Jogos Escolares');
   const [prazoLocal, setPrazoLocal] = useState(() => defaultLocalDatetime(7));
+  const [confirmarDuplicata, setConfirmarDuplicata] = useState(false);
+  const [carregandoDestId, setCarregandoDestId] = useState('');
+  const [infoSelecao, setInfoSelecao] = useState('');
   const [publicando, setPublicando] = useState(false);
   const [erro, setErro] = useState('');
   const [recibo, setRecibo] = useState(null);
   const reqIdRef = useRef(null);
+  const cargaDestSeqRef = useRef(0);
   const vivoRef = useRef(true);
+
+  if ((tituloPadrao || '') !== prevTituloPadrao) {
+    const proximoPadrao = tituloPadrao || '';
+    const estavaSincronizado = !tituloAplicacao.trim() || tituloAplicacao === prevTituloPadrao;
+    setPrevTituloPadrao(proximoPadrao);
+    if (estavaSincronizado) {
+      setTituloAplicacao(proximoPadrao);
+    }
+  }
 
   useEffect(() => {
     vivoRef.current = true;
     return () => {
       vivoRef.current = false;
+      cargaDestSeqRef.current += 1;
     };
   }, []);
 
-  const turmaEfetiva = turmaId || turmas[0]?.id || '';
+  const turmaEfetiva = turmaId || (turmas.length === 1 ? turmas[0]?.id || '' : '');
   const turmaAtual = useMemo(
     () => (turmas || []).find((t) => t.id === turmaEfetiva) || null,
     [turmas, turmaEfetiva]
   );
+
+  const resumoPorTurma = useMemo(() => {
+    const mapa = new Map();
+    for (const ap of aplicacoesExistentes || []) {
+      if (!ap?.turmaId) continue;
+      const estado = ap.estadoEfetivo || ap.estado || 'aberta';
+      const atual = mapa.get(ap.turmaId);
+      if (!atual || (estado === 'aberta' && (atual.estadoEfetivo || atual.estado) !== 'aberta')) {
+        mapa.set(ap.turmaId, ap);
+      }
+    }
+    return mapa;
+  }, [aplicacoesExistentes]);
+
+  const aplicacaoAbertaTurma = useMemo(() => {
+    if (!turmaEfetiva) return null;
+    return (
+      (aplicacoesExistentes || []).find(
+        (ap) => ap?.turmaId === turmaEfetiva && (ap.estadoEfetivo || ap.estado || 'aberta') === 'aberta'
+      ) || null
+    );
+  }, [aplicacoesExistentes, turmaEfetiva]);
 
   const alunos = useMemo(() => turmaAtual?.alunos || [], [turmaAtual]);
   const termoBusca = normalizarBusca(buscaAluno);
@@ -59,6 +98,7 @@ export function PublicarFormulario({
   }, [alunos, termoBusca]);
 
   const alternarAluno = (id) => {
+    setInfoSelecao('');
     setSelecionados((prev) => {
       const prox = new Set(prev);
       if (prox.has(id)) prox.delete(id);
@@ -68,10 +108,12 @@ export function PublicarFormulario({
   };
 
   const selecionarTodos = () => {
+    setInfoSelecao('');
     setSelecionados(new Set(alunos.map((a) => a.id)));
   };
 
   const selecionarFiltrados = () => {
+    setInfoSelecao('');
     setSelecionados((prev) => {
       const prox = new Set(prev);
       for (const a of alunosFiltrados) prox.add(a.id);
@@ -79,7 +121,39 @@ export function PublicarFormulario({
     });
   };
 
-  const limparSelecao = () => setSelecionados(new Set());
+  const limparSelecao = () => {
+    setInfoSelecao('');
+    setSelecionados(new Set());
+  };
+
+  const visualizarPublicacaoExistente = async (ap) => {
+    if (!ap?.turmaId) return;
+    const seq = ++cargaDestSeqRef.current;
+    setErro('');
+    setInfoSelecao('');
+    setTurmaId(ap.turmaId);
+    setBuscaAluno('');
+    setConfirmarDuplicata(false);
+    setSelecionados(new Set());
+    if (!onCarregarDestinatariosAplicacao) return;
+
+    setCarregandoDestId(ap.id);
+    try {
+      const ids = await onCarregarDestinatariosAplicacao(ap.id);
+      if (!vivoRef.current || cargaDestSeqRef.current !== seq) return;
+      setSelecionados(new Set(ids || []));
+      setInfoSelecao(
+        `Exibindo ${(ids || []).length} destinatário(s) configurados na publicação da turma ${ap.turmaNome || ap.turmaId}.`
+      );
+    } catch (e) {
+      if (!vivoRef.current || cargaDestSeqRef.current !== seq) return;
+      setErro(e?.message || 'Não foi possível carregar os destinatários desta publicação.');
+    } finally {
+      if (vivoRef.current && cargaDestSeqRef.current === seq) {
+        setCarregandoDestId('');
+      }
+    }
+  };
 
   const publicar = async () => {
     if (publicando) return;
@@ -97,6 +171,12 @@ export function PublicarFormulario({
       setErro('Selecione uma turma e ao menos um estudante.');
       return;
     }
+    if (aplicacaoAbertaTurma && !confirmarDuplicata) {
+      setErro(
+        `Já existe uma aplicação aberta deste formulário para a turma ${turmaAtual?.nome || turmaEfetiva}. Marque a confirmação para publicar mesmo assim ou acompanhe a aplicação existente.`
+      );
+      return;
+    }
 
     setPublicando(true);
     reqIdRef.current ||= crypto.randomUUID();
@@ -110,10 +190,18 @@ export function PublicarFormulario({
         tituloAplicacao,
         evento,
         requestId: reqIdRef.current,
+        bloquearDuplicataAberta: !confirmarDuplicata,
       });
       if (!vivoRef.current) return;
       reqIdRef.current = null;
       setRecibo(res.aplicacao);
+      setSelecionados(new Set());
+      setBuscaAluno('');
+      setConfirmarDuplicata(false);
+      setInfoSelecao('');
+      if (turmas.length > 1) {
+        setTurmaId('');
+      }
     } catch (e) {
       if (!vivoRef.current) return;
       setErro(e?.message || 'Não foi possível publicar.');
@@ -122,27 +210,90 @@ export function PublicarFormulario({
     }
   };
 
+  const bloqueadoPorDuplicata = Boolean(aplicacaoAbertaTurma) && !confirmarDuplicata;
+
   return (
     <section aria-label="Publicar formulário" className="space-y-4 rounded-3xl border border-[#E2D9F7] bg-white p-5">
       <h3 className="text-lg font-black text-[#25104A]">Publicar para uma turma</h3>
+
+      {aplicacoesExistentes.length > 0 && (
+        <div
+          aria-label="Publicações deste formulário"
+          className="space-y-2 rounded-2xl border border-[#E2D9F7] bg-[#FCFAFF] p-4"
+        >
+          <p className="text-xs font-black uppercase tracking-wide text-[#5B4B86]">
+            Publicações deste formulário ({aplicacoesExistentes.length})
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {aplicacoesExistentes.map((ap) => {
+              const estado = ap.estadoEfetivo || ap.estado || 'aberta';
+              return (
+                <div
+                  key={ap.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2D9F7] bg-white px-3 py-2 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-[#25104A]">
+                      Turma {ap.turmaNome || ap.turmaId} · {estado}
+                    </p>
+                    <p className="truncate text-[#5B4B86]">
+                      {ap.totalDestinatariosOriginal || 0} destinatários
+                      {ap.titulo ? ` · ${ap.titulo}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {onCarregarDestinatariosAplicacao && (
+                      <button
+                        type="button"
+                        disabled={carregandoDestId === ap.id}
+                        onClick={() => visualizarPublicacaoExistente(ap)}
+                        className="rounded-lg border border-[#E2D9F7] bg-[#F8F5FF] px-2.5 py-1 font-bold text-[#25104A] disabled:opacity-50"
+                      >
+                        {carregandoDestId === ap.id ? 'Carregando...' : 'Ver turma e destinatários'}
+                      </button>
+                    )}
+                    <a
+                      href={`/avaliacoes/aplicacoes/${ap.id}`}
+                      className="font-black text-[#6315D9] underline"
+                    >
+                      Acompanhar →
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-bold text-[#25104A]">
           Turma
           <select
             value={turmaEfetiva}
             onChange={(e) => {
+              cargaDestSeqRef.current += 1;
+              setCarregandoDestId('');
               setTurmaId(e.target.value);
               setSelecionados(new Set());
               setBuscaAluno('');
+              setConfirmarDuplicata(false);
+              setInfoSelecao('');
+              setErro('');
             }}
             className="mt-1 min-h-11 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-2.5 font-normal"
           >
             <option value="">Selecione a turma</option>
-            {turmas.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nome}
-              </option>
-            ))}
+            {turmas.map((t) => {
+              const apTurma = resumoPorTurma.get(t.id);
+              const estado = apTurma ? apTurma.estadoEfetivo || apTurma.estado || 'aberta' : '';
+              return (
+                <option key={t.id} value={t.id}>
+                  {t.nome}
+                  {estado ? ` (já publicada · ${estado})` : ''}
+                </option>
+              );
+            })}
           </select>
         </label>
         <label className="text-sm font-bold text-[#25104A]">
@@ -176,6 +327,29 @@ export function PublicarFormulario({
         </label>
       </div>
 
+      {aplicacaoAbertaTurma && (
+        <div
+          role="alert"
+          className="space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950"
+        >
+          <p className="font-bold">
+            A turma {turmaAtual?.nome || turmaEfetiva} já possui uma aplicação aberta deste formulário (
+            {aplicacaoAbertaTurma.totalDestinatariosOriginal || 0} destinatários).{' '}
+            <a href={`/avaliacoes/aplicacoes/${aplicacaoAbertaTurma.id}`} className="underline">
+              Acompanhar publicação atual →
+            </a>
+          </p>
+          <label className="flex items-center gap-2 font-semibold">
+            <input
+              type="checkbox"
+              checked={confirmarDuplicata}
+              onChange={(e) => setConfirmarDuplicata(e.target.checked)}
+            />
+            <span>Publicar mesmo assim (criar nova aplicação aberta para esta turma)</span>
+          </label>
+        </div>
+      )}
+
       {turmaAtual && (
         <div className="space-y-3 rounded-2xl bg-[#F8F5FF] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -196,6 +370,12 @@ export function PublicarFormulario({
               </button>
             </div>
           </div>
+
+          {infoSelecao && (
+            <p role="status" className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-[#5B4B86]">
+              {infoSelecao}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -265,7 +445,13 @@ export function PublicarFormulario({
 
       <button
         type="button"
-        disabled={publicando || temAlteracoesNaoSalvas || !turmaEfetiva || selecionados.size === 0}
+        disabled={
+          publicando ||
+          temAlteracoesNaoSalvas ||
+          !turmaEfetiva ||
+          selecionados.size === 0 ||
+          bloqueadoPorDuplicata
+        }
         onClick={publicar}
         className="min-h-11 rounded-xl bg-[#6315D9] px-6 py-2 text-sm font-black text-white disabled:opacity-50"
       >

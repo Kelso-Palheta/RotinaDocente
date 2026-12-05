@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {
+  estadoEfetivoAplicacao,
   falhaFormulario,
   idEstavelValido,
   LIMITE_DESTINATARIOS,
@@ -204,10 +205,12 @@ export class FormulariosService {
       // Todas as leituras antes de qualquer escrita
       const opRef = this.store.doc(`formulariosPedagogicos/${id}/operacoesPublicacao/${requestId}`);
       const formRef = this.store.doc(`formulariosPedagogicos/${id}`);
+      const lockRef = this.store.doc(`formulariosPedagogicos/${id}/turmasPublicadas/${turmaId}`);
       const [opExistente, formDoc, turmas] = await Promise.all([
         this.store.ler(opRef, tx),
         this.store.ler(formRef, tx),
         this.store.lerTurmasDocente(uid, tx),
+        this.store.ler(lockRef, tx),
       ]);
 
       if (opExistente) {
@@ -219,6 +222,7 @@ export class FormulariosService {
           this.store.ler(this.store.doc(`aplicacoesFormularios/${opExistente.aplicacaoId}`), tx),
           this.store.ler(this.store.doc(`formulariosPedagogicos/${id}/versoes/${opExistente.versaoId}`), tx),
         ]);
+        if (!apExistente) throw falhaFormulario(409, 'A aplicação desta publicação foi excluída. Inicie uma nova publicação.');
         return { aplicacao: apExistente, versao: verExistente, replay: true };
       }
 
@@ -226,6 +230,16 @@ export class FormulariosService {
       if (formDoc.ownerUid !== uid) throw falhaFormulario(403, 'Acesso não autorizado a este formulário.');
       if ((formDoc.revisao || 1) !== expectedRevision) {
         throw falhaFormulario(409, 'O formulário foi alterado antes da publicação.');
+      }
+
+      if (body?.bloquearDuplicataAberta === true) {
+        const anteriores = await this.store.listarAplicacoesFormulario(uid, id, turmaId, tx);
+        if (anteriores.some(ap => estadoEfetivoAplicacao(ap, agora) === 'aberta')) {
+          throw falhaFormulario(
+            409,
+            'Já existe uma aplicação aberta deste formulário para esta turma. Acompanhe ou encerre a aplicação atual antes de publicar outra.'
+          );
+        }
       }
 
       const turma = (turmas || []).find((t) => t.id === turmaId && !t.arquivada);
@@ -308,6 +322,14 @@ export class FormulariosService {
         versaoId,
         hashOperacao,
         emMs: agora,
+      });
+
+      tx.set(lockRef, {
+        aplicacaoId,
+        turmaId,
+        formId: id,
+        ownerUid: uid,
+        publicadoEmMs: agora,
       });
 
       return { aplicacao: aplicacaoDoc, versao: versaoDoc, replay: false };

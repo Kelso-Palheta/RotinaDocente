@@ -28,13 +28,23 @@ function criarDbMemoria({ turmasDocente = {} } = {}) {
         docs.set(path, structuredClone(val));
       },
     }),
+    collection: (name) => {
+      const query = (filters = [], cap = Infinity) => ({
+        where: (key, _op, value) => query([...filters, [key, value]], cap),
+        limit: (size) => query(filters, size),
+        get: async () => ({ docs: [...docs.entries()]
+          .filter(([p, value]) => p.startsWith(name + '/') && !p.slice(name.length + 1).includes('/') && filters.every(([k, v]) => value[k] === v))
+          .slice(0, cap).map(([p]) => snap(p)) }),
+      });
+      return query();
+    },
     runTransaction: async (fn) => {
       const staged = [];
       let leuAposEscrita = false;
       const tx = {
         get: async (ref) => {
           if (staged.length > 0) leuAposEscrita = true;
-          return snap(ref.path);
+          return ref.path ? snap(ref.path) : ref.get();
         },
         set: (ref, val) => {
           staged.push(['set', ref.path, val]);
@@ -235,5 +245,59 @@ describe('CF-03 e CF-04: Rascunho com revisão e publicação transacional imut�
     const versaoSalva = db._docs.get(`formulariosPedagogicos/${formulario.id}/versoes/${pub1.versao.versaoId}`);
     expect(versaoSalva.titulo).toBe('Jogos Escolares — avaliação da comissão organizadora');
     expect(db._escritasDiario).toHaveLength(0);
+  });
+
+  it('rejeita duplicação aberta com 409 quando bloquearDuplicataAberta=true e libera após encerrar a aplicação anterior', async () => {
+    const db = criarDbMemoria({
+      turmasDocente: {
+        'prof-1': [
+          {
+            id: 'turma-101',
+            nome: '101',
+            arquivada: false,
+            alunos: [{ id: 'al-1', nome: 'Ana' }],
+          },
+        ],
+      },
+    });
+    const store = new FirestoreFormulariosStore({ db });
+    const agora = 1_700_000_000_000;
+    const service = new FormulariosService({ store, agora: () => agora });
+    const prof = { tipo: 'professor', uid: 'prof-1' };
+
+    const form = await service.criar(prof, { modeloId: 'jogos_estudantes_v1' });
+    const primeira = await service.publicar(prof, form.id, {
+      expectedRevision: 1,
+      turmaId: 'turma-101',
+      destinatarioIds: ['al-1'],
+      prazoEmMs: agora + 86_400_000,
+      requestId: 'req-dup-1',
+      bloquearDuplicataAberta: true,
+    });
+
+    await expect(
+      service.publicar(prof, form.id, {
+        expectedRevision: 1,
+        turmaId: 'turma-101',
+        destinatarioIds: ['al-1'],
+        prazoEmMs: agora + 86_400_000,
+        requestId: 'req-dup-2',
+        bloquearDuplicataAberta: true,
+      })
+    ).rejects.toMatchObject({ status: 409 });
+
+    // Se a aplicação anterior foi encerrada, permite nova publicação normalmente
+    const apPath = `aplicacoesFormularios/${primeira.aplicacao.id}`;
+    db._docs.set(apPath, { ...db._docs.get(apPath), estado: 'encerrada' });
+
+    const segunda = await service.publicar(prof, form.id, {
+      expectedRevision: 1,
+      turmaId: 'turma-101',
+      destinatarioIds: ['al-1'],
+      prazoEmMs: agora + 86_400_000,
+      requestId: 'req-dup-3',
+      bloquearDuplicataAberta: true,
+    });
+    expect(segunda.aplicacao.id).not.toBe(primeira.aplicacao.id);
   });
 });

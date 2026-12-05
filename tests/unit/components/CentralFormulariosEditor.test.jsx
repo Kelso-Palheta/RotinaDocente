@@ -40,7 +40,7 @@ describe('CF-11 e CF-15: Editor, prévia igual ao renderer, duplo clique e respo
     // Prévia usa o mesmo renderer
     fireEvent.click(screen.getByRole('button', { name: 'Prévia' }));
     expect(screen.getByText('Jogos 1º A — Editado')).toBeInTheDocument();
-    expect(screen.getByText(/não geram nota oficial/i)).toBeInTheDocument();
+    expect(screen.getByText(/orientam a avaliação pedagógica/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
 
     // Duplo clique síncrono no salvar -> apenas 1 chamada

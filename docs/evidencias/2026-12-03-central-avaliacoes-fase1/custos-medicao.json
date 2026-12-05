@@ -2,8 +2,8 @@
   {
     "turmaAlunos": 1,
     "publicacao": {
-      "leituras": 3,
-      "gravacoes": 5,
+      "leituras": 4,
+      "gravacoes": 6,
       "exclusoes": 0,
       "modulo": "atividades",
       "atorUid": "prof-1",
@@ -37,8 +37,8 @@
   {
     "turmaAlunos": 30,
     "publicacao": {
-      "leituras": 3,
-      "gravacoes": 34,
+      "leituras": 4,
+      "gravacoes": 35,
       "exclusoes": 0,
       "modulo": "atividades",
       "atorUid": "prof-1",
@@ -72,8 +72,8 @@
   {
     "turmaAlunos": 60,
     "publicacao": {
-      "leituras": 3,
-      "gravacoes": 64,
+      "leituras": 4,
+      "gravacoes": 65,
       "exclusoes": 0,
       "modulo": "atividades",
       "atorUid": "prof-1",

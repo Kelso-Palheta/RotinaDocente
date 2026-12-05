@@ -154,4 +154,19 @@ export class FirestoreFormulariosStore {
   runTransaction(fn) {
     return this.db.runTransaction(fn);
   }
+
+  async listarAplicacoesFormulario(ownerUid, formId, turmaId, tx) {
+    const query = this.db.collection('aplicacoesFormularios')
+      .where('ownerUid', '==', ownerUid).where('formId', '==', formId)
+      .where('turmaId', '==', turmaId);
+    const snap = await tx.get(query);
+    if (!Array.isArray(snap.docs)) throw new Error('Consulta transacional inválida.');
+    return snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  }
+
+  async possuiRascunhosAplicacao(id, tx) {
+    const snap = await tx.get(this.db.collection(`aplicacoesFormularios/${id}/rascunhos`).limit(1));
+    if (!Array.isArray(snap.docs)) throw new Error('Consulta transacional inválida.');
+    return snap.docs.length > 0;
+  }
 }
