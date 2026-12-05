@@ -35,5 +35,17 @@
     "url": "https://rotinadocente-9blxpcls0-kelso-palhetas-projects.vercel.app"
   },
   "operacoesAcademicasReaisParaTeste": false,
-  "producao": "aguardando publicação após gates aprovados"
+  "producao": {
+    "commit": "cfe1d10ac27d8c4718bea18c580faf794a117e69",
+    "deployment": "dpl_HY4DEAYnRBduYTNnB3dWxmEj2iza",
+    "url": "https://rotinadocente-o9s0ujyro-kelso-palhetas-projects.vercel.app",
+    "alias": "https://rotinadocente.vercel.app",
+    "status": "READY",
+    "aliasConferido": true,
+    "smoke": {
+      "aprovados": 20,
+      "total": 20
+    },
+    "push": "master e codex/estudio-pedagogico confirmados atomicamente"
+  }
 }

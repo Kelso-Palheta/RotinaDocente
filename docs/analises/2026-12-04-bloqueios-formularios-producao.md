@@ -17,3 +17,7 @@ Revisão independente aprovada. A consulta exata de três igualdades foi verific
 Usuário autorizou especificamente adaptar apenas mocks de consultas transacionais em central_formularios_publicacao e central_formularios_exclusao. Patch revisável em2026-12-04-mocks-consultas-transacionais.patch. Todas as asserções desses testes foram preservadas. Demais alterações de testes já estavam presentes quando o conjunto foi recebido; não foram reescritas por esta correção.
 
 Nenhuma exclusão, envio de resposta, lançamento no Diário ou publicação acadêmica real foi usada para homologar. Gates e deployment finais serão registrados em docs/evidencias/2026-12-04-bloqueios-formularios/validacao.json.
+
+## Entrega concluída
+
+Commitcfe1d10 enviado atomicamente à branch de trabalho e master. Produção `dpl_HY4DEAYnRBduYTNnB3dWxmEj2iza` READY; alias https://rotinadocente.vercel.app conferido. Smoke20/20 inclui DELETE sem sessão401, sem exclusão real. Suíte3306aprovados/28ignorados (711arquivos/17ignorados),zero falhas; lint0erros/27avisos anteriores; build e emulador aprovados. Registro final documental enviado somente à branch de trabalho, mantendo o código validado de produção intacto.

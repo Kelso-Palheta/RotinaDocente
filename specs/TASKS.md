@@ -917,4 +917,4 @@ Detalhes: `SEGURANCA_V3_SPEC.md` e `docs/analises/2026-11-26-seguranca-v3.md`. A
 - [x] Corrigidos duplicatas múltiplas/legadas, preservação de rascunhos e replay excluído; autorização antes de listagens.
 - [x] Mocks de dois arquivos adaptados mediante autorização específica, sem mudar asserções.
 - [x] Revisão independente aprovada; emulador real passou e consulta de índice em produção aceita com IDs fictícios.
-- [ ] Suíte completa/lint/build final, commit/push e produção.
+- [x] Suíte3306aprovados/28ignorados; lint0erros/27avisos; emulador1/1 e build READY. Commitcfe1d10 enviado à branch/master; produção `dpl_HY4DEAYnRBduYTNnB3dWxmEj2iza` READY e smoke20/20.
