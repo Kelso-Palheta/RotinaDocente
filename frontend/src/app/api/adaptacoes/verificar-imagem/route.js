@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 import {
   callAIRaw,
   extractUserAIConfigFromHeaders,
@@ -16,13 +19,16 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
   const auth = await autenticarDocenteIA(request);
   if (!auth.autenticado) return auth.resposta;
 
   try {
-    const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
     if (!userConfig?.apiKey)
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error: "AI_KEY_REQUIRED",
           message:
@@ -146,7 +152,7 @@ export async function POST(request) {
         "A IA retornou um parecer inválido. A imagem continua pendente.",
         502,
       );
-    return respostaJsonPrivadaIA(
+    return responder(
       {
         status: "pendente",
         parecer: parecer.problemas.length ? "revisar" : parecer.parecer,
@@ -156,9 +162,11 @@ export async function POST(request) {
       200,
     );
   } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
     const status = error?.status || 502;
     console.error("[/api/adaptacoes/verificar-imagem] Falha na verificação:", status);
-    return respostaJsonPrivadaIA(
+    return responder(
       {
         error: error?.seguro
           ? error.message

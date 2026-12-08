@@ -1,3 +1,4 @@
+import {mesmaConfiguracaoIA} from '../../dominio/ai/cabecalhosConfiguracaoIA';
 import {AIConfig} from '../../dominio/ai/AIConfig';
 import {obterRevisaoIA} from './revisaoAbasIA';
 
@@ -35,7 +36,7 @@ export function criarConexaoAbasIA({
         const cifrado = await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(data.nonce,data.revisao)},chave,encoder.encode(JSON.stringify(config.toJSON())));
         const publica = await crypto.subtle.exportKey('jwk',chaves.publicKey);
         // Revogação/troca de sessão durante a criptografia não pode responder.
-        if (!ativa(data.revisao) || repository.carregarLocal(conta)?.apiKey !== config.apiKey) return;
+        if (!ativa(data.revisao) || !mesmaConfiguracaoIA(repository.carregarLocal(conta),config)) return;
         channel.postMessage({tipo:'resposta',conta,nonce:data.nonce,revisao:data.revisao,publica,iv,cifrado});
       } else if (data.tipo === 'resposta') {
         const pedido = pendente;

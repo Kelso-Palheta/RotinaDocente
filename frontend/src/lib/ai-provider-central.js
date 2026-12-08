@@ -121,7 +121,7 @@ function resolveUserConfig(userConfig) {
  */
 export async function fetchAvailableGeminiModels(apiKey) {
   try {
-    const res = await fetchComConsumoIA(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+    const res = await fetchComConsumoIA('https://generativelanguage.googleapis.com/v1beta/models', {headers: {'x-goog-api-key': apiKey}});
     if (!res.ok) return [];
     const data = await res.json();
     return (data.models || [])
@@ -215,11 +215,11 @@ export async function executeGeminiNativeCall({
 
   const tryCall = async (modelName) => {
     const cleanModelName = modelName.replace(/^models\//, '');
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModelName}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModelName}:generateContent`;
     try {
       const r = await fetchComConsumoIA(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify(buildPayload()),
       });
       const d = await r.json();

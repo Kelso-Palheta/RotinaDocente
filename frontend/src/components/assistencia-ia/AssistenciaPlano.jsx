@@ -1,4 +1,5 @@
 'use client';
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {
@@ -100,7 +101,7 @@ export function AssistenciaPlano({
     try {
       const credenciais=await obterCredenciais();if(!vigente())return;
       const {headers,contaId,contaAtual}=credenciais;
-      if(!contaId||!headers?.['x-user-ai-key'])throw Error('Reconecte sua chave na sessão docente, em Gerenciar IA no início.');
+      if(!contaId||!possuiCredencialIA(headers))throw Error('Reconecte sua chave na sessão docente, em Gerenciar IA no início.');
       const sessaoVigente=()=>vigente()&&contaAtual()===contaId;
       const token=await obterToken();if(!sessaoVigente())return;
       const response=await requisitar('/api/assistencia-ia',{
@@ -196,7 +197,7 @@ export function AssistenciaPlano({
     try {
       const credenciais=await obterCredenciais();if(!vigente())return;
       const {headers,contaId,contaAtual}=credenciais;
-      if(!contaId||!headers?.['x-user-ai-key'])throw Error('Reconecte sua chave na sessão docente, em Gerenciar IA no início.');
+      if(!contaId||!possuiCredencialIA(headers))throw Error('Reconecte sua chave na sessão docente, em Gerenciar IA no início.');
       const sessaoVigente=()=>vigente()&&contaAtual()===contaId;
       const token=await obterToken();if(!sessaoVigente())return;
       for(const alvo of elegiveis){

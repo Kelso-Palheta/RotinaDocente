@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import {
   X,
   Key,
@@ -20,7 +20,7 @@ import { AIProviders, PROVEDORES_DISPONIVEIS } from '@/dominio/ai/AIProviders';
 import { useAIConfig } from '@/hooks/useAIConfig';
 
 export function ModalConectarIA({ isOpen, onClose }) {
-  const { contaId, config, temChave, salvar, remover, testar } = useAIConfig();
+  const { contaId, config, temChave, salvar, remover, testar, consultarCofre, esquecerCofre } = useAIConfig();
 
   const getRecommendedModel = (provId, currentModel) => {
     const prov = AIProviders[provId];
@@ -42,6 +42,10 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const [apiKey, setApiKey] = useState(config?.apiKey || '');
   const [model, setModel] = useState(getRecommendedModel(config?.provider || 'gemini', config?.model));
   const [showKey, setShowKey] = useState(false);
+  const [manterConectada, setManterConectada] = useState(false);
+  const [cofreSalvo,setCofreSalvo]=useState(null);
+  const [consultandoCofre,setConsultandoCofre]=useState(()=>Boolean(isOpen&&contaId&&typeof consultarCofre==='function'));
+  const consultaSeq=useRef(0);
 
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null); // { ok: boolean, message: string, latencyMs?: number }
@@ -55,11 +59,11 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const mesmoContexto=origem=>vida.current===origem;
   const [contextoAnterior, setContextoAnterior] = useState({ contaId, config, isOpen });
   if (contextoAnterior.contaId !== contaId || contextoAnterior.config !== config || contextoAnterior.isOpen !== isOpen) {
-    if (contextoAnterior.contaId !== contaId || contextoAnterior.isOpen !== isOpen) setAvisoRemocao(null);
+    if (contextoAnterior.contaId !== contaId || contextoAnterior.isOpen !== isOpen) {setAvisoRemocao(null);setManterConectada(false);setCofreSalvo(null);setConsultandoCofre(Boolean(isOpen&&contaId&&typeof consultarCofre==='function'));}
     setContextoAnterior({ contaId, config, isOpen });
     if (config) {
       setProvider(config.provider);
-      setApiKey(config.apiKey);
+      setApiKey(config.apiKey || '');
       setModel(getRecommendedModel(config.provider, config.model));
     } else {
       setProvider('gemini');
@@ -73,6 +77,23 @@ export function ModalConectarIA({ isOpen, onClose }) {
     setSaving(false);
   }
 
+  useEffect(()=>{
+    if(!isOpen||!contaId||typeof consultarCofre!=='function')return;
+    let cancelado=false;const seq=++consultaSeq.current,origem=vida.current;
+    consultarCofre().then(c=>{if(!cancelado&&consultaSeq.current===seq&&mesmoContexto(origem))setCofreSalvo(c);}).catch(()=>{
+      if(!cancelado&&consultaSeq.current===seq&&mesmoContexto(origem))setAvisoRemocao('Não foi possível consultar a chave salva. Feche e abra esta janela para tentar novamente.');
+    }).finally(()=>{if(!cancelado&&consultaSeq.current===seq&&mesmoContexto(origem))setConsultandoCofre(false);});
+    return()=>{cancelado=true;};
+  },[isOpen,contaId,consultarCofre]);
+
+  const handleEsquecerSalva=async()=>{
+    const origem=vida.current,version=cofreSalvo?.version;
+    if(!version||typeof esquecerCofre!=='function'||!confirm('Esquecer a chave salva nesta conta? A conexão temporária atual será preservada.'))return;
+    consultaSeq.current++;setConsultandoCofre(false);
+    try{await esquecerCofre(version);if(mesmoContexto(origem)){setCofreSalvo(null);setAvisoRemocao(null);}}
+    catch(e){if(mesmoContexto(origem))setAvisoRemocao(e.message||'Não foi possível esquecer a chave salva.');}
+  };
+
   // Ao mudar de provedor, ajusta o modelo padrão
   const handleSelectProvider = (provId) => {
     setAvisoRemocao(null);
@@ -84,7 +105,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const handleTest = async () => {
     setAvisoRemocao(null);
     const origem=vida.current;
-    if (!apiKey.trim()) {
+    if (!apiKey.trim() && config?.mode !== 'cofre') {
       setTestResult({ ok: false, message: 'Digite uma chave de API para testar.' });
       return;
     }
@@ -92,7 +113,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
     setTesting(true);
     setTestResult(null);
     try {
-      const res = await testar({ provider, apiKey: apiKey.trim(), model });
+      const res = await testar(apiKey.trim()?{ provider, apiKey: apiKey.trim(), model }:config);
       if (!mesmoContexto(origem)) return;
       if (res.model && res.model !== model) {
         setModel(res.model);
@@ -123,8 +144,9 @@ export function ModalConectarIA({ isOpen, onClose }) {
 
     setSaving(true);
     try {
-      await salvar({ provider, apiKey: apiKey.trim(), model });
+      const salva=await salvar({ provider, apiKey: apiKey.trim(), model, ...(manterConectada?{manterConectada:true}:{}) });
       if (!mesmoContexto(origem)) return;
+      if(salva?.mode==='cofre'){setApiKey('');setShowKey(false);setManterConectada(false);}
       setSaveSuccess(true);
       setTimeout(() => {
         if (!mesmoContexto(origem)) return;
@@ -140,10 +162,11 @@ export function ModalConectarIA({ isOpen, onClose }) {
   };
 
   const handleRemove = async () => {
-    const origem=vida.current;
-    if (confirm('Tem certeza que deseja desconectar sua chave de IA? O acesso aos recursos de IA será suspenso até uma nova chave ser conectada.')) {
+    const origem=vida.current,versionSelecionada=config?.mode==='cofre'?config.version:null;
+    if (confirm(config?.mode==='cofre'?'Esquecer a chave salva nesta conta? A credencial será excluída do cofre.':'Tem certeza que deseja desconectar sua chave de IA? O acesso aos recursos de IA será suspenso até uma nova chave ser conectada.')) {
       try {
-        await remover();
+        consultaSeq.current++;setConsultandoCofre(false);
+        if(versionSelecionada)await remover({versaoEsperada:versionSelecionada});else await remover();
         if (!mesmoContexto(origem)) return;
         setApiKey('');
         setTestResult(null);
@@ -208,6 +231,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
                   </p>
                   <p className="text-[11px] text-[#5411B8]/80 mt-0.5">
                     Chave ativa: <span className="font-mono font-semibold">{config?.getMaskedKey()}</span>
+                    {config?.mode==='cofre'&&<span className="ml-1">· Salva no cofre da conta</span>}
                   </p>
                 </div>
               </div>
@@ -216,7 +240,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#6315D9] bg-[#F3EDFF] hover:bg-[#E7DBFD] transition-colors"
               >
                 <Trash2 size={14} />
-                <span>Desconectar</span>
+                <span>{config?.mode==='cofre'?'Esquecer chave':'Desconectar'}</span>
               </button>
             </div>
           ) : (
@@ -304,9 +328,28 @@ export function ModalConectarIA({ isOpen, onClose }) {
             </div>
             <p className="text-[11px] text-[#5b4b86] flex items-center gap-1.5">
               <ShieldCheck size={13} className="text-[#6315D9]" />
-              Novas abas da mesma conta recuperam a conexão de outra aba conectada. Ao sair, desconectar ou fechar todas as abas, reconecte. A chave não é salva no perfil nem no armazenamento permanente; configurações antigas precisam ser reconectadas.
+              No modo temporário: Novas abas da mesma conta recuperam a conexão de outra aba conectada. Ao sair, desconectar ou fechar todas as abas, reconecte. A chave não é salva no perfil nem no armazenamento permanente; configurações antigas precisam ser reconectadas.
             </p>
           </div>
+
+          <div className="rounded-2xl border border-[#E2D9F7] bg-[#F3EDFF] p-4 text-xs text-[#25104A]">
+            <label className="flex items-center gap-2 font-bold">
+              <input type="checkbox" checked={manterConectada} onChange={e=>setManterConectada(e.target.checked)} />
+              Manter minha IA conectada nesta conta
+            </label>
+            <p className="mt-2">Com esta opção, a chave fica criptografada no servidor e pode ser usada após encerrar o navegador e entrar novamente. O navegador recebe somente a identificação mascarada. Para excluir uma chave já salva, use Esquecer chave. Uma conexão temporária não altera a chave salva.</p>
+          </div>
+
+          {config?.mode!=='cofre'&&(
+            <div className="rounded-2xl border border-[#E2D9F7] p-4 text-xs text-[#25104A]">
+              {consultandoCofre?<p>Consultando chave salva na conta...</p>:cofreSalvo?(
+                <>
+                  <p>Chave salva na conta: <strong>{cofreSalvo.getMaskedKey()}</strong>. Ela é independente da conexão temporária atual.</p>
+                  <button type="button" onClick={handleEsquecerSalva} className="mt-2 rounded-xl border border-[#E2D9F7] px-3 py-2 font-bold">Esquecer chave salva</button>
+                </>
+              ):<p>Nenhuma chave salva foi carregada nesta janela. A conexão temporária atual permanece independente.</p>}
+            </div>
+          )}
 
           {/* 3. Seleção de Modelo */}
           <div>
@@ -356,7 +399,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
           <button
             type="button"
             onClick={handleTest}
-            disabled={testing || !apiKey.trim()}
+            disabled={testing || (!apiKey.trim() && config?.mode!=='cofre')}
             className="w-full sm:w-auto px-5 py-2.5 rounded-2xl border border-[#25104a]/20 hover:border-[#25104a] text-xs font-bold text-[#25104a] hover:bg-white transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {testing ? (

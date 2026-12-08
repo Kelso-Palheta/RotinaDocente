@@ -1,3 +1,4 @@
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 import { comporHeadersOCRSeguro } from '@/infraestrutura/ai/comporHeadersOCR';
 import { extractTextFromImageVision } from '@/utils/atividades/visionExtractor';
@@ -7,7 +8,7 @@ const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const IMAGE_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 function requireKey(headers) {
-  if (!headers['x-user-ai-key']) {
+  if (!possuiCredencialIA(headers)) {
     throw new Error('AI_KEY_REQUIRED: Conecte sua chave de IA para extrair texto de imagens e páginas escaneadas.');
   }
 }

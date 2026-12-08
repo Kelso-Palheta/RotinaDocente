@@ -1,3 +1,5 @@
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
 import { callAI } from '@/lib/ai-provider-central';
 import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
 
@@ -22,22 +24,21 @@ export async function POST(request) {
       );
     }
 
-    const { provider, apiKey, model } = body || {};
-    if (typeof provider !== 'string' || typeof apiKey !== 'string' || !provider.trim() || !apiKey.trim()) {
-      return respostaJsonPrivadaIA(
-        { ok: false, error: 'Provedor e chave de API são obrigatórios para o teste.' },
-        400
-      );
+    let userCfg;
+    if (request.headers.has('x-user-ai-vault-version')) {
+      if (body?.usarCofre !== true || body?.apiKey !== undefined || body?.provider !== undefined || body?.model !== undefined) {
+        return respostaJsonPrivadaIA({ok:false,error:'Configuração de teste inválida.'},400);
+      }
+      userCfg = await resolverConfiguracaoCofreIA(request,null,auth.usuario);
+    } else {
+      const {provider,apiKey,model} = body || {};
+      if (body?.usarCofre === true || typeof provider !== 'string' || typeof apiKey !== 'string' || !provider.trim() || !apiKey.trim()) {
+        return respostaJsonPrivadaIA({ok:false,error:'Provedor e chave de API são obrigatórios para o teste.'},400);
+      }
+      userCfg = {provider:provider.trim().toLowerCase(),apiKey:apiKey.trim(),model:typeof model === 'string' && model.trim() ? model.trim() : undefined};
     }
-
-    const provNormalizado = provider.trim().toLowerCase();
+    const provNormalizado = userCfg.provider;
     providerLog = PROVEDORES_CONHECIDOS.has(provNormalizado) ? provNormalizado : 'custom';
-
-    const userCfg = {
-      provider: provNormalizado,
-      apiKey: apiKey.trim(),
-      model: typeof model === 'string' && model.trim() ? model.trim() : undefined,
-    };
 
     await callAI({
       messages: [{ role: 'user', content: 'Olá. Responda apenas "OK".' }],
@@ -60,6 +61,8 @@ export async function POST(request) {
       200
     );
   } catch (error) {
+    const erroCofre = respostaErroCofreIA(error);
+    if (erroCofre) return erroCofre;
     const latencyMs = Date.now() - startTime;
     const msg = String(error?.message || '');
     const mensagemPublica = msg.includes('429')

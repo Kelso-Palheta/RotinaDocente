@@ -1,4 +1,5 @@
 'use client';
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -346,7 +347,7 @@ export default function RedacaoPage() {
           }
           throw errAuth;
         }
-        if(!headers['x-user-ai-key'])throw new Error('Conecte sua chave de IA no Hub para corrigir com IA. A correção manual continua disponível.');
+        if(!possuiCredencialIA(headers))throw new Error('Conecte sua chave de IA no Hub para corrigir com IA. A correção manual continua disponível.');
         if(!atual())return;
         const corpoExterno=construirPedidoExternoRedacaoRevisado(snapshotRevisao,{loginAluno});
         const response=await fetch('/api/corrigir',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(corpoExterno)});

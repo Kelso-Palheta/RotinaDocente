@@ -1,3 +1,4 @@
+import {cabecalhosConfiguracaoIA,possuiCredencialIA,mesmaConfiguracaoIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 import { AIConfigContaRepository } from '@/infraestrutura/ai/AIConfigContaRepository';
 import { obterContaAtualIA, obterDetalhesSessaoIA } from '@/infraestrutura/ai/sessaoClienteIA';
 import { comporHeadersOCRSeguro } from '@/infraestrutura/ai/comporHeadersOCR';
@@ -55,15 +56,11 @@ export function getClientAIHeaders() {
   const uid = obterContaAtualIA();
   const config = uid ? repo.carregarLocal(uid) : null;
   if (!config?.isValid()) return {};
-  return {
-    'x-user-ai-provider': config.provider,
-    'x-user-ai-key': config.apiKey,
-    'x-user-ai-model': config.model,
-  };
+  return cabecalhosConfiguracaoIA(config);
 }
 
 export function hasUserAIKey() {
-  return Boolean(getClientAIHeaders()['x-user-ai-key']);
+  return possuiCredencialIA(getClientAIHeaders());
 }
 
 /**
@@ -137,6 +134,7 @@ export async function obterHeadersAutenticadosIA({
 
   if (
     contaFinal !== contaInicial ||
+    sessaoFinal?.versaoSessao !== sessaoInicial.versaoSessao ||
     !sessaoConsistenteComConta(contaFinal, sessaoFinal) ||
     sessaoFinal.tipo !== providerAuth ||
     !contaCorrespondeEsperada(contaFinal, contaEsperada, sessaoFinal.tipo)
@@ -168,10 +166,7 @@ export async function obterHeadersAutenticadosIA({
   const configFinal = repo.carregarLocal(contaFinal);
   if (!permitirSemChave) {
     if (
-      !configFinal?.isValid() ||
-      configFinal.apiKey !== configInicial.apiKey ||
-      configFinal.provider !== configInicial.provider ||
-      configFinal.model !== configInicial.model
+      !mesmaConfiguracaoIA(configInicial,configFinal)
     ) {
       throw criarErroSessaoIA(
         'A configuração de chave de IA mudou durante a operação. Tente novamente.',
@@ -179,9 +174,7 @@ export async function obterHeadersAutenticadosIA({
       );
     }
     return {
-      'x-user-ai-provider': configFinal.provider,
-      'x-user-ai-key': configFinal.apiKey,
-      'x-user-ai-model': configFinal.model,
+      ...cabecalhosConfiguracaoIA(configFinal),
       authorization: `Bearer ${tokenLimpo}`,
       'x-user-ai-auth-provider': providerAuth,
     };
@@ -189,9 +182,7 @@ export async function obterHeadersAutenticadosIA({
 
   if (configFinal?.isValid()) {
     return {
-      'x-user-ai-provider': configFinal.provider,
-      'x-user-ai-key': configFinal.apiKey,
-      'x-user-ai-model': configFinal.model,
+      ...cabecalhosConfiguracaoIA(configFinal),
       authorization: `Bearer ${tokenLimpo}`,
       'x-user-ai-auth-provider': providerAuth,
     };

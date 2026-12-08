@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { validarConteudosImportados } from '@/dominio/calendario/importacao';
 import {
@@ -24,6 +27,8 @@ Cada objeto do array DEVE ter:
 Não retorne markdown, crases ou qualquer texto adicional, apenas o JSON válido puro.`;
 
 export async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
   const auth = await autenticarDocenteIA(request);
   if (!auth.autenticado) {
     return auth.resposta;
@@ -31,11 +36,12 @@ export async function POST(request) {
 
   let providerLog = 'desconhecido';
   try {
-    const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
     providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -48,15 +54,15 @@ export async function POST(request) {
     try {
       body = await request.json();
     } catch {
-      return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+      return responder({ error: 'Corpo JSON inválido.' }, 400);
     }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+      return responder({ error: 'Corpo JSON inválido.' }, 400);
     }
 
     const revisao = validarDeclaracaoRevisaoCalendario(body);
     if (!revisao.ok) {
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error: revisao.erro,
           codigo: revisao.codigo,
@@ -89,7 +95,7 @@ export async function POST(request) {
         provider: providerLog,
         upstreamStatus,
       });
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error:
             upstreamStatus === 429
@@ -105,16 +111,18 @@ export async function POST(request) {
     try {
       const parsedData = extrairJsonIA(responseContent);
       const topicos = validarConteudosImportados(parsedData?.topicos);
-      return respostaJsonPrivadaIA({ topicos }, 200);
+      return responder({ topicos }, 200);
     } catch {
-      return respostaJsonPrivadaIA(
+      return responder(
         { error: 'A IA não retornou conteúdos válidos para o planejamento.' },
         422
       );
     }
   } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
     if (error?.code === 'AI_KEY_REQUIRED') {
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -123,7 +131,7 @@ export async function POST(request) {
       );
     }
     console.error('[/api/calendario/importar] Erro inesperado:', { provider: providerLog });
-    return respostaJsonPrivadaIA(
+    return responder(
       { error: 'Não foi possível estruturar o planejamento com a IA.' },
       500
     );

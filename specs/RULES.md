@@ -714,3 +714,6 @@ Adendo autorizado `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`: duplicatas verific
 
 ## Conexão IA entre abas e domínio público — 2026-12-07
 Adendo `DOMINIO_IA_ABAS_SPEC.md`: amplia AU-07 para recuperar BYOK de outra aba autenticada da mesma conta/origem, mantendo segredo somente em sessão e transferência cifrada efêmera. Revogação compartilhada sem segredo em armazenamento persistente. Links públicos usam rotinadocente.com.br; formulários internos preservam rotas relativas.
+
+## Cofre BYOK opcional — 2026-12-08
+Contrato autorizado COFRE_IA_SPEC.md amplia RN-AU/AU-07 e DOMINIO_IA_ABAS_SPEC.md: permitir persistência somente de envelope criptografado privado por conta com consentimento explícito. Chave mestra separada e exclusiva do servidor; chave do professor nunca volta ao navegador no modo cofre. Temporário preservado; logout encerra acesso, esquecer exclui versão selecionada. Sem fallback central nem importação de legado.

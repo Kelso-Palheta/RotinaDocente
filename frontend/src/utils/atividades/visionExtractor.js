@@ -1,3 +1,4 @@
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 import { comporHeadersOCRSeguro } from '@/infraestrutura/ai/comporHeadersOCR';
 
@@ -27,7 +28,7 @@ export async function extractTextFromImageVision(imageBase64, options = {}) {
     contaEsperada: options.contaEsperada,
     obterAutenticados: obterHeadersAutenticadosIA,
   });
-  if (!headers['x-user-ai-key']) {
+  if (!possuiCredencialIA(headers)) {
     throw new Error(
       'AI_KEY_REQUIRED: Conecte sua chave de IA nas configurações para transcrever a redação manuscrita.'
     );
@@ -101,7 +102,7 @@ export async function extractTextFromPDFDocument(pdf, options = {}) {
     contaEsperada: options.contaEsperada,
     obterAutenticados: obterHeadersAutenticadosIA,
   });
-  if (!headers['x-user-ai-key']) {
+  if (!possuiCredencialIA(headers)) {
     throw new Error(
       'AI_KEY_REQUIRED: Conecte sua chave de IA nas configurações para transcrever a redação manuscrita.'
     );

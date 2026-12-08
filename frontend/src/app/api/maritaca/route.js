@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 import { callAIRaw, extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import { validarPayloadIA } from '@/dominio/atividades/orcamentoPayloadIA';
 import { autenticarDocenteIA, respostaJsonPrivadaIA } from '@/infraestrutura/ai/acessoDocenteIA';
@@ -24,7 +27,7 @@ export async function POST(request) {
 
   let providerLog = 'desconhecido';
   try {
-    const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
     providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
@@ -85,8 +88,10 @@ export async function POST(request) {
       );
     }
 
-    return respostaJsonPrivadaIA(data, 200);
+    return respostaJsonPrivadaIA(redigirDadosIA(data,userConfig.apiKey), 200);
   } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
     if (error?.code === 'AI_KEY_REQUIRED') {
       return respostaJsonPrivadaIA(
         {

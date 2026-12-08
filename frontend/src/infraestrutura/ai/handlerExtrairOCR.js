@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 /**
  * Infraestrutura — IA-03 B2.2: Handler HTTP para /api/extrair com validação de revisão local
  * Camada: src/infraestrutura/ai/
@@ -31,12 +34,15 @@ export function criarHandlerExtrair({
     }
 
     let providerLog = 'desconhecido';
+    let segredoResposta=null;
+    const responderSeguro=(dados,...opcoes)=>responderPrivado(redigirDadosIA(dados,segredoResposta),...opcoes);
     try {
-      const userConfig = extrairConfigUsuario(request.headers);
+      const userConfig = await resolverConfiguracaoCofreIA(request, await extrairConfigUsuario(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
       providerLog = userConfig?.provider || 'desconhecido';
 
       if (!userConfig || !userConfig.apiKey) {
-        return responderPrivado(
+        return responderSeguro(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -49,24 +55,24 @@ export function criarHandlerExtrair({
       try {
         body = await request.json();
       } catch {
-        return responderPrivado({ error: 'Payload JSON inválido.' }, 400);
+        return responderSeguro({ error: 'Payload JSON inválido.' }, 400);
       }
 
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return responderPrivado({ error: 'Payload JSON inválido.' }, 400);
+        return responderSeguro({ error: 'Payload JSON inválido.' }, 400);
       }
 
       const { imageBase64, mediaType, finalidade, revisaoArquivo } = body;
 
       if (!imageBase64 || typeof imageBase64 !== 'string') {
-        return responderPrivado(
+        return responderSeguro(
           { error: 'Você precisa enviar uma imagem válida em base64 para extração.' },
           400,
         );
       }
 
       if (imageBase64.length > 10000000) {
-        return responderPrivado(
+        return responderSeguro(
           { error: 'A imagem excede o limite máximo permitido de 8MB.' },
           400,
         );
@@ -90,7 +96,7 @@ export function criarHandlerExtrair({
         });
 
         if (!validacao.valido) {
-          return responderPrivado(
+          return responderSeguro(
             {
               error: validacao.motivo,
               codigo: validacao.codigo,
@@ -109,11 +115,13 @@ export function criarHandlerExtrair({
           })
         : await executarOCR(imageBase64, cleanMediaType, userConfig);
 
-      return responderPrivado({ text }, 200);
+      return responderSeguro({ text }, 200);
     } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
       const message = error?.message || '';
       if (error?.code === 'AI_KEY_REQUIRED' || message.startsWith('AI_KEY_REQUIRED')) {
-        return responderPrivado(
+        return responderSeguro(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -125,7 +133,7 @@ export function criarHandlerExtrair({
         error?.code === 'DOCUMENT_TRUNCATED' ||
         message.startsWith('Transcrição incompleta:')
       ) {
-        return responderPrivado(
+        return responderSeguro(
           {
             error: 'DOCUMENT_TRUNCATED',
             message:
@@ -135,7 +143,7 @@ export function criarHandlerExtrair({
         );
       }
       if (message.includes('não suporta a transcrição de imagens')) {
-        return responderPrivado(
+        return responderSeguro(
           {
             error: 'UNSUPPORTED_PROVIDER',
             message:
@@ -147,7 +155,7 @@ export function criarHandlerExtrair({
       console.error('[/api/extrair] Falha na extração de imagem:', {
         provider: providerLog,
       });
-      return responderPrivado(
+      return responderSeguro(
         {
           error:
             'Não foi possível extrair o texto desta imagem. Verifique sua chave de IA e tente novamente.',

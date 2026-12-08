@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 import { callAI, extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import {
   LIMITE_BYTES_CORPO_API,
@@ -51,6 +54,8 @@ function erro(status, code, message) {
 }
 
 export async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
   const auth = await autenticarDocenteIA(request);
   if (!auth.autenticado) {
     return auth.resposta;
@@ -59,7 +64,8 @@ export async function POST(request) {
   let providerLog = 'desconhecido';
   let agentLog = 'desconhecido';
   try {
-    const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
     providerLog = userConfig?.provider || 'desconhecido';
 
     if (!userConfig || !userConfig.apiKey) {
@@ -134,13 +140,15 @@ export async function POST(request) {
       userConfig,
     });
 
-    return respostaJsonPrivadaIA(
+    return responder(
       {
         choices: [{ message: { role: 'assistant', content } }],
       },
       200
     );
   } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
     if (error?.code === 'AI_KEY_REQUIRED') {
       return erro(
         400,

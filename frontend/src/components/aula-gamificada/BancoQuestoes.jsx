@@ -1,4 +1,5 @@
 'use client';
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 
 import { PublicacaoRevisao } from '@/components/revisao-autonoma/PublicacaoRevisao';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -100,7 +101,7 @@ export function BancoQuestoes({
       if (res?.questao) {
         onQuestaoAtualizada?.(res.questao);
         const aiHeaders = getClientAIHeaders();
-        if (aiHeaders && aiHeaders['x-user-ai-key']) {
+        if (possuiCredencialIA(aiHeaders)) {
           adaptarQuestaoVariantes({
             id: res.questao.id,
             formatos: ['multipla_escolha', 'pares', 'ordenacao'],
@@ -152,7 +153,7 @@ export function BancoQuestoes({
       if (res?.questao) {
         onQuestaoAtualizada?.(res.questao);
         const aiHeaders = getClientAIHeaders();
-        if (aiHeaders && aiHeaders['x-user-ai-key']) {
+        if (possuiCredencialIA(aiHeaders)) {
           adaptarQuestaoVariantes({
             id: res.questao.id,
             formatos: ['multipla_escolha', 'pares', 'ordenacao'],

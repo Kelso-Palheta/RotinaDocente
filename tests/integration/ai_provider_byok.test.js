@@ -136,7 +136,7 @@ describe('IT-04 (RN-27 & RN-29): Gateway Central de IA com BYOK Estrito', () => 
       }
 
       // 3ª chamada: lista de modelos disponíveis
-      if (urlStr.includes('/models?')) {
+      if (new URL(urlStr).pathname === '/v1beta/models') {
         return {
           ok: true,
           status: 200,

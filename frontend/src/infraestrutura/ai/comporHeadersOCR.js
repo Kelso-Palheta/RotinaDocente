@@ -42,6 +42,14 @@ export async function comporHeadersOCRSeguro(
     if (!headersExplicitos || typeof headersExplicitos !== 'object') {
       return {};
     }
+    const versaoExplicita=lerHeaderCaseInsensitive(headersExplicitos,'x-user-ai-vault-version');
+    if(versaoExplicita) {
+      if(lerHeaderCaseInsensitive(headersExplicitos,'x-user-ai-key'))throw criarErroComposicao('Conexão de IA inválida.','AI_KEY_MISMATCH');
+      const atuais=await obterAutenticados({signal,contaEsperada});
+      if(!lerHeaderCaseInsensitive(atuais,'authorization')||!lerHeaderCaseInsensitive(atuais,'x-user-ai-auth-provider'))throw criarErroComposicao('Sessão docente inválida.','AI_AUTH_REQUIRED');
+      if(lerHeaderCaseInsensitive(atuais,'x-user-ai-key')||lerHeaderCaseInsensitive(atuais,'x-user-ai-vault-version')!==versaoExplicita)throw criarErroComposicao('A conexão salva de IA mudou. Atualize e tente novamente.','AI_KEY_MISMATCH');
+      return {...atuais};
+    }
     const chaveExplicita = lerHeaderCaseInsensitive(headersExplicitos, 'x-user-ai-key');
     if (!chaveExplicita) {
       return {};

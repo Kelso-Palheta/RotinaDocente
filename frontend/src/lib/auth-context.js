@@ -64,7 +64,7 @@ export function AuthProvider({ children }) {
     if (!montadoRef.current || sessao !== sessaoRef.current || !mesmaSessaoDjango(tokens, api.getTokens())) return;
     const { perfilDjango, saldoDjango } = dados;
     if (perfilDjango) {
-      registrarContaDjangoIA(String(perfilDjango.id),tokens.access);
+      registrarContaDjangoIA(String(perfilDjango.id),tokens.access,{restaurarCofre:true});
       setUser({
         uid: String(perfilDjango.id),
         email: perfilDjango.email,
@@ -121,7 +121,7 @@ export function AuthProvider({ children }) {
       const sessao = ++sessaoRef.current;
       const ativa = () => montadoRef.current && sessao === sessaoRef.current;
       if (!ativa()) return;
-      registrarContaFirebaseIA(firebaseUser?.uid);
+      registrarContaFirebaseIA(firebaseUser?.uid,{restaurarCofre:true});
       setUser(firebaseUser);
       setPerfil(null);
       try {

@@ -1,5 +1,7 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 const erro=(status,message)=>Object.assign(new Error(message),{status,publica:true});
-const resposta=(body,status=200)=>Response.json(body,{status,headers:{'cache-control':'no-store'}});
+const resposta=(body,status=200,segredo=null)=>new Response(JSON.stringify(redigirDadosIA(body,segredo)),{status,headers:{'cache-control':'no-store','Content-Type':'application/json'}});
 function origemPropria(request) {
   const url=new URL(request.url), host=request.headers.get('host');
   const esperado=host ? `${url.protocol}//${host}` : url.origin;
@@ -18,7 +20,7 @@ async function ler(request) {
 export function criarHandlerAssistencia({autenticar,service,habilitado=false}) {
   const ocupados=new Set();
   return async request=>{
-    let uid;
+    let uid,segredo;
     try {
       if(request.method!=='POST')throw erro(405,'Método não permitido.');
       if(!origemPropria(request))throw erro(403,'Origem não autorizada.');
@@ -29,11 +31,12 @@ export function criarHandlerAssistencia({autenticar,service,habilitado=false}) {
       if(ocupados.has(uid)) {uid=null;throw erro(429,'Aguarde o pedido anterior.');}
       ocupados.add(uid);
       const body=await ler(request);
-      const config={provider:request.headers.get('x-user-ai-provider'),apiKey:request.headers.get('x-user-ai-key'),model:request.headers.get('x-user-ai-model')};
-      const sugestao=await service.sugerir(ator,body,config,{signal:request.signal});return resposta({sugestao});
+      const config=await resolverConfiguracaoCofreIA(request,{provider:request.headers.get('x-user-ai-provider'),apiKey:request.headers.get('x-user-ai-key'),model:request.headers.get('x-user-ai-model')});
+      segredo=config?.apiKey;
+      const sugestao=await service.sugerir(ator,body,config,{signal:request.signal});return resposta({sugestao},200,segredo);
     }catch(e){
       const status=[400,401,403,405,413,422,429,503].includes(e?.status)?e.status:503;
-      return resposta({message:e?.publica?e.message:status===401?'Sessão inválida ou expirada.':'Não foi possível obter a sugestão. Seu plano foi preservado.'},status);
+      return resposta({message:e?.publica?e.message:status===401?'Sessão inválida ou expirada.':'Não foi possível obter a sugestão. Seu plano foi preservado.'},status,segredo);
     }finally{if(uid)ocupados.delete(uid);}
   };
 }

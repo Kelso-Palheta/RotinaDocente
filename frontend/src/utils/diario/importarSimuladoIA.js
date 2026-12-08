@@ -1,3 +1,4 @@
+import {possuiCredencialIA} from '@/dominio/ai/cabecalhosConfiguracaoIA';
 import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
@@ -5,7 +6,7 @@ import { extractTextFromDocument } from '@/utils/atividades/documentExtractor';
 /** Extrai registros brutos. Associação e validação de notas são determinísticas no domínio. */
 export async function extrairNotasSimulado(arquivos, { bimestre } = {}) {
   const headersIniciais = await obterHeadersAutenticadosIA();
-  if (!headersIniciais['x-user-ai-key']) {
+  if (!possuiCredencialIA(headersIniciais)) {
     throw new Error('AI_KEY_REQUIRED: Conecte sua chave de IA para importar notas do simulado.');
   }
   if (!['1', '2', '3', '4'].includes(String(bimestre))) {
@@ -25,7 +26,7 @@ export async function extrairNotasSimulado(arquivos, { bimestre } = {}) {
       throw new Error('Documento extenso. Divida o arquivo em partes menores para importar todas as notas.');
     }
     const headersAtuais = await obterHeadersAutenticadosIA();
-    if (headersAtuais['x-user-ai-key'] !== headersIniciais['x-user-ai-key']) {
+    if (headersAtuais['x-user-ai-key'] !== headersIniciais['x-user-ai-key'] || headersAtuais['x-user-ai-vault-version'] !== headersIniciais['x-user-ai-vault-version']) {
       throw new Error('A conta ou chave de IA mudou durante a importação. Nenhum lote parcial foi salvo.');
     }
     const prompt = `Extraia nomes completos e notas da coluna SIMULADO do ${bimestre}º bimestre neste documento.

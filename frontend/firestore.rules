@@ -80,6 +80,9 @@ service cloud.firestore {
       allow read, write: if isOwner(userId);
     }
 
+    // Credenciais BYOK: somente servidor autenticado, nunca SDK cliente.
+    match /ai_credential_vault/{documento}/{restante=**} { allow read, write: if false; }
+
     // 7. Regra padrão Zero-Trust: negar tudo que não for explicitamente autorizado
     match /{document=**} {
       allow read, write: if false;

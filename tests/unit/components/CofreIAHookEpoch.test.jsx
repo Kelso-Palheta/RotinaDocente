@@ -1,0 +1,20 @@
+import {it,expect,vi,afterEach} from 'vitest';
+import {renderHook,cleanup} from '@testing-library/react';
+vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({user:{uid:'A'}})}));
+vi.mock('@/lib/firebase',()=>({auth:{currentUser:{uid:'A'}}}));
+vi.mock('@/lib/api-client',()=>({api:{getTokens:()=>({})}}));
+import {registrarContaFirebaseIA,encerrarContaIA} from '../../../frontend/src/infraestrutura/ai/sessaoClienteIA';
+import {AIConfigContaRepository} from '../../../frontend/src/infraestrutura/ai/AIConfigContaRepository';
+import {AIConfig} from '../../../frontend/src/dominio/ai/AIConfig';
+import {useAIConfig} from '../../../frontend/src/hooks/useAIConfig';
+const d={mode:'cofre',version:'9b7e6f8a-f416-4adc-8265-73e29b45a42b',provider:'gemini',model:'modelo',maskedKey:'sk-...1234',updatedAt:'2026-12-08T12:00:00Z'};
+afterEach(()=>{cleanup();encerrarContaIA();sessionStorage.clear();localStorage.clear();});
+it('callback antigo não atravessa logout e novo login da mesma conta e versão',()=>{
+ registrarContaFirebaseIA('A');const repo=new AIConfigContaRepository();repo.salvarLocal(AIConfig.fromJSON(d),'firebase:A');
+ const {result,rerender}=renderHook(()=>useAIConfig());const antigo=result.current.getAIHeaders;
+ expect(antigo()['x-user-ai-vault-version']).toBe(d.version);
+ encerrarContaIA();registrarContaFirebaseIA('A');repo.salvarLocal(AIConfig.fromJSON(d),'firebase:A');
+ expect(antigo()).toEqual({});
+ rerender();expect(result.current.getAIHeaders()['x-user-ai-vault-version']).toBe(d.version);
+ expect(antigo()).toEqual({});
+});

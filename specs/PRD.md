@@ -205,3 +205,6 @@ Corrigir e publicar as pendências conforme `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SP
 
 ## Domínio público e continuidade da IA entre abas
 Adendo `DOMINIO_IA_ABAS_SPEC.md`: Portal/atividades compartilhados no domínio rotinadocente.com.br; nova aba recupera conexão de outra aba autenticada da mesma conta sem persistir chave fora da sessão. Desconectar/sair revoga demais abas.
+
+## Continuidade da IA entre sessões — cofre opcional
+Implementar COFRE_IA_SPEC.md: credencial própria criptografada por conta, lembrar conexão após fechar todas as abas, esquecer chave com confirmação e modo temporário preservado. Uso da credencial salva ocorre exclusivamente no servidor após autenticação e conferência da versão.

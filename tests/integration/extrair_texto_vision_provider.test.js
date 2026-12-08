@@ -43,7 +43,7 @@ describe('IT-10 (RN-47): Provedor/modelo e propagação de erro na transcrição
           error: { message: 'models/gemini-1.5-flash is not found or has been retired' },
         });
       }
-      if (u.includes('/v1beta/models?key=')) {
+      if (new URL(u).pathname === '/v1beta/models') {
         return jsonResponse(200, {
           models: [
             { name: 'models/gemini-3.6-flash', supportedGenerationMethods: ['generateContent'] },

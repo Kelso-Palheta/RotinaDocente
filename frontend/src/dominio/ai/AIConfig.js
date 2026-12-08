@@ -1,3 +1,4 @@
+import {AIConfigCofre} from './AIConfigCofre';
 import { AIProviders } from './AIProviders';
 
 /**
@@ -71,6 +72,7 @@ export class AIConfig {
   static fromJSON(json) {
     if (!json || typeof json !== 'object') return null;
     try {
+      if(json.mode==='cofre')return new AIConfigCofre(json);
       return new AIConfig({
         provider: json.provider,
         apiKey: json.apiKey,

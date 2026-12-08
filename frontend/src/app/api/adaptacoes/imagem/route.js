@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 import { fetchComConsumoIA } from '@/infraestrutura/consumo/registroIA';
 import { extractUserAIConfigFromHeaders } from '@/lib/ai-provider-central';
 import { ImagemPedagogicaBuilder } from '@/dominio/adaptacoes/ImagemPedagogicaBuilder';
@@ -8,14 +11,17 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 export async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
   const auth = await autenticarDocenteIA(request);
   if (!auth.autenticado) return auth.resposta;
 
   try {
-    const userConfig = extractUserAIConfigFromHeaders(request.headers);
+    const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
 
     if (!userConfig || !userConfig.apiKey) {
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error: 'AI_KEY_REQUIRED',
           message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -28,20 +34,22 @@ export async function POST(request) {
     try {
       body = await request.json();
     } catch {
-      return respostaJsonPrivadaIA({ error: 'Requisição inválida.' }, 400);
+      return responder({ error: 'Requisição inválida.' }, 400);
     }
 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return respostaJsonPrivadaIA({ error: 'Requisição inválida.' }, 400);
+      return responder({ error: 'Requisição inválida.' }, 400);
     }
 
     if (body.versaoVisual === 2) {
       try {
-        return respostaJsonPrivadaIA(await gerarImagemV2(body, userConfig, request.signal), 200);
+        return responder(await gerarImagemV2(body, userConfig, request.signal), 200);
       } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
         const status = error?.status || (error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 504 : 502);
         console.error('[/api/adaptacoes/imagem] Falha na geração v2:', status);
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: error?.seguro ? error.message : 'Falha ao processar a imagem. Tente novamente.' },
           status
         );
@@ -57,7 +65,7 @@ export async function POST(request) {
       .join(' — ');
 
     if (!textoBase?.trim()) {
-      return respostaJsonPrivadaIA(
+      return responder(
         { error: 'A descrição do apoio visual é obrigatória para gerar a imagem.' },
         400
       );
@@ -84,10 +92,10 @@ export async function POST(request) {
         try {
           if (modelo.startsWith('imagen-')) {
             // Chamada estilo Predict para Imagen 3
-            const urlPredict = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:predict?key=${userConfig.apiKey}`;
+            const urlPredict = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:predict`;
             const res = await fetchComConsumoIA(urlPredict, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': userConfig.apiKey },
               body: JSON.stringify({
                 instances: [{ prompt: promptRefinado }],
                 parameters: { sampleCount: 1, aspectRatio: '1:1', outputMimeType: 'image/jpeg' },
@@ -102,7 +110,7 @@ export async function POST(request) {
                   pred.bytesBase64Encoded,
                   pred.mimeType || 'image/jpeg'
                 );
-                return respostaJsonPrivadaIA(
+                return responder(
                   {
                     sucesso: true,
                     imagemUrl: dataUrl,
@@ -117,10 +125,10 @@ export async function POST(request) {
             }
           } else {
             // Chamada estilo generateContent com responseModalities IMAGE
-            const urlGen = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${userConfig.apiKey}`;
+            const urlGen = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
             const res = await fetchComConsumoIA(urlGen, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': userConfig.apiKey },
               body: JSON.stringify({
                 contents: [
                   {
@@ -144,7 +152,7 @@ export async function POST(request) {
                   imagePart.inlineData.data,
                   mimeType
                 );
-                return respostaJsonPrivadaIA(
+                return responder(
                   {
                     sucesso: true,
                     imagemUrl: dataUrl,
@@ -192,7 +200,7 @@ export async function POST(request) {
       if (!b64) throw new Error('OPENAI_IMAGE_EMPTY_RESPONSE');
 
       const dataUrl = ImagemPedagogicaBuilder.formatarDataUrl(b64, 'image/png');
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           sucesso: true,
           imagemUrl: dataUrl,
@@ -203,15 +211,17 @@ export async function POST(request) {
       );
     }
 
-    return respostaJsonPrivadaIA(
+    return responder(
       {
         error: 'O provedor informado não suporta geração de imagens diretamente. Conecte uma chave do Google Gemini (AI Studio) ou OpenAI.',
       },
       400
     );
-  } catch {
+  } catch (error) {
+    const erroCofre = respostaErroCofreIA(error);
+    if (erroCofre) return erroCofre;
     console.error('[/api/adaptacoes/imagem] Erro interno na geração de imagem.');
-    return respostaJsonPrivadaIA(
+    return responder(
       { error: 'Não foi possível gerar a ilustração pedagógica. Tente novamente.' },
       500
     );

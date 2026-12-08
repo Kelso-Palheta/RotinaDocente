@@ -1,3 +1,6 @@
+import {redigirDadosIA} from '@/infraestrutura/ai/redigirSegredoResposta';
+import {respostaErroCofreIA} from '@/infraestrutura/ai/errosCofreHTTP';
+import {resolverConfiguracaoCofreIA} from '@/infraestrutura/ai/cofre/resolverConfiguracaoCofreIA';
 /**
  * Handlers HTTP — IA-03 B2.1: Fronteira de Verificação da Cópia Textual Revisada
  * Camada: src/infraestrutura/ai/
@@ -39,6 +42,8 @@ function montarRespostaLocalAdaptacao(
 
 export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
   return async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
     const auth = await autenticarDocenteIA(request);
     if (!auth.autenticado) {
       return auth.resposta;
@@ -46,11 +51,12 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
 
     let providerLog = 'desconhecido';
     try {
-      const userConfig = extractUserAIConfigFromHeaders(request.headers);
+      const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
       providerLog = userConfig?.provider || 'desconhecido';
 
       if (!userConfig || !userConfig.apiKey) {
-        return respostaJsonPrivadaIA(
+        return responder(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -63,10 +69,10 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
       try {
         body = await request.json();
       } catch {
-        return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+        return responder({ error: 'Corpo JSON inválido.' }, 400);
       }
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return respostaJsonPrivadaIA({ error: 'Dados da redação inválidos.' }, 400);
+        return responder({ error: 'Dados da redação inválidos.' }, 400);
       }
 
       const {
@@ -87,19 +93,19 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
           (value) => value !== undefined && value !== null && typeof value !== 'string'
         )
       ) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Texto, imagem e identificação devem ser textos.' },
           400
         );
       }
       if ((motivatorText?.length || 0) > 25000) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Texto motivador excede o limite de 25.000 caracteres.' },
           400
         );
       }
       if (depth !== undefined && !['basic', 'analyzed', 'deep'].includes(depth)) {
-        return respostaJsonPrivadaIA({ error: 'Profundidade de avaliação inválida.' }, 400);
+        return responder({ error: 'Profundidade de avaliação inválida.' }, 400);
       }
       if (competencies !== undefined) {
         const parts = Array.isArray(competencies)
@@ -113,7 +119,7 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
             (value) => typeof value === 'string' && /^(c[1-5]|[1-5]|todas|completa)$/i.test(value)
           )
         ) {
-          return respostaJsonPrivadaIA(
+          return responder(
             { error: 'Selecione competências válidas de C1 a C5.' },
             400
           );
@@ -121,14 +127,14 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
       }
 
       if (text && typeof text === 'string' && text.length > 25000) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Texto da redação excede o limite máximo permitido (25.000 caracteres).' },
           400
         );
       }
 
       if (imageBase64 && typeof imageBase64 === 'string' && imageBase64.length > 10000000) {
-        return respostaJsonPrivadaIA({ error: 'Imagem excede o limite máximo de 8MB.' }, 400);
+        return responder({ error: 'Imagem excede o limite máximo de 8MB.' }, 400);
       }
 
       let payloadCorrecao;
@@ -138,7 +144,7 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
         const validacao = validarDeclaracaoRevisaoRedacao(body);
         if (!validacao.ok) {
           const status = validacao.codigo === 'DIRECT_IMAGE_REQUIRES_B2_2' ? 409 : 400;
-          return respostaJsonPrivadaIA(
+          return responder(
             { error: validacao.codigo, message: validacao.erro },
             status
           );
@@ -154,7 +160,7 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
         };
       } else {
         if (!text?.trim() && !imageBase64?.trim()) {
-          return respostaJsonPrivadaIA(
+          return responder(
             { error: 'Você precisa enviar um texto ou uma imagem da redação.' },
             400
           );
@@ -175,7 +181,7 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
       const scores = result ? extractScore(result, { competencies: competenciasAvaliadas }) : null;
 
       if (!scores) {
-        return respostaJsonPrivadaIA(
+        return responder(
           {
             error: 'INVALID_ENEM_SCORES',
             message:
@@ -184,10 +190,12 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
           422
         );
       }
-      return respostaJsonPrivadaIA({ result, scores, login: loginAluno }, 200);
+      return responder({ result, scores, login: loginAluno }, 200);
     } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
       if (error?.code === 'AI_KEY_REQUIRED') {
-        return respostaJsonPrivadaIA(
+        return responder(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -196,7 +204,7 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
         );
       }
       console.error('[/api/corrigir] Falha ao processar correção:', { provider: providerLog });
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error:
             'Não foi possível realizar a correção no momento. Verifique sua chave de IA e tente novamente.',
@@ -209,6 +217,8 @@ export function criarHandlerCorrigir({ exigirRevisaoConteudo = false } = {}) {
 
 export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {}) {
   return async function POST(request) {
+    let segredoResposta=null;
+    const responder=(dados,...opcoes)=>respostaJsonPrivadaIA(redigirDadosIA(dados,segredoResposta),...opcoes);
     const auth = await autenticarDocenteIA(request);
     if (!auth.autenticado) {
       return auth.resposta;
@@ -217,11 +227,12 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
     let providerLog = 'desconhecido';
     let modoLog = 'adaptar';
     try {
-      const userConfig = extractUserAIConfigFromHeaders(request.headers);
+      const userConfig = await resolverConfiguracaoCofreIA(request, extractUserAIConfigFromHeaders(request.headers), auth.usuario);
+      segredoResposta=userConfig?.apiKey || null;
       providerLog = userConfig?.provider || 'desconhecido';
 
       if (!userConfig || !userConfig.apiKey) {
-        return respostaJsonPrivadaIA(
+        return responder(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -234,10 +245,10 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
       try {
         body = await request.json();
       } catch {
-        return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+        return responder({ error: 'Corpo JSON inválido.' }, 400);
       }
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return respostaJsonPrivadaIA({ error: 'Corpo JSON inválido.' }, 400);
+        return responder({ error: 'Corpo JSON inválido.' }, 400);
       }
 
       const {
@@ -253,7 +264,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
       } = body;
 
       if (!['adaptar', 'criar'].includes(modo)) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Modo inválido. Deve ser "adaptar" ou "criar".' },
           400
         );
@@ -262,21 +273,21 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
 
       const necessidades = aluno?.necessidades || body.necessidades || [];
       if (!Array.isArray(necessidades) || necessidades.length === 0) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Ao menos uma necessidade/deficiência deve ser selecionada.' },
           400
         );
       }
 
       if (modo === 'adaptar' && !conteudoBase?.trim()) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Conteúdo base da atividade é obrigatório para o modo adaptação.' },
           400
         );
       }
 
       if (modo === 'criar' && !tema?.trim()) {
-        return respostaJsonPrivadaIA(
+        return responder(
           { error: 'Tema da atividade é obrigatório para o modo criação.' },
           400
         );
@@ -300,7 +311,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
       if (exigirRevisaoConteudo || body.revisaoConteudo !== undefined) {
         const validacao = validarDeclaracaoRevisaoAdaptacoes(body);
         if (!validacao.ok) {
-          return respostaJsonPrivadaIA(
+          return responder(
             { error: validacao.codigo, message: validacao.erro },
             400
           );
@@ -344,7 +355,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
         parsedResult = extrairJsonIA(cleanJson);
       } catch {
         if (body.versaoVisual === 2) {
-          return respostaJsonPrivadaIA(
+          return responder(
             {
               error:
                 'A IA retornou uma atividade incompleta ou inválida. O formulário foi preservado; tente novamente.',
@@ -353,7 +364,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
           );
         }
         console.warn('[/api/adaptacoes/gerar] Resposta da IA fora do formato JSON esperado.');
-        return respostaJsonPrivadaIA(
+        return responder(
           montarRespostaLocalAdaptacao(
             {
               sucesso: true,
@@ -420,7 +431,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
           !guia.objetivoPedagogicoInalterado?.trim() ||
           !guia.passoAPassoProfessor?.length;
         if (invalida) {
-          return respostaJsonPrivadaIA(
+          return responder(
             {
               error:
                 'A atividade retornada precisa de questões completas, gabarito válido e guia de mediação. Tente gerar novamente; seu material foi preservado.',
@@ -429,10 +440,12 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
           );
         }
       }
-      return respostaJsonPrivadaIA(normalizada, 200);
+      return responder(normalizada, 200);
     } catch (error) {
+      const erroCofre = respostaErroCofreIA(error);
+      if (erroCofre) return erroCofre;
       if (error?.code === 'AI_KEY_REQUIRED') {
-        return respostaJsonPrivadaIA(
+        return responder(
           {
             error: 'AI_KEY_REQUIRED',
             message: 'Você precisa conectar sua chave de IA para utilizar este recurso.',
@@ -444,7 +457,7 @@ export function criarHandlerAdaptacoesGerar({ exigirRevisaoConteudo = true } = {
         modo: modoLog,
         provider: providerLog,
       });
-      return respostaJsonPrivadaIA(
+      return responder(
         {
           error:
             'Não foi possível gerar a atividade adaptada no momento. Verifique sua chave de IA e tente novamente.',
