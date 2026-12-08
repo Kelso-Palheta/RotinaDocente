@@ -208,3 +208,6 @@ Adendo `DOMINIO_IA_ABAS_SPEC.md`: Portal/atividades compartilhados no domínio r
 
 ## Continuidade da IA entre sessões — cofre opcional
 Implementar COFRE_IA_SPEC.md: credencial própria criptografada por conta, lembrar conexão após fechar todas as abas, esquecer chave com confirmação e modo temporário preservado. Uso da credencial salva ocorre exclusivamente no servidor após autenticação e conferência da versão.
+
+## Notas parciais em jogos remotos — 08/12/2026
+Adendo autorizado: `JOGOS_REMOTOS_NOTAS_PARCIAIS_SPEC.md`. Revisão e envio explícito ao Diário de concluídos com prévia e confirmação, mantendo aplicação aberta, prazo e pendentes intactos. Testes novos de elegibilidade, concorrência, isolamento, reenvio e UI; preservar testes existentes.

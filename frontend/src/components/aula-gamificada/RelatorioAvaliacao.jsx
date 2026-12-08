@@ -26,6 +26,7 @@ export default function RelatorioAvaliacao({
   const [previaSync, setPreviaSync] = useState(null);
   const [reconciliarAusentes, setReconciliarAusentes] = useState(false);
   const [detalhesPid, setDetalhesPid] = useState(null);
+  const parcial = relatorio?.sala?.modoAplicacao === 'remota' && relatorio?.sala?.fase !== 'encerrada';
 
   const carregar = async () => {
     setCarregando(true);
@@ -55,6 +56,7 @@ export default function RelatorioAvaliacao({
         obterToken,
       });
       setRelatorio({ ...res.relatorio, revision: res.revision });
+      setPreviaSync(null);
       setRevisandoPid(null);
       setNotaInput('');
       setJustificativaInput('');
@@ -98,10 +100,11 @@ export default function RelatorioAvaliacao({
       const res = await sincronizarAvaliacaoDiario({
         codigo,
         expectedRevision: relatorio?.revision ?? 1,
+        parcial,
         dryRun: true,
         obterToken,
       });
-      setPreviaSync({ ...res.previa, salaRevision: relatorio?.revision ?? 1 });
+      setPreviaSync({ ...res.previa, salaRevision: res.previa?.salaRevision ?? relatorio?.revision ?? 1 });
     } catch (err) {
       setErro(err?.message || 'Erro ao gerar prévia de sincronização.');
     } finally {
@@ -117,6 +120,8 @@ export default function RelatorioAvaliacao({
         codigo,
         expectedRevision: previaSync?.salaRevision ?? relatorio?.revision ?? 1,
         diarioRevisionEsperada: previaSync?.diarioRevision,
+        parcial,
+        ...(parcial ? { previaId: previaSync?.previaId, participanteIds: previaSync?.participanteIds } : {}),
         dryRun: false,
         confirmarSobrescrita: confirmarSobrescrita || reconciliarAusentes,
         reconciliarAusentes,
@@ -366,7 +371,7 @@ export default function RelatorioAvaliacao({
                   </span>
                 </td>
                 <td className="py-2 pr-3">
-                  <span className="block">{a.situacao}</span>
+                  <span className="block">{parcial && a.concluida ? 'Concluída' : a.situacao}</span>
                   {a.presencaStatus && (
                     <span className="block text-[10px] text-[#5B4B86]">{a.presencaStatus}</span>
                   )}
@@ -400,7 +405,7 @@ export default function RelatorioAvaliacao({
                   >
                     {detalhesPid === a.participanteId ? 'Ocultar detalhes' : 'Detalhes'}
                   </button>
-                  {ehAvaliativa && (
+                  {ehAvaliativa && (!parcial || a.concluida) && (
                     <button
                       type="button"
                       onClick={() => {
@@ -492,11 +497,13 @@ export default function RelatorioAvaliacao({
         <div className="rounded-2xl border border-[#E2D9F7] bg-[#F8F5FF] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D9F7] pb-2">
             <div>
-              <h4 className="text-sm font-black text-[#25104A]">Concluir e enviar ao Diário</h4>
+              <h4 className="text-sm font-black text-[#25104A]">{parcial ? 'Enviar concluídos ao Diário' : 'Concluir e enviar ao Diário'}</h4>
               <p className="text-xs text-[#5B4B86]">
                 {cfg ? `${cfg.bimestre}º Bimestre · Máx ${cfg.valorMaximo}` : 'Avaliação'} ·{' '}
-                1) {relatorio.finalizada ? 'Avaliação finalizada' : 'Aguardando finalização'} ·{' '}
-                2) Diário: {relatorio.sincronizacao?.status === 'sincronizada'
+                {parcial ? `${relatorio.resumoTurma?.concluidos ?? 0} concluído(s) · ${relatorio.resumoTurma?.pendentes ?? 0} pendente(s). Envio parcial preserva a aplicação e o prazo original.` : `1) ${relatorio.finalizada ? 'Avaliação finalizada' : 'Aguardando finalização'}`} ·{' '}
+                2) Diário: {parcial && relatorio.sincronizacaoParcial
+                  ? `Envio parcial (${relatorio.sincronizacaoParcial.sincronizadas ?? 0} lançamentos) · ${new Date(relatorio.sincronizacaoParcial.sincronizadaEmMs).toLocaleString('pt-BR')}`
+                  : relatorio.sincronizacao?.status === 'sincronizada'
                   ? `Sincronizado (${relatorio.sincronizacao.sincronizadas ?? 0} lançamentos)`
                   : relatorio.sincronizacao?.status === 'pendente'
                     ? 'Sincronizado com pendências'
@@ -507,7 +514,12 @@ export default function RelatorioAvaliacao({
               Abrir Diário
             </a>
           </div>
-          <label className="flex items-center gap-2 text-xs font-bold text-[#25104A]">
+          {parcial && relatorio.sincronizacaoParcial?.pendentesRevisao?.length > 0 && (
+            <p role="status" className="text-xs font-bold text-amber-800">
+              Revisões pendentes de envio ao Diário: {relatorio.sincronizacaoParcial.pendentesRevisao.length}. Gere uma nova prévia para atualizar as notas revisadas.
+            </p>
+          )}
+          {!parcial && <label className="flex items-center gap-2 text-xs font-bold text-[#25104A]">
             <input
               type="checkbox"
               checked={zerarAusentes}
@@ -515,31 +527,31 @@ export default function RelatorioAvaliacao({
               className="accent-[#6315D9]"
             />
             Atribuir 0 aos alunos com situação nao_participou (decisão docente explícita)
-          </label>
+          </label>}
           <div className="flex flex-wrap gap-2">
-            <button
+            {!parcial && <button
               type="button"
               disabled={carregando}
               onClick={() => handleFinalizar(false)}
               className="min-h-10 rounded-xl bg-[#25104A] px-4 py-2 text-xs font-extrabold text-white"
             >
               Confirmar finalização
-            </button>
-            <button
+            </button>}
+            {!parcial && <button
               type="button"
               disabled={carregando}
               onClick={() => handleFinalizar(true)}
               className="min-h-10 rounded-xl bg-[#6315D9] px-4 py-2 text-xs font-extrabold text-white"
             >
               Publicar no Portal do Aluno
-            </button>
+            </button>}
             <button
               type="button"
               disabled={carregando}
               onClick={handlePreviaSync}
               className="min-h-10 rounded-xl border border-[#6315D9] bg-white px-4 py-2 text-xs font-extrabold text-[#6315D9]"
             >
-              Prévia e sincronizar com Diário
+              {parcial ? 'Prévia dos concluídos e enviar ao Diário' : 'Prévia e sincronizar com Diário'}
             </button>
           </div>
 

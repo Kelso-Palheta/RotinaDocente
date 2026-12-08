@@ -301,3 +301,9 @@ Retorno inclui `total` (alunos efetivamente publicados), `semAlteracao`, `erros`
 
 ## Exclusão segura de aplicações
 `DELETE /api/formularios/aplicacoes/[id]`, docente proprietário autenticado, origem validada e body `{expectedRevision}`. Sem conteúdo: `{excluida:true,aplicacaoId}`; aplicação com respostas ou rascunhos:409 e nenhum conteúdo removido. Publicação com `bloquearDuplicataAberta:true` consulta todas aplicações do mesmo owner/form/turma e bloqueia qualquer aberta; overridefalse continua explícito. Retry de operação cuja aplicação foi excluída409, nunca sucesso com aplicação nula.
+
+## Jogos remotos — envio parcial ao Diário (08/12/2026)
+POST `/api/aula-gamificada/salas/[codigo]/avaliacao/sincronizar` preserva o contrato integral; `parcial: true` seleciona exclusivamente o fluxo remoto avaliativo aberto descrito em `JOGOS_REMOTOS_NOTAS_PARCIAIS_SPEC.md`.
+- Prévia: `dryRun: true`, `expectedRevision`, `requestId`, `participanteIds` opcional (padrão: concluídos elegíveis). Retorna `previa` com `previaId`, `participanteIds`, `salaRevision`, `diarioRevision`, linhas e conflitos. O snapshot é privado e imutável no servidor.
+- Confirmação: `dryRun: false`, `parcial: true`, `previaId`, os mesmos `participanteIds`, `expectedRevision`, `diarioRevisionEsperada` e `requestId`; `confirmarSobrescrita: true` somente quando explicitamente confirmada. Alteração do snapshot/seleção/destino devolve conflito sem lançamento.
+- Revisão mantém endpoint `/avaliacao/revisar` existente, permitindo remoto concluído antes do fechamento. Relatório docente inclui `sincronizacaoParcial` com recibos por participante e `pendentesRevisao`; não publica resultados para alunos.

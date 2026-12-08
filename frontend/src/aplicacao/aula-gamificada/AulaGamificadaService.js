@@ -1,4 +1,5 @@
 import { EstadoLeituraService } from './EstadoLeituraService';
+import { sincronizarNotasParciais } from './NotasParciaisService';
 import { atualizarResponsavelConsumo, executarComResponsavelConsumo, executarSemResponsavelAluno } from '@/infraestrutura/consumo/contextoServidor';
 import { validarAplicacao, salaIndividual } from '@/dominio/aula-gamificada/aplicacaoAtividade';
 import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala, editarSalaCompleta } from './CicloAtividadesService';
@@ -1602,6 +1603,7 @@ export class AulaGamificadaService {
       return {
         ...relatorio,
         revision: sala.revision,
+        sincronizacaoParcial: avalDoc.sincronizacaoParcial || null,
         pendenciasAtualizacao: avalDoc.pendenciasAtualizacao || null,
         versaoPublicada: avalDoc.snapshotPublicado?.versaoPublicada ?? avalDoc.versaoPublicada ?? null,
       };
@@ -1694,7 +1696,7 @@ export class AulaGamificadaService {
 
   async reconstruirRelatorioDeCompacto(codigo, tx, compacto) {
     const { sala, conteudos, participantes, respostas } = await this.carregarDadosRelatorio(codigo, tx);
-    return gerarRelatorioSala({
+    const relatorio = gerarRelatorioSala({
       sala: { ...sala, revision: compacto.revision ?? sala.revision },
       conteudos,
       participantes,
@@ -1704,6 +1706,11 @@ export class AulaGamificadaService {
       zerarAusentes: Boolean(compacto.zerarAusentes),
       sincronizacao: compacto.sincronizacao || null,
     });
+    return {
+      ...relatorio,
+      ...(compacto.sincronizacaoParcial !== undefined ? { sincronizacaoParcial: compacto.sincronizacaoParcial } : {}),
+      ...(compacto.pendenciasAtualizacao !== undefined ? { pendenciasAtualizacao: compacto.pendenciasAtualizacao } : {}),
+    };
   }
 
   async revisarNotaAvaliacao(ator, codigo, body = {}) {
@@ -1726,7 +1733,7 @@ export class AulaGamificadaService {
       if (sala.finalidade !== "avaliativa" || !sala.avaliacao) {
         throw falha(422, "Apenas salas avaliativas permitem revisão formal de notas.");
       }
-      if (sala.fase !== "encerrada") {
+      if (sala.fase !== "encerrada" && sala.modoAplicacao !== 'remota') {
         throw falha(409, "Encerre a partida antes de revisar notas.");
       }
       if (Number(body.expectedRevision) !== Number(sala.revision)) {
@@ -1736,6 +1743,9 @@ export class AulaGamificadaService {
       const pid = String(body.participanteId ?? "").trim();
       if (!participantes.some((p) => p.id === pid)) {
         throw falha(404, "Estudante não encontrado nesta sala.");
+      }
+      if (sala.fase !== 'encerrada' && participantes.find(p => p.id === pid)?.concluidaEmMs == null) {
+        throw falha(409, 'Somente entregas concluídas permitem revisão antes do encerramento.');
       }
       const brutoNota = body.notaRevisada;
       if (
@@ -1781,21 +1791,33 @@ export class AulaGamificadaService {
         },
       ];
 
+      const participanteJaEnviado = Boolean(
+        avalDoc.sincronizacaoParcial?.porParticipante?.[pid] || avalDoc.sincronizacaoParcial?.participanteIds?.includes(pid),
+      );
       const novoAvalDoc = {
         ...avalDoc,
         revisoesPorParticipante,
         auditoria,
+        ...(participanteJaEnviado ? {
+          sincronizacaoParcial: {
+            ...avalDoc.sincronizacaoParcial,
+            pendentesRevisao: [...new Set([...(avalDoc.sincronizacaoParcial.pendentesRevisao || []), pid])].sort(),
+          },
+        } : {}),
         ...(avalDoc.publicadoPortal ||
         avalDoc.sincronizacao?.status === "sincronizada" ||
+        participanteJaEnviado ||
         avalDoc.pendenciasAtualizacao?.portalPendente ||
         avalDoc.pendenciasAtualizacao?.diarioPendente
           ? {
               pendenciasAtualizacao: {
+                ...(avalDoc.pendenciasAtualizacao || {}),
                 portalPendente: Boolean(
                   avalDoc.publicadoPortal || avalDoc.pendenciasAtualizacao?.portalPendente,
                 ),
                 diarioPendente:
                   avalDoc.sincronizacao?.status === "sincronizada" ||
+                  participanteJaEnviado ||
                   Boolean(avalDoc.pendenciasAtualizacao?.diarioPendente),
                 revisaoVersao: versao,
               },
@@ -1807,7 +1829,7 @@ export class AulaGamificadaService {
       tx.set(`${salaPath(codigo)}/avaliacao/estado`, novoAvalDoc);
       tx.set(salaPath(codigo), novaSala);
 
-      const relatorio = gerarRelatorioSala({
+      const relatorio = { ...gerarRelatorioSala({
         sala: novaSala,
         conteudos,
         participantes,
@@ -1816,7 +1838,7 @@ export class AulaGamificadaService {
         auditoria,
         zerarAusentes: Boolean(novoAvalDoc.zerarAusentes),
         sincronizacao: novoAvalDoc.sincronizacao || null,
-      });
+      }), sincronizacaoParcial: novoAvalDoc.sincronizacaoParcial || null, pendenciasAtualizacao: novoAvalDoc.pendenciasAtualizacao || null };
       const resposta = { relatorio, revision: novaSala.revision };
       const compacto = {
         revision: novaSala.revision,
@@ -1824,6 +1846,8 @@ export class AulaGamificadaService {
         revisoesPorParticipante,
         auditoria,
         sincronizacao: novoAvalDoc.sincronizacao || null,
+        sincronizacaoParcial: novoAvalDoc.sincronizacaoParcial || null,
+        pendenciasAtualizacao: novoAvalDoc.pendenciasAtualizacao || null,
       };
       tx.set(requisicaoPath(uid, chave), { tipo: "rev_nota", requestId, compacto, criadoEmMs: agora });
       return resposta;
@@ -2113,6 +2137,7 @@ export class AulaGamificadaService {
   }
 
   async sincronizarDiario(ator, codigo, body = {}) {
+    if (body.parcial === true) return sincronizarNotasParciais(this, ator, codigo, body);
     const uid = this.docente(ator);
     codigoSala(codigo);
     const requestId = idRequisicao(body.requestId);

@@ -336,7 +336,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
 
             {fase === 'feedback' && estado?.revelado && questao?.tipo === 'resposta_aberta' && <section className="rounded-2xl border-2 border-[#00DDEB] bg-[#FFFDF7] text-[#25104A] p-5"><h2 className="font-black text-xl mb-2">Resposta-modelo</h2><RenderTextoSeguro texto={feedback?.respostaCorreta} /></section>}
 
-            {estado.modoAplicacao === 'remota' && <p className="rounded-2xl bg-white p-4 text-[#25104A]"><strong>Atividade remota: {estado.concluidos || 0} concluída(s).</strong> Cada aluno acessa em Atividades e Tarefas e avança sozinho. Prazo: {new Date(estado.prazoEmMs).toLocaleString('pt-BR')}. Encerre a aplicação antes de revisar e publicar as notas.</p>}
+            {estado.modoAplicacao === 'remota' && <p className="rounded-2xl bg-white p-4 text-[#25104A]"><strong>Atividade remota: {estado.concluidos || 0} concluída(s).</strong> Cada aluno acessa em Atividades e Tarefas e avança sozinho. Prazo: {new Date(estado.prazoEmMs).toLocaleString('pt-BR')}. Abra Resultados e relatório para revisar e enviar os concluídos ao Diário preservando a aplicação e o prazo original.</p>}
             {!projecao && <GerirSalaBotoes codigo={codigo} modoAplicacao={estado.modoAplicacao} obterToken={obterToken} onArquivada={()=>reconectar()} />}
             {/* Controles disponíveis tanto no painel quanto no telão */}
             <ControlesTransicao

@@ -160,7 +160,10 @@ export function calcularAvaliacaoParticipante({
 }) {
   const criterio = criterioHerois || sala?.avaliacao?.criterioHerois || 'primeira_tentativa';
   const valorMaximo = Number(sala?.avaliacao?.valorMaximo) || 0;
-  const abertas = rodadasAbertasDaSala(sala, conteudos);
+  // A conclusão remota é individual; a rodada coletiva não acompanha seu avanço.
+  const abertas = sala?.modoAplicacao === 'remota' && participante?.concluidaEmMs != null
+    ? conteudos.length
+    : rodadasAbertasDaSala(sala, conteudos);
 
   const elegiveisIndices = [];
   for (let i = 0; i < abertas; i++) {
@@ -310,6 +313,8 @@ export function gerarRelatorioSala({
   const criterioColetivo = sala?.avaliacao?.criterioColetivo || 'somente_relatorio';
 
   const alunos = (participantes || []).map((p) => {
+    const concluida = p.concluidaEmMs != null;
+    const pendenteRemoto = sala?.modoAplicacao === 'remota' && sala?.fase !== 'encerrada' && !concluida;
     const respInd = porParticipante.get(p.id) || [];
     const respEfetivas = ehCompartilhada && p.equipeId ? (porEquipe.get(p.equipeId) || []) : respInd;
     const ausenciaConfirmada = p.presenteConfirmado === false;
@@ -355,7 +360,7 @@ export function gerarRelatorioSala({
       }
     }
 
-    const notaFinal = rev?.notaRevisada !== undefined && rev?.notaRevisada !== null
+    const notaFinal = pendenteRemoto ? null : rev?.notaRevisada !== undefined && rev?.notaRevisada !== null
       ? arredondarDuasCasas(rev.notaRevisada)
       : notaAutomatica;
 
@@ -378,7 +383,8 @@ export function gerarRelatorioSala({
       ...(equipe?.nome ? { equipeNome: equipe.nome } : {}),
       pontosJogo: Number(p.pontos) || 0,
       ...base,
-      situacao: situacaoFinal,
+      ...(sala?.modoAplicacao === 'remota' ? { concluida, concluidaEmMs: p.concluidaEmMs ?? null } : {}),
+      situacao: pendenteRemoto ? presenteConfirmado ? 'em_andamento' : 'nao_participou' : situacaoFinal,
       ausenciaConfirmada,
       presencaStatus,
       ...(ehGrupos
@@ -390,8 +396,8 @@ export function gerarRelatorioSala({
             autoresGrupo: autoresUnicos,
           }
         : {}),
-      notaCalculada: notaAutomatica,
-      notaRevisada: rev?.notaRevisada ?? null,
+      notaCalculada: pendenteRemoto ? null : notaAutomatica,
+      notaRevisada: pendenteRemoto ? null : rev?.notaRevisada ?? null,
       justificativaRevisao: rev?.justificativa ?? null,
       notaFinal,
       versaoRevisao: rev?.versao ?? 0,
@@ -424,6 +430,8 @@ export function gerarRelatorioSala({
       formatoParticipacao: sala.formatoParticipacao || null,
       modoRespostaGrupo: sala.modoRespostaGrupo || null,
       finalidade: sala.finalidade || 'revisao',
+      modoAplicacao: sala.modoAplicacao || 'ao_vivo',
+      professorId: sala.professorId,
       fase: sala.fase,
       rodada: sala.rodada,
       totalRodadas: sala.totalRodadas,
@@ -437,6 +445,7 @@ export function gerarRelatorioSala({
       ausentes,
       ausentesConfirmados,
       semOportunidade,
+      ...(sala?.modoAplicacao === 'remota' ? { concluidos: alunos.filter(a => a.concluida).length, pendentes: alunos.filter(a => !a.concluida).length } : {}),
       ...(respostasUnicasGrupos !== null ? { respostasUnicasGrupos } : {}),
       mediaNota,
     },

@@ -717,3 +717,6 @@ Adendo `DOMINIO_IA_ABAS_SPEC.md`: amplia AU-07 para recuperar BYOK de outra aba 
 
 ## Cofre BYOK opcional — 2026-12-08
 Contrato autorizado COFRE_IA_SPEC.md amplia RN-AU/AU-07 e DOMINIO_IA_ABAS_SPEC.md: permitir persistência somente de envelope criptografado privado por conta com consentimento explícito. Chave mestra separada e exclusiva do servidor; chave do professor nunca volta ao navegador no modo cofre. Temporário preservado; logout encerra acesso, esquecer exclui versão selecionada. Sem fallback central nem importação de legado.
+
+## Notas parciais em jogos remotos — 08/12/2026
+Adendo autorizado: `JOGOS_REMOTOS_NOTAS_PARCIAIS_SPEC.md`. Revisão e envio explícito ao Diário de concluídos com prévia e confirmação, mantendo aplicação aberta, prazo e pendentes intactos. Testes novos de elegibilidade, concorrência, isolamento, reenvio e UI; preservar testes existentes.
