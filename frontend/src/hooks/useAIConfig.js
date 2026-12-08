@@ -32,15 +32,20 @@ export function useAIConfig() {
     setEstado({uid, config:nova}); window.dispatchEvent(new Event(EVENT_NAME)); return nova;
   };
   const remover = async () => {
-    conferir(); await service.removerConfiguracao(uid);
-    if (ativo.current === uid) setEstado({uid, config:null});
-    window.dispatchEvent(new Event(EVENT_NAME));
+    conferir();
+    try { await service.removerConfiguracao(uid); }
+    finally {
+      if (ativo.current === uid) setEstado({uid, config:service.repository.carregarLocal(uid)});
+      window.dispatchEvent(new Event(EVENT_NAME));
+    }
   };
   const testar = async dados => { conferir(); return service.testarConexao(dados, { contaEsperada: uid }); };
   const getAIHeaders = useCallback(() => {
-    if (!uid || ativo.current !== uid || obterContaAtualIA() !== uid || !config?.isValid()) return {};
-    return {'x-user-ai-provider':config.provider, 'x-user-ai-key':config.apiKey, 'x-user-ai-model':config.model};
-  }, [uid, config]);
+    if (!uid || ativo.current !== uid || obterContaAtualIA() !== uid) return {};
+    const atual = service.repository.carregarLocal(uid);
+    if (!atual?.isValid()) return {};
+    return {'x-user-ai-provider':atual.provider, 'x-user-ai-key':atual.apiKey, 'x-user-ai-model':atual.model};
+  }, [uid]);
   const recarregar = useCallback(async () => {
     if (ativo.current === uid) setEstado({uid, config:uid ? service.repository.carregarLocal(uid) : null});
   }, [uid]);

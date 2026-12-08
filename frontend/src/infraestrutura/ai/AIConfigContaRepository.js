@@ -1,4 +1,8 @@
 import {AIConfig} from '../../dominio/ai/AIConfig';
+import {obterRevisaoIA,garantirRevisaoIA} from './revisaoAbasIA';
+
+// Adaptadores sem Window/storage compartilhado continuam restritos à sessão local.
+const possuiMetadadosCompartilhados = () => typeof window !== 'undefined' && 'localStorage' in window;
 
 const chave = uid => typeof uid === 'string' && uid.length > 0 && uid.length <= 128 && !/[\/\\\x00-\x1f]/.test(uid)
   ? `rotina_docente_ai_sessao_v3:${encodeURIComponent(uid)}` : null;
@@ -12,7 +16,11 @@ export class AIConfigContaRepository {
   }
   carregarLocal(uid) {
     const key = chave(uid); if (!key) return null;
-    try { return AIConfig.fromJSON(JSON.parse(this.armazenamento()?.getItem(key) || 'null')); }
+    try {
+      const dados = JSON.parse(this.armazenamento()?.getItem(key) || 'null');
+      if (possuiMetadadosCompartilhados() && (!dados?._revisao || dados._revisao !== obterRevisaoIA(uid))) return null;
+      return AIConfig.fromJSON(dados);
+    }
     catch { return null; }
   }
   salvarLocal(config, uid) {
@@ -20,7 +28,9 @@ export class AIConfigContaRepository {
     if (!key || !(config instanceof AIConfig) || !config.isValid()) throw Error('Entre com sua conta docente e informe uma chave válida.');
     try {
       const storage = this.armazenamento(); if (!storage) throw Error();
-      storage.setItem(key, JSON.stringify(config.toJSON()));
+      const revisao = garantirRevisaoIA(uid);
+      if (possuiMetadadosCompartilhados() && !revisao) throw Error();
+      storage.setItem(key, JSON.stringify({...config.toJSON(), _revisao: revisao}));
     } catch { throw Error('Não foi possível guardar a chave nesta sessão.'); }
   }
   limparLocal(uid) {

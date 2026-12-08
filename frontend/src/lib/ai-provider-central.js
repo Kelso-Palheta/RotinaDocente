@@ -1,3 +1,4 @@
+import {ORIGEM_PUBLICA} from '@/dominio/linksPublicos';
 import { fetchComConsumoIA } from '@/infraestrutura/consumo/registroIA';
 /**
  * Provider de IA Centralizado com BYOK Obrigatório — Rotina Docente
@@ -56,7 +57,7 @@ export const PROVIDER_ENDPOINTS = {
     headers: (key) => ({
       Authorization: `Bearer ${key}`,
       'Content-Type': 'application/json',
-      'HTTP-Referer': 'https://rotinadocente-kelso-palhetas-projects.vercel.app',
+      'HTTP-Referer': ORIGEM_PUBLICA,
       'X-Title': 'Rotina Docente',
     }),
     isOpenAICompatible: true,

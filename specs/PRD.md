@@ -202,3 +202,6 @@ Adendo autorizado `FORMULARIOS_ENVIO_DIARIO_SPEC.md`: atividade existente, nova 
 
 ## Bloqueios de formulários — 04/12/2026
 Corrigir e publicar as pendências conforme `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`, preservando respostas/rascunhos e snapshots. Consultas transacionais substituem confiança no último lock e no cache da interface. Exclusão com rascunhos orienta encerramento e não remove conteúdo.
+
+## Domínio público e continuidade da IA entre abas
+Adendo `DOMINIO_IA_ABAS_SPEC.md`: Portal/atividades compartilhados no domínio rotinadocente.com.br; nova aba recupera conexão de outra aba autenticada da mesma conta sem persistir chave fora da sessão. Desconectar/sair revoga demais abas.

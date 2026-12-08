@@ -711,3 +711,6 @@ Comparação acadêmica canônica por aluno/período; idêntico0writes, alteraç
 
 ## Exclusão e duplicatas de formulários — 04/12/2026
 Adendo autorizado `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`: duplicatas verificadas canonicamente em transação; exclusão bloqueada por respostas ou rascunhos, sem apagar entregas; replay de aplicação excluída409. Proprietário validado antes das consultas privadas. Override de duplicata permanece explícito.
+
+## Conexão IA entre abas e domínio público — 2026-12-07
+Adendo `DOMINIO_IA_ABAS_SPEC.md`: amplia AU-07 para recuperar BYOK de outra aba autenticada da mesma conta/origem, mantendo segredo somente em sessão e transferência cifrada efêmera. Revogação compartilhada sem segredo em armazenamento persistente. Links públicos usam rotinadocente.com.br; formulários internos preservam rotas relativas.

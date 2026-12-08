@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from 'react';
+import {ORIGEM_PUBLICA} from '@/dominio/linksPublicos';
 
 export const UrlCopyPanel = ({ activityId, alunosInfo, onClose }) => {
   const [copiedId, setCopiedId] = useState(null);
 
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const baseUrl = ORIGEM_PUBLICA;
 
   const copyUrl = async (alunoId, token) => {
     const url = `${baseUrl}/aluno/atividade/${activityId}?token=${encodeURIComponent(token)}`;

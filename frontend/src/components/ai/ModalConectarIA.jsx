@@ -45,6 +45,8 @@ export function ModalConectarIA({ isOpen, onClose }) {
 
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null); // { ok: boolean, message: string, latencyMs?: number }
+  const [avisoRemocao, setAvisoRemocao] = useState(null);
+  const resultadoVisivel = avisoRemocao ? {ok:false,message:avisoRemocao} : testResult;
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -53,6 +55,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const mesmoContexto=origem=>vida.current===origem;
   const [contextoAnterior, setContextoAnterior] = useState({ contaId, config, isOpen });
   if (contextoAnterior.contaId !== contaId || contextoAnterior.config !== config || contextoAnterior.isOpen !== isOpen) {
+    if (contextoAnterior.contaId !== contaId || contextoAnterior.isOpen !== isOpen) setAvisoRemocao(null);
     setContextoAnterior({ contaId, config, isOpen });
     if (config) {
       setProvider(config.provider);
@@ -72,12 +75,14 @@ export function ModalConectarIA({ isOpen, onClose }) {
 
   // Ao mudar de provedor, ajusta o modelo padrão
   const handleSelectProvider = (provId) => {
+    setAvisoRemocao(null);
     setProvider(provId);
     setModel(getRecommendedModel(provId, null));
     setTestResult(null);
   };
 
   const handleTest = async () => {
+    setAvisoRemocao(null);
     const origem=vida.current;
     if (!apiKey.trim()) {
       setTestResult({ ok: false, message: 'Digite uma chave de API para testar.' });
@@ -109,6 +114,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
   };
 
   const handleSave = async () => {
+    setAvisoRemocao(null);
     const origem=vida.current;
     if (!apiKey.trim()) {
       setTestResult({ ok: false, message: 'Informe sua chave de API antes de salvar.' });
@@ -136,11 +142,17 @@ export function ModalConectarIA({ isOpen, onClose }) {
   const handleRemove = async () => {
     const origem=vida.current;
     if (confirm('Tem certeza que deseja desconectar sua chave de IA? O acesso aos recursos de IA será suspenso até uma nova chave ser conectada.')) {
-      await remover();
-      if (!mesmoContexto(origem)) return;
-      setApiKey('');
-      setTestResult(null);
-      onClose();
+      try {
+        await remover();
+        if (!mesmoContexto(origem)) return;
+        setApiKey('');
+        setTestResult(null);
+        onClose();
+      } catch (err) {
+        if (!mesmoContexto(origem)) return;
+        setApiKey('');
+        setAvisoRemocao(err.message || 'Não foi possível concluir a desconexão.');
+      }
     }
   };
 
@@ -292,7 +304,7 @@ export function ModalConectarIA({ isOpen, onClose }) {
             </div>
             <p className="text-[11px] text-[#5b4b86] flex items-center gap-1.5">
               <ShieldCheck size={13} className="text-[#6315D9]" />
-              Chave disponível somente nesta sessão da aba e conta docente. Ao sair, reconecte. Não é salva novamente no perfil; configurações antigas precisam ser reconectadas.
+              Novas abas da mesma conta recuperam a conexão de outra aba conectada. Ao sair, desconectar ou fechar todas as abas, reconecte. A chave não é salva no perfil nem no armazenamento permanente; configurações antigas precisam ser reconectadas.
             </p>
           </div>
 
@@ -316,20 +328,20 @@ export function ModalConectarIA({ isOpen, onClose }) {
           </div>
 
           {/* Feedback de Teste */}
-          {testResult && (
+          {resultadoVisivel && (
             <div
               className={`p-4 rounded-2xl text-xs font-semibold flex items-center gap-3 ${
-                testResult.ok
+                resultadoVisivel.ok
                   ? 'bg-[#F3EDFF] text-[#25104A] border border-[#E2D9F7]'
                   : 'bg-[#F3EDFF] text-[#25104A] border border-[#E2D9F7]'
               }`}
             >
-              {testResult.ok ? (
+              {resultadoVisivel.ok ? (
                 <CheckCircle2 size={18} className="text-[#6315D9] shrink-0" />
               ) : (
                 <AlertCircle size={18} className="text-[#6315D9] shrink-0" />
               )}
-              <span className="flex-1">{testResult.message}</span>
+              <span className="flex-1">{resultadoVisivel.message}</span>
             </div>
           )}
 

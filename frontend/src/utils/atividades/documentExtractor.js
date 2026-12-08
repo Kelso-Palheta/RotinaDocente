@@ -15,6 +15,10 @@ export async function extractTextFromDocx(fileOrBuffer) {
     let bytes;
     if (fileOrBuffer && typeof fileOrBuffer.arrayBuffer === 'function') {
       const ab = await fileOrBuffer.arrayBuffer();
+      const tamanho = fileOrBuffer.size;
+      if (typeof tamanho === 'number' && (!Number.isSafeInteger(tamanho) || tamanho < 0 || tamanho !== ab.byteLength)) {
+        throw new Error('O tamanho do conteúdo recebido não corresponde ao arquivo.');
+      }
       bytes = new Uint8Array(ab);
     } else if (fileOrBuffer instanceof ArrayBuffer) {
       bytes = new Uint8Array(fileOrBuffer);

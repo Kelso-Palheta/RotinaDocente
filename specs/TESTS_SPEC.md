@@ -1139,3 +1139,9 @@ Validar conjunto local de exclusão sem respostas, bloqueio opcional de duplicat
 
 ## Bloqueios de publicação e exclusão — correção autorizada
 Contrato `FORMULARIOS_BLOQUEIOS_PUBLICACAO_SPEC.md`. Novos testes `formularios_bloqueios_publicacao`: duplicatas múltiplas/legadas, isolamento, rascunhos preservados, replay excluído409 e concorrência em emulador. Consultas devem ser transacionais; mocks antigos precisam representar QuerySnapshot sem alterar asserções, mediante autorização específica.
+
+## Domínio e IA entre abas — 2026-12-07
+Adendo `DOMINIO_IA_ABAS_SPEC.md`. Novos testes `ai_conexao_abas.test.js`, `ai_revisao_abas.test.js` e `LinksDominioPublico.test.jsx`: transferência cifrada com WebCrypto real, isolamento de conta/provedor, revogação e resposta tardia, ausência de APIs/storage, adulteração e links de cópia individual/lote no domínio canônico. Não alterar testes existentes.
+Complementos de revisão independente: `ai_abas_storage_fechado`, `ai_abas_revogacao_quota`, `AIHeadersRevogacaoAbas`, `ModalIAAbasTexto` e `ai_abas_sessao_integracao`: leitura síncrona após revogação sem render, storage bloqueado, remoção do marcador após falha de escrita, texto de reconexão e ciclo autenticado da ponte.
+Autorização específica do usuário (2026-12-08): mover somente localStorage.clear para antes de autenticarFirebase no cenário em voo de RevisaoEnvioAgenteB33b3b.test.jsx. Cenários e asserções intactos; a limpeza posterior apagava o novo marcador de revogação antes da chamada em teste.
+Bloqueio remoto RN-40: novo `tests/unit/docx_tamanho_integridade.test.js` confirma rejeição quando File.size diverge do arrayBuffer, mesmo contendo DOCX válido, e preservação de File com tamanho correto/Buffer direto. Não alterar documento_extracao.test.js.

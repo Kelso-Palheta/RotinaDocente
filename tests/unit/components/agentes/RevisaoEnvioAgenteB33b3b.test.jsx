@@ -290,10 +290,10 @@ describe('IA-03 B3.3b3b — Revisão completa no useAgentChat e ChatWindow reais
 
     // 2) Troca durante await de headers + duplo clique síncrono no confirmar
     let resolverToken;
+    localStorage.clear();
     autenticarFirebase('prof-a', {
       getIdTokenImpl: () => new Promise((r) => { resolverToken = r; }),
     });
-    localStorage.clear();
     const h2 = renderHook(() => useAgentChat('ensino-medio'));
     act(() => {
       h2.result.current.sendMessage('Pergunta em voo');

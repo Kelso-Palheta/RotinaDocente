@@ -1,4 +1,5 @@
 "use client";
+import {URL_PORTAL_ALUNO} from '@/dominio/linksPublicos';
 
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 
@@ -318,7 +319,7 @@ export default function AtividadesPage() {
                 <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-[#e2d9f7] rounded-xl shadow-lg z-40 overflow-hidden animate-card-in">
                   <button
                     onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/aluno`);
+                      navigator.clipboard.writeText(URL_PORTAL_ALUNO);
                       setAlunoLinkCopied(true);
                       setTimeout(() => setAlunoLinkCopied(false), 2000);
                       setShowAlunoDropdown(false);

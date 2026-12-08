@@ -1,3 +1,4 @@
+import {revogarConexaoIA} from '../../infraestrutura/ai/revisaoAbasIA';
 import { AIConfig } from '../../dominio/ai/AIConfig';
 import { AIConfigContaRepository } from '../../infraestrutura/ai/AIConfigContaRepository';
 import { obterHeadersAutenticadosIA } from '@/utils/aiHeaders';
@@ -29,6 +30,7 @@ export class AIConfigService {
    */
   async salvarConfiguracao(userId, dados) {
     const config = new AIConfig(dados);
+    if (revogarConexaoIA(userId) === false) throw Error('Não foi possível atualizar a conexão. Feche as outras abas e tente novamente.');
     this.repository.salvarLocal(config, userId);
     return config;
   }
@@ -38,7 +40,9 @@ export class AIConfigService {
    * @param {string} [userId]
    */
   async removerConfiguracao(userId = null) {
+    const revogada = revogarConexaoIA(userId);
     this.repository.limparLocal(userId);
+    if (revogada === false) throw Error('A conexão desta aba foi removida. Feche as outras abas para concluir a desconexão.');
   }
 
   /**
