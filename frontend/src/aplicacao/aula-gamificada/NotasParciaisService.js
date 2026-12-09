@@ -9,6 +9,36 @@ const ordenar = valor => Array.isArray(valor) ? valor.map(ordenar)
 const digest = valor => createHash('sha256').update(JSON.stringify(ordenar(valor))).digest('hex');
 const idsOrdenados = ids => [...ids].map(String).sort();
 
+export async function carregarDiarioParcial(service, uid, reader = service.store) {
+  for (const path of [`professores/${uid}/turmas/data`, `users/${uid}/turmas/data`, `professores/${uid}`]) {
+    const diario = await reader.get(path);
+    if (Array.isArray(diario?.turmas)) return { diario, diarioPath: path };
+  }
+  throw falha(404, 'Diário de turmas não encontrado.');
+}
+
+/** Confere o destino real; recibos históricos não substituem a célula atual. */
+export function conferirEnvioParcial(sala, aluno, diario, colunaPorTurma = {}) {
+  if (!aluno.concluida || !Number.isFinite(aluno.notaFinal)) return { situacao: 'pendente' };
+  const bimestre = String(sala.avaliacao.bimestre), valorMaximo = Number(sala.avaliacao.valorMaximo);
+  if (!['1', '2', '3', '4'].includes(bimestre) || !Number.isFinite(valorMaximo) || valorMaximo <= 0) throw falha(422, 'Período ou escala da avaliação inválidos.');
+  const turma = diario.turmas.find(t => String(t.id) === String(aluno.turmaId));
+  if (!turma || turma.arquivada || !(turma.alunos || []).some(a => String(a.id) === String(aluno.alunoId))) throw falha(422, 'Matrícula atual não encontrada no Diário.');
+  if (String(anoLetivoTurma(turma) || 'legado') !== String(sala.avaliacao.anoLetivo || 'legado')) throw falha(422, 'Ano letivo incompatível com a avaliação congelada.');
+  if (aluno.notaFinal < 0 || aluno.notaFinal > valorMaximo) throw falha(422, 'Nota fora da escala da avaliação.');
+  const bData = turma.bimestres?.[bimestre] || { atividades: [], notas: {} };
+  const cfg = colunaPorTurma[aluno.turmaId] || sala.avaliacao.colunaPorTurma?.[aluno.turmaId] || {};
+  const atvId = String(cfg.atvId || `ag_${sala.codigo}_${aluno.turmaId}`);
+  const colunas = (bData.atividades || []).filter(a => String(a.id) === atvId), coluna = colunas[0];
+  if (colunas.length > 1 || (cfg.atvId && !coluna)) throw falha(422, 'A coluna selecionada não existe ou está duplicada no Diário.');
+  if (coluna && Number(coluna.max ?? coluna.notaMaxima) !== valorMaximo) throw falha(422, 'Escala incompatível com a coluna selecionada.');
+  const atual = bData.notas?.[aluno.alunoId]?.[atvId];
+  if (atual !== undefined && atual !== null && atual !== '' && (typeof atual !== 'number' || !Number.isFinite(atual) || atual < 0 || atual > valorMaximo)) throw falha(422, 'Nota existente inválida. Revise o Diário.');
+  const notaAtual = typeof atual === 'number' ? atual : null;
+  return { situacao: coluna && notaAtual === aluno.notaFinal ? 'sem_alteracao' : notaAtual === null ? 'novo' : 'revisado',
+    notaAtual, atvId, colunaNome: coluna?.nome || coluna?.titulo || cfg.nomeColuna || sala.avaliacao.tituloAtividade };
+}
+
 /** Lote explícito de conclusões individuais. Não modifica o ciclo global da aplicação. */
 export async function sincronizarNotasParciais(service, ator, codigo, body) {
   const uid = service.docente(ator);
@@ -59,15 +89,7 @@ export async function sincronizarNotasParciais(service, ator, codigo, body) {
     const parametros = { participanteIds, turmaIds, colunaPorTurma: body.colunaPorTurma || {} };
     if (!dryRun && digest(parametros) !== registrada.parametrosHash) throw falha(409, 'O destino diverge da prévia. Gere uma nova prévia.');
 
-    let diarioPath = `professores/${uid}/turmas/data`;
-    let diario = await tx.get(diarioPath);
-    if (!Array.isArray(diario?.turmas)) {
-      for (const path of [`users/${uid}/turmas/data`, `professores/${uid}`]) {
-        const candidato = await tx.get(path);
-        if (Array.isArray(candidato?.turmas) && candidato.turmas.length) { diario = candidato; diarioPath = path; break; }
-      }
-    }
-    if (!Array.isArray(diario?.turmas)) throw falha(404, 'Diário de turmas não encontrado.');
+    const { diario, diarioPath } = await carregarDiarioParcial(service, uid, tx);
     const snapshotHash = digest({ diarioPath, diario, sala: { revision: sala.revision, fase: sala.fase, prazoEmMs: sala.prazoEmMs, avaliacao: sala.avaliacao },
       conteudos, participantes: participanteIds.map(id => participantes.find(p => p.id === id)), alunos: selecionados,
       respostas: respostas.filter(r => participanteIds.includes(r.participanteId)).sort((a, b) => String(a.id).localeCompare(String(b.id))) });
@@ -81,39 +103,42 @@ export async function sincronizarNotasParciais(service, ator, codigo, body) {
     const turmas = structuredClone(diario.turmas);
     const linhasDetalhadas = [], conflitos = [], alteracoes = [];
     for (const a of selecionados) {
+      const estado = conferirEnvioParcial({ ...sala, codigo }, a, diario, body.colunaPorTurma || {});
       const turma = turmas.find(t => String(t.id) === String(a.turmaId));
-      if (!turma || turma.arquivada || !(turma.alunos || []).some(al => String(al.id) === String(a.alunoId))) throw falha(422, 'Matrícula atual não encontrada no Diário.');
-      const anoTurma = String(anoLetivoTurma(turma) || 'legado');
-      if (anoTurma !== String(sala.avaliacao.anoLetivo || 'legado')) throw falha(422, 'Ano letivo incompatível com a avaliação congelada.');
-      if (a.notaFinal < 0 || a.notaFinal > valorMaximo) throw falha(422, 'Nota fora da escala da avaliação.');
       const bData = turma.bimestres?.[bimestre] || { atividades: [], notas: {} };
-      const cfg = body.colunaPorTurma?.[a.turmaId] || sala.avaliacao.colunaPorTurma?.[a.turmaId] || {};
-      const atvId = String(cfg.atvId || `ag_${codigo}_${a.turmaId}`);
+      const { atvId, colunaNome, notaAtual } = estado;
       const coluna = (bData.atividades || []).find(atv => String(atv.id) === atvId);
-      if (cfg.atvId && !coluna) throw falha(422, 'A coluna selecionada não existe no Diário.');
-      if (coluna && Number(coluna.max ?? coluna.notaMaxima) !== valorMaximo) throw falha(422, 'Escala incompatível com a coluna selecionada.');
-      const colunaNome = coluna?.nome || coluna?.titulo || cfg.nomeColuna || sala.avaliacao.tituloAtividade;
-      const notaAtual = bData.notas?.[a.alunoId]?.[atvId];
       const conflito = typeof notaAtual === 'number' && notaAtual !== a.notaFinal;
       if (conflito) conflitos.push({ turmaId: a.turmaId, alunoId: a.alunoId, atvId, notaExistente: notaAtual, notaNova: a.notaFinal });
       linhasDetalhadas.push({ turmaId: a.turmaId, turmaNome: turma.nome || a.turmaId, alunoId: a.alunoId, alunoNome: a.nome, atvId, colunaNome,
-        valorMaximoColuna: valorMaximo, notaAtual: typeof notaAtual === 'number' ? notaAtual : null, notaNova: a.notaFinal, conflito });
-      alteracoes.push({ turmaId: a.turmaId, alunoId: a.alunoId, bimestre, atvId });
+        participanteId: a.participanteId, acao: estado.situacao === 'sem_alteracao' ? 'sem_alteracao' : estado.situacao === 'novo' ? 'lancar' : 'substituir', situacao: estado.situacao, valorMaximoColuna: valorMaximo, notaAtual: typeof notaAtual === 'number' ? notaAtual : null, notaNova: a.notaFinal, conflito });
+      if (estado.situacao === 'sem_alteracao') continue;
+      alteracoes.push({ participanteId: a.participanteId, turmaId: a.turmaId, alunoId: a.alunoId, bimestre, atvId });
       turma.bimestres = { ...(turma.bimestres || {}), [bimestre]: { ...bData,
         atividades: coluna ? bData.atividades : [...(bData.atividades || []), { id: atvId, nome: colunaNome, max: valorMaximo }],
         notas: { ...(bData.notas || {}), [a.alunoId]: { ...(bData.notas?.[a.alunoId] || {}), [atvId]: a.notaFinal } } } };
     }
     const previa = { parcial: true, previaId, participanteIds, salaRevision: sala.revision, diarioRevision: Number(diario.revision) || 0,
-      bimestre, valorMaximo, linhasDetalhadas, alteracoes, conflitos, pendencias: [] };
+      bimestre, valorMaximo, linhasDetalhadas, alteracoes, conflitos, pendencias: [], semAlteracoes: alteracoes.length === 0 };
     if (dryRun) {
       if (registrada && (registrada.snapshotHash !== snapshotHash || registrada.parametrosHash !== digest(parametros))) throw falha(409, 'Requisição de prévia já utilizada. Gere uma nova prévia.');
-      if (!registrada) tx.set(previaPath, { tipo: 'prev_parcial', professorId: uid, codigo, snapshotHash, parametrosHash: digest(parametros), previa, criadoEmMs: service.agora() });
+      if (!registrada && alteracoes.length) tx.set(previaPath, { tipo: 'prev_parcial', professorId: uid, codigo, snapshotHash, parametrosHash: digest(parametros), previa, criadoEmMs: service.agora() });
       return { previa };
+    }
+    if (!alteracoes.length) {
+      const pendencias = (avalDoc.sincronizacaoParcial?.pendentesRevisao || []).filter(participanteId => {
+        const aluno = relatorio.alunos.find(a => a.participanteId === participanteId);
+        if (!aluno) return true;
+        try { return conferirEnvioParcial({ ...sala, codigo }, aluno, diario).situacao !== 'sem_alteracao'; }
+        catch { return true; }
+      }).map(participanteId => ({ tipo: 'revisao_parcial_pendente', participanteId }));
+      return { parcial: true, sincronizadas: 0, alteracoes: [], pendencias, semAlteracoes: true };
     }
     if (conflitos.length && body.confirmarSobrescrita !== true) throw falha(409, 'Existem notas diferentes. Confirme a sobrescrita da prévia.');
     // Leitura de entregas antes de qualquer escrita: Firestore exige reads-before-writes.
     const entregas = [];
-    for (const a of selecionados) {
+    const alterados = selecionados.filter(a => alteracoes.some(x => x.participanteId === a.participanteId));
+    for (const a of alterados) {
       const id = `ag_${codigo}_${a.turmaId}_${a.alunoId}`;
       entregas.push({ a, id, anterior: await tx.get(`entregas/${id}`) });
     }
@@ -126,11 +151,11 @@ export async function sincronizarNotasParciais(service, ator, codigo, body) {
         aproveitamento: a.aproveitamento, situacao: a.situacao, versaoAvaliacao: sala.revision, concluidaEmMs: a.concluidaEmMs, atualizadoEmMs: agora });
     }
     const porParticipante = { ...(avalDoc.sincronizacaoParcial?.porParticipante || {}) };
-    for (const a of selecionados) porParticipante[a.participanteId] = {
+    for (const a of alterados) porParticipante[a.participanteId] = {
       notaEnviada: a.notaFinal, versaoRevisao: a.versaoRevisao, concluidaEmMs: a.concluidaEmMs, sincronizadaEmMs: agora,
     };
     const pendentesAnteriores = avalDoc.sincronizacaoParcial?.pendentesRevisao || [];
-    const pendentesRevisao = pendentesAnteriores.filter(id => !participanteIds.includes(id));
+    const pendentesRevisao = pendentesAnteriores.filter(id => !alterados.some(a => a.participanteId === id));
     const pendencias = pendentesRevisao.map(participanteId => ({ tipo: 'revisao_parcial_pendente', participanteId }));
     const sincronizacao = { status: 'parcial', sincronizadas: alteracoes.length, participanteIds, porParticipante, pendentesRevisao, sincronizadaEmMs: agora, pendencias };
     tx.set(`aulaGamificadaSalas/${codigo}/avaliacao/estado`, {

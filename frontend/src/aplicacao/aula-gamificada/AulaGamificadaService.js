@@ -1,5 +1,5 @@
 import { EstadoLeituraService } from './EstadoLeituraService';
-import { sincronizarNotasParciais } from './NotasParciaisService';
+import { sincronizarNotasParciais, carregarDiarioParcial, conferirEnvioParcial } from './NotasParciaisService';
 import { atualizarResponsavelConsumo, executarComResponsavelConsumo, executarSemResponsavelAluno } from '@/infraestrutura/consumo/contextoServidor';
 import { validarAplicacao, salaIndividual } from '@/dominio/aula-gamificada/aplicacaoAtividade';
 import { entrarRemoto, avancarRemoto, atividadesAluno, gerirSala, editarSalaCompleta } from './CicloAtividadesService';
@@ -1600,8 +1600,22 @@ export class AulaGamificadaService {
       if (sala.professorId !== this.docente(ator)) {
         throw falha(403, "Esta sala pertence a outro professor.");
       }
+      let alunos = relatorio.alunos;
+      if (sala.modoAplicacao === 'remota' && sala.finalidade === 'avaliativa' && sala.avaliacao) {
+        let diario;
+        try { ({ diario } = await carregarDiarioParcial(this, sala.professorId)); } catch { /* O relatório continua disponível sem destino válido. */ }
+        alunos = relatorio.alunos.map(aluno => {
+          let envioDiario;
+          try {
+            envioDiario = !aluno.concluida ? { situacao: 'pendente' }
+              : diario ? conferirEnvioParcial({ ...sala, codigo }, aluno, diario) : { situacao: 'bloqueado' };
+          } catch (erro) { envioDiario = { situacao: 'bloqueado', motivo: erro.message }; }
+          return { ...aluno, envioDiario };
+        });
+      }
       return {
         ...relatorio,
+        alunos,
         revision: sala.revision,
         sincronizacaoParcial: avalDoc.sincronizacaoParcial || null,
         pendenciasAtualizacao: avalDoc.pendenciasAtualizacao || null,

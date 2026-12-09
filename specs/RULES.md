@@ -720,3 +720,6 @@ Contrato autorizado COFRE_IA_SPEC.md amplia RN-AU/AU-07 e DOMINIO_IA_ABAS_SPEC.m
 
 ## Notas parciais em jogos remotos — 08/12/2026
 Adendo autorizado: `JOGOS_REMOTOS_NOTAS_PARCIAIS_SPEC.md`. Revisão e envio explícito ao Diário de concluídos com prévia e confirmação, mantendo aplicação aberta, prazo e pendentes intactos. Testes novos de elegibilidade, concorrência, isolamento, reenvio e UI; preservar testes existentes.
+
+## Envio incremental ao Diário — 08/12/2026
+Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários distinguem já enviados/sem alteração de mudanças, evitam regravações e confirmam somente submissões elegíveis. Preservar zero, edição manual, snapshots, histórico, contexto e testes existentes; validar write-count com dados sintéticos.

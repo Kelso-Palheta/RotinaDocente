@@ -27,6 +27,11 @@ export default function RelatorioAvaliacao({
   const [reconciliarAusentes, setReconciliarAusentes] = useState(false);
   const [detalhesPid, setDetalhesPid] = useState(null);
   const parcial = relatorio?.sala?.modoAplicacao === 'remota' && relatorio?.sala?.fase !== 'encerrada';
+  const alunosConferidos = parcial && relatorio.alunos?.length > 0 && relatorio.alunos.every(a => a.envioDiario?.situacao);
+  const temBloqueados = alunosConferidos && relatorio.alunos.some(a => a.envioDiario.situacao === 'bloqueado');
+  const semMudancas = alunosConferidos && !temBloqueados && !relatorio.alunos.some(a => ['novo', 'revisado'].includes(a.envioDiario.situacao));
+  const statusEnvio = { sem_alteracao: 'Já enviado — sem alteração', novo: 'Novo envio disponível', revisado: 'Nota alterada — conferir envio', bloqueado: 'Envio bloqueado — confira o contexto', pendente: 'Aguardando conclusão' };
+  const revisoesPendentes = (relatorio?.sincronizacaoParcial?.pendentesRevisao || []).filter(id => relatorio?.alunos?.find(a => a.participanteId === id)?.envioDiario?.situacao !== 'sem_alteracao');
 
   const carregar = async () => {
     setCarregando(true);
@@ -372,6 +377,8 @@ export default function RelatorioAvaliacao({
                 </td>
                 <td className="py-2 pr-3">
                   <span className="block">{parcial && a.concluida ? 'Concluída' : a.situacao}</span>
+                  {parcial && a.envioDiario && <span className="block text-[10px] text-[#5B4B86]">{statusEnvio[a.envioDiario.situacao] || 'Confira o envio ao Diário'}</span>}
+                  {parcial && a.envioDiario?.motivo && <span className="block text-[10px] text-[#5B4B86]">{a.envioDiario.motivo}</span>}
                   {a.presencaStatus && (
                     <span className="block text-[10px] text-[#5B4B86]">{a.presencaStatus}</span>
                   )}
@@ -514,9 +521,9 @@ export default function RelatorioAvaliacao({
               Abrir Diário
             </a>
           </div>
-          {parcial && relatorio.sincronizacaoParcial?.pendentesRevisao?.length > 0 && (
+          {parcial && revisoesPendentes.length > 0 && (
             <p role="status" className="text-xs font-bold text-amber-800">
-              Revisões pendentes de envio ao Diário: {relatorio.sincronizacaoParcial.pendentesRevisao.length}. Gere uma nova prévia para atualizar as notas revisadas.
+              Revisões pendentes de envio ao Diário: {revisoesPendentes.length}. Gere uma nova prévia para atualizar as notas revisadas.
             </p>
           )}
           {!parcial && <label className="flex items-center gap-2 text-xs font-bold text-[#25104A]">
@@ -547,7 +554,7 @@ export default function RelatorioAvaliacao({
             </button>}
             <button
               type="button"
-              disabled={carregando}
+              disabled={carregando || semMudancas}
               onClick={handlePreviaSync}
               className="min-h-10 rounded-xl border border-[#6315D9] bg-white px-4 py-2 text-xs font-extrabold text-[#6315D9]"
             >
@@ -555,12 +562,16 @@ export default function RelatorioAvaliacao({
             </button>
           </div>
 
+          {semMudancas && <p role="status">Nenhuma nota nova ou alterada para enviar. As notas já enviadas permanecem no Diário.</p>}
+          {temBloqueados && <p role="alert">Há notas com envio bloqueado. Confira os motivos no relatório e regularize o contexto antes de gerar a prévia.</p>}
+
           {previaSync && (
             <div className="rounded-xl border border-[#6315D9] bg-white p-3 space-y-2 text-xs">
               <p className="font-black">
                 Prévia de sincronização ({previaSync.bimestre}º Bimestre):{' '}
                 {previaSync.alteracoes?.length || 0} lançamentos previstos
               </p>
+              {parcial && previaSync.alteracoes?.length === 0 && <p role="status">Nenhuma nota nova ou alterada para enviar. Esta conferência não precisa de confirmação.</p>}
               {Array.isArray(previaSync.linhasDetalhadas) && previaSync.linhasDetalhadas.length > 0 && (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[11px] border-collapse">
@@ -571,6 +582,7 @@ export default function RelatorioAvaliacao({
                         <th className="py-1 pr-2">Coluna (Máx)</th>
                         <th className="py-1 pr-2">Atual</th>
                         <th className="py-1">Nova</th>
+                        {parcial && <th className="py-1">Envio</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -581,6 +593,7 @@ export default function RelatorioAvaliacao({
                           <td className="py-1 pr-2">{ln.colunaNome} ({ln.valorMaximoColuna})</td>
                           <td className="py-1 pr-2">{ln.notaAtual ?? '-'}</td>
                           <td className="py-1 font-black">{ln.notaNova ?? 'Sem nota'}</td>
+                          {parcial && <td className="py-1">{ln.acao === 'sem_alteracao' ? 'Já enviado — sem alteração' : ln.acao === 'substituir' ? 'Substituição a confirmar' : 'Novo lançamento'}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -607,7 +620,7 @@ export default function RelatorioAvaliacao({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  disabled={carregando}
+                  disabled={carregando || (parcial && previaSync.alteracoes?.length === 0)}
                   onClick={() => handleConfirmarSync(previaSync.conflitos?.length > 0)}
                   className="min-h-9 rounded-lg bg-[#6315D9] px-3 py-1.5 text-xs font-extrabold text-white"
                 >

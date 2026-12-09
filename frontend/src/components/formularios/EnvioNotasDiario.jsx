@@ -724,6 +724,9 @@ function SessaoEnvio({ aplicacao, contaUid, recebidos, obterHeaders }) {
                       substituições. A soma das atividades continua limitada ao
                       teto do Diário.
                     </p>
+                    {plano.tipo !== 'desfazer' && plano.alteracoes === 0 && (
+                      <p role="status">Nenhuma nota nova ou alterada para enviar. Notas iguais já estão no Diário; respostas não elegíveis não geram lançamento. Não é necessário confirmar novamente.</p>
+                    )}
                     {plano.avisoColuna && <p>{plano.avisoColuna}</p>}
                     {plano.substituicoes > 0 && (
                       <label className="block">

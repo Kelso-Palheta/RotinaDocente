@@ -8,6 +8,7 @@ import { anoLetivoTurma } from '@/dominio/diario/evolucao';
 import { calcTotal, temNota } from '@/utils/diario/calculos';
 import {
   prepararEnvioDiario,
+  elegibilidadeEnvioDiario,
   contextoDiario,
   copiaDiario,
   vazioDiario,
@@ -117,19 +118,13 @@ export class EnvioNotasDiarioService {
       `${base.paths.ap}/destinatarios`,
       { limite: 400 },
     );
-    const alunos = destinatarios.map((d) => ({
-      alunoId: d.alunoId,
-      nome:
-        turma.alunos.find((a) => a.id === d.alunoId)?.nome ||
-        'Aluno fora da turma',
-      situacao: d.revogado
-        ? 'revogado'
-        : !turma.alunos.some((a) => a.id === d.alunoId)
-          ? 'removido'
-          : d.enviadoEmMs
-            ? 'disponivel'
-            : 'nao_enviado',
-    }));
+    const registros = await this.registros(base, { alunoIds: destinatarios.map(d => d.alunoId) });
+    const alunos = destinatarios.map(d => {
+      const aluno = turma.alunos.find(a => a.id === d.alunoId);
+      const elegibilidade = elegibilidadeEnvioDiario({ ...base.ap, id }, base.versao, aluno, registros.find(r => r.alunoId === d.alunoId));
+      return { alunoId: d.alunoId, nome: aluno?.nome || 'Aluno fora da turma',
+        ...elegibilidade, situacao: d.revogado ? 'revogado' : !aluno ? 'removido' : elegibilidade.situacao };
+    });
     return {
       contexto: { turmaId: turma.id, turmaNome: turma.nome, anoLetivo: ano },
       alunos,
@@ -259,11 +254,7 @@ export class EnvioNotasDiarioService {
       })),
     });
   }
-  async previa(ator, id, body) {
-    const entrada = this.entrada(body),
-      planoId = this.gerarId();
-    idEstavelValido(planoId, 'Plano');
-    return this.repo.transaction(async (tx) => {
+  async prepararPlano(ator, id, entrada, planoId, tx, criadoEmMs = this.agora()) {
       const base = await this.base(ator, id, tx),
         registros = await this.registros(base, entrada, tx);
       const vinculoId =
@@ -302,7 +293,7 @@ export class EnvioNotasDiarioService {
       const atividadeId = `form_${planoId}`;
       const previa = prepararEnvioDiario({
         diario: base.diario,
-        aplicacao: base.ap,
+        aplicacao: { ...base.ap, id },
         versao: base.versao,
         entrada: entradaCalculo,
         registros,
@@ -343,8 +334,8 @@ export class EnvioNotasDiarioService {
         tipo: 'envio',
         ownerUid: base.uid,
         aplicacaoId: id,
-        criadoEmMs: this.agora(),
-        expiraEmMs: this.agora() + 1800000,
+        criadoEmMs: criadoEmMs,
+        expiraEmMs: criadoEmMs + 1800000,
         entrada,
         atividadeId,
         vinculoPath,
@@ -358,13 +349,43 @@ export class EnvioNotasDiarioService {
       };
       delete plano.turmaNome;
       plano.hash = hash(plano);
+      return { base, plano, previa };
+  }
+  async previa(ator, id, body) {
+    const entrada = this.entrada(body), planoId = this.gerarId();
+    idEstavelValido(planoId, 'Plano');
+    return this.repo.transaction(async tx => {
+      const { base, plano, previa } = await this.prepararPlano(ator, id, entrada, planoId, tx);
+      if (!previa.alteracoes) {
+        // O token contém somente opções e hashes. Nenhuma nota/patch enviado pelo cliente é confiável.
+        const token = { id: planoId, entrada, criadoEmMs: plano.criadoEmMs };
+        const virtualId = 'sem_alteracoes_' + Buffer.from(JSON.stringify(token)).toString('base64url');
+        return { ...previa, planoId: virtualId, hash: plano.hash, expiraEmMs: plano.expiraEmMs, semAlteracoes: true };
+      }
       await this.repo.set(`${base.paths.planos}/${planoId}`, plano, tx);
-      return {
-        ...previa,
-        planoId,
-        hash: plano.hash,
-        expiraEmMs: plano.expiraEmMs,
-      };
+      return { ...previa, planoId, hash: plano.hash, expiraEmMs: plano.expiraEmMs, semAlteracoes: false };
+    });
+  }
+  lerPreviaVirtual(id) {
+    if (typeof id !== 'string' || !id.startsWith('sem_alteracoes_')) return null;
+    if (id.length > 65536 || !/^[\w-]+$/.test(id)) throw falhaFormulario(422, 'Prévia sem alterações inválida.');
+    let token;
+    try { token = JSON.parse(Buffer.from(id.slice('sem_alteracoes_'.length), 'base64url').toString('utf8')); }
+    catch { throw falhaFormulario(422, 'Prévia sem alterações inválida.'); }
+    if (!token || typeof token !== 'object' || Array.isArray(token) || Object.keys(token).sort().join(',') !== 'criadoEmMs,entrada,id' || !Number.isSafeInteger(token.criadoEmMs) || token.criadoEmMs < 0) throw falhaFormulario(422, 'Prévia sem alterações inválida.');
+    idEstavelValido(token.id, 'Plano');
+    token.entrada = this.entrada(token.entrada);
+    return token;
+  }
+  async confirmarSemAlteracoes(ator, id, body, token) {
+    return this.repo.transaction(async tx => {
+      if (token.criadoEmMs > this.agora() || token.criadoEmMs + 1800000 <= this.agora()) throw falhaFormulario(409, 'Prévia expirada. Gere uma nova prévia.');
+      // Recria contexto, destino, seleção, fonte, elegibilidade e snapshots a partir do servidor.
+      const { base, plano } = await this.prepararPlano(ator, id, token.entrada, token.id, tx, token.criadoEmMs);
+      if (await this.repo.get(`${base.paths.envios}/${body.requestId}`, tx)) throw falhaFormulario(409, 'Requisição reutilizada com outro plano.');
+      if (plano.hash !== body.hash || plano.alteracoes !== 0 || plano.patches.length !== 0) throw falhaFormulario(409, 'O Diário ou a origem mudou. Gere outra prévia.');
+      // Retorno compatível efêmero; este ramo nunca persiste plano, recibo, vínculo ou Diário.
+      return { semAlteracoes: true, replay: false, recibo: { tipo: 'envio', aplicacaoId: id, alteracoes: 0, linhas: plano.linhas, patches: [], efemero: true } };
     });
   }
   validarBodyConfirmacao(body) {
@@ -385,7 +406,7 @@ export class EnvioNotasDiarioService {
     for (const key of ['confirmarSubstituicoes', 'reconhecerTeto'])
       if (body[key] !== undefined && typeof body[key] !== 'boolean')
         throw falhaFormulario(422, 'Reconhecimentos devem ser booleanos.');
-    idEstavelValido(body?.planoId, 'Plano');
+    if (!this.lerPreviaVirtual(body?.planoId)) idEstavelValido(body?.planoId, 'Plano');
     idEstavelValido(body?.requestId, 'Requisição');
     if (typeof body.hash !== 'string' || !/^[a-f0-9]{64}$/.test(body.hash))
       throw falhaFormulario(422, 'Hash de prévia inválido.');
@@ -394,6 +415,8 @@ export class EnvioNotasDiarioService {
     const uid = uidDocente(ator);
     idEstavelValido(id, 'Aplicação');
     this.validarBodyConfirmacao(body);
+    const virtual = this.lerPreviaVirtual(body.planoId);
+    if (virtual) return this.confirmarSemAlteracoes(ator, id, body, virtual);
     const paths = this.paths(uid, id);
     return this.repo.transaction(async (tx) => {
       const ap = await this.repo.get(paths.ap, tx);
@@ -514,6 +537,7 @@ export class EnvioNotasDiarioService {
         limite({ diario, registros, plano });
       }
       limiteDiario(diario);
+      if (plano.tipo === 'envio' && !plano.alteracoes && !plano.patches.length) return { semAlteracoes: true, replay: false, recibo: { tipo: 'envio', aplicacaoId: id, alteracoes: 0, linhas: plano.linhas, patches: [], efemero: true } };
       const mudou = hash(diario) !== hash(base.diario),
         agora = this.agora();
       if (mudou) {

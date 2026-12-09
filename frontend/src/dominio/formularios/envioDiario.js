@@ -137,6 +137,22 @@ export function contextoDiario(diario, aplicacao, entrada) {
     throw falhaFormulario(422, 'Bimestre não cadastrado no Diário.');
   return { turma, ano, bimestre };
 }
+/** Registros canônicos antigos podem omitir metadados; divergências explícitas bloqueiam o envio. */
+export function elegibilidadeEnvioDiario(aplicacao, versao, aluno, registro) {
+  const dest = registro?.dest, resposta = registro?.resposta;
+  if (!aluno || !dest || dest.alunoId !== aluno.id || dest.revogado) return { situacao: 'bloqueado', motivo: 'Aluno removido ou destinatário inválido/revogado.' };
+  const esperado = { ownerUid: aplicacao.ownerUid, turmaId: aplicacao.turmaId, aplicacaoId: aplicacao.id, formId: aplicacao.formId, versaoId: aplicacao.versaoId, alunoId: aluno.id };
+  for (const documento of [dest, resposta]) {
+    if (!documento) continue;
+    if (Object.entries(esperado).some(([k, v]) => v !== undefined && documento[k] !== undefined && documento[k] !== v)) return { situacao: 'bloqueado', motivo: 'Identidade ou versão da submissão incompatível.' };
+  }
+  if (!resposta) return { situacao: 'nao_enviado', motivo: 'Não enviado.' };
+  if (!Number.isFinite(dest.enviadoEmMs) || dest.enviadoEmMs <= 0) return { situacao: 'bloqueado', motivo: 'Envio ainda não confirmado no formulário.' };
+  if (resposta.versaoId !== aplicacao.versaoId || (resposta.enviadoEmMs !== undefined && resposta.enviadoEmMs !== dest.enviadoEmMs) || (dest.reciboId && resposta.reciboId !== dest.reciboId)) return { situacao: 'bloqueado', motivo: 'Recibo ou versão da submissão incompatível.' };
+  const n = converterNotaDiario(versao, resposta.respostas, aplicacao.calculoNota, aplicacao.calculoNota.valorMaximo);
+  return n.estado === 'calculada' ? { situacao: 'disponivel', motivo: '' } : { situacao: n.estado, motivo: n.motivo || 'Aguardando revisão do cálculo.' };
+}
+
 export function prepararEnvioDiario({
   diario,
   aplicacao,
@@ -204,20 +220,8 @@ export function prepararEnvioDiario({
         : null,
       totalDepois: null,
     };
-    if (
-      !aluno ||
-      !registro?.dest ||
-      registro.dest.alunoId !== alunoId ||
-      registro.dest.revogado
-    )
-      linha.motivo = 'Aluno removido ou destinatário inválido/revogado.';
-    else if (registro.resposta && !registro.dest.enviadoEmMs)
-      linha.motivo = 'Envio ainda não confirmado no formulário.';
-    else if (!registro.resposta) {
-      linha.situacao = 'nao_enviado';
-      linha.motivo = 'Não enviado.';
-    } else if (registro.resposta.versaoId !== aplicacao.versaoId)
-      linha.motivo = 'Versão da resposta incompatível.';
+    const elegibilidade = elegibilidadeEnvioDiario(aplicacao, versao, aluno, registro);
+    if (elegibilidade.situacao !== 'disponivel') Object.assign(linha, elegibilidade);
     else {
       const n = converterNotaDiario(
         versao,
