@@ -15,6 +15,7 @@ import { DiarioRepository } from '@/infraestrutura/diario/DiarioRepository';
 import { AtividadeForm } from './AtividadeForm';
 import { AtividadePainel } from './AtividadePainel';
 import { CopiarRecuperacaoModal } from './CopiarRecuperacaoModal';
+import { PublicarRecuperacaoPortal } from './PublicarRecuperacaoPortal';
 import { CriacaoConjunto } from './CriacaoConjunto';
 import { copiarRecuperacaoParaOutraTurma } from '@/aplicacao/atividades/copiarRecuperacao';
 import { getAtividade } from '@/lib/firebase-atividades';
@@ -338,7 +339,7 @@ export function RecuperacaoSemestral({ user, turmas = [], ano, useAtividadesHook
       await carregarDetalhe();
       if (conta !== uidRef.current) return;
       const repetidos = resultado.ignorados.filter(i => i.motivo === 'repetido').length;
-      setMensagem(`Recuperação lançada para ${resultado.lancados.length} ${resultado.lancados.length === 1 ? 'aluno' : 'alunos'}.${repetidos ? ` ${repetidos} já estava(m) gravado(s) e foi(ram) preservado(s).` : ''} Publicar no Portal continua sendo uma ação separada.`);
+      setMensagem(`Recuperação lançada para ${resultado.lancados.length} ${resultado.lancados.length === 1 ? 'aluno' : 'alunos'}.${repetidos ? ` ${repetidos} já estava(m) gravado(s) e foi(ram) preservado(s).` : ''} Publicar no Portal continua sendo uma ação separada. Use “Conferir e publicar recuperação” abaixo para atualizar o boletim.`);
     } catch (error) {
       if (conta !== uidRef.current) return;
       if (error.code === 'RECUPERACAO_PREVIA_OBSOLETA') {
@@ -575,6 +576,8 @@ export function RecuperacaoSemestral({ user, turmas = [], ano, useAtividadesHook
               </div>
             </div>
           )}
+
+          <PublicarRecuperacaoPortal user={user} conjuntoId={detalheVisivel.conjunto.id} aguardarSalvamento={aguardarSalvamento} />
 
           <div className="border-t border-[#e2d9f7] pt-3">
             {detalheVisivel.conjunto.estado === 'cancelado' ? (

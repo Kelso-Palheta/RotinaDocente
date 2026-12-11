@@ -1,0 +1,23 @@
+import { expect, it } from 'vitest';
+import { PublicacaoRecuperacaoService } from '@/aplicacao/diario/PublicacaoRecuperacaoService';
+import { caminhoNotasPrivadas } from '@/dominio/diario/notasPublicadas';
+function ambiente() {
+ const turma={id:'t',nome:'101',anoLetivo:2026,alunos:[{id:'a',nome:'Ana'},{id:'b',nome:'Bia'},{id:'c',nome:'Caio'}],recuperacao:{a:{rec1:10},b:{rec1:0}},bimestres:{1:{notas:{a:{simulado:4}}}}};
+ const conjunto={professorId:'p',turmaId:'t',anoLetivo:'2026',semestre:'1',versao:2,estado:'pronto',destinatariosIds:['a','b','c']};
+ const path=caminhoNotasPrivadas('p','t','a');
+ const original={bimestres:{1:{notas:{a:{simulado:3}}},4:{notas:{a:{simulado:8}}}},recuperacao:{rec1:5,rec2:7},nome:'Ana',publicacaoCompleta:true,outro:'preservar'};
+ const docs=new Map([['professores/p/turmas/data',{turmas:[turma],revision:8}],['professores/p/conjuntos_recuperacao/c',conjunto],[path,structuredClone(original)]]);const writes=[];
+ const store={transaction:async fn=>{const pending=[];let escreveu=false;const r=await fn({get:async p=>{if(escreveu)throw Error('read after write');return structuredClone(docs.get(p)??null);},set:(p,d)=>{escreveu=true;pending.push([p,d]);}});if(store.falhar)throw Error('commit falhou');for(const [p,d] of pending){docs.set(p,structuredClone(d));writes.push(p);}return r;}};
+ return {turma,conjunto,path,original,docs,writes,store,s:new PublicacaoRecuperacaoService({store,agora:()=> 'agora'})};
+}
+const publicar=(a,previa,selecionados=['a'])=>a.s.executar('p',{acao:'publicar',conjuntoId:'c',hash:previa.hash,selecionados});
+it('prévia não grava; confirma só recuperação selecionada e preserva bimestres/outro semestre',async()=>{
+ const a=ambiente();const p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});expect(a.writes).toEqual([]);expect(p.semestre).toBe('1');expect(p.alunos).toEqual(expect.arrayContaining([expect.objectContaining({alunoId:'a',nota:10,publicada:5,status:'alterada'}),expect.objectContaining({alunoId:'b',nota:0,publicada:null,status:'alterada'}),expect.objectContaining({alunoId:'c',nota:null,status:'pendente'})]));
+ const r=await publicar(a,p);expect(r.publicados).toBe(1);expect(a.writes).toEqual([a.path]);expect(a.docs.get(a.path)).toEqual({...a.original,recuperacao:{rec1:10,rec2:7},atualizadoEm:'agora'});expect(a.turma.recuperacao.b.rec1).toBe(0);
+ a.writes.length=0;await publicar(a,p);expect(a.writes).toEqual([]);
+});
+it('zero é publicado; ausente nunca é publicado',async()=>{const a=ambiente();const p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});await publicar(a,p,['b']);expect(a.docs.get(caminhoNotasPrivadas('p','t','b')).recuperacao.rec1).toBe(0);const q=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});await expect(publicar(a,q,['c'])).rejects.toMatchObject({status:422});});
+it('legado igual gera zero writes e legado diferente não copia bimestres ao novo privado',async()=>{const a=ambiente();a.docs.delete(a.path);a.docs.set('notasAluno/p_t_a',{recuperacao:{rec1:10,rec2:8},bimestres:{1:{notas:{a:{simulado:2}}}}});let p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});expect(p.alunos[0].status).toBe('sem_alteracao');await publicar(a,p);expect(a.writes).toEqual([]);a.turma.recuperacao.a.rec1=9;p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});await publicar(a,p);expect(a.docs.get(a.path)).toEqual({recuperacao:{rec1:9},atualizadoEm:'agora'});});
+it.each(['fonte','publicado','semestre','matricula','arquivada','ano','cancelado'])('mudança %s após prévia não grava',async caso=>{const a=ambiente();const p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});if(caso==='fonte')a.turma.recuperacao.a.rec1=9;if(caso==='publicado')a.docs.get(a.path).recuperacao.rec1=4;if(caso==='semestre')a.conjunto.semestre='2';if(caso==='matricula')a.turma.alunos=[];if(caso==='arquivada')a.turma.arquivada=true;if(caso==='ano')a.turma.anoLetivo=2027;if(caso==='cancelado')a.conjunto.estado='cancelado';await expect(publicar(a,p)).rejects.toThrow();expect(a.writes).toEqual([]);});
+it('UID distinto e alvo externo/duplicado/seleção vazia são recusados',async()=>{const a=ambiente();await expect(a.s.executar('outro',{acao:'previa',conjuntoId:'c'})).rejects.toThrow();const p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});for(const ids of [['externo'],['a','a'],[]])await expect(publicar(a,p,ids)).rejects.toThrow();expect(a.writes).toEqual([]);});
+it('falha do commit não deixa notas parciais',async()=>{const a=ambiente();const p=await a.s.executar('p',{acao:'previa',conjuntoId:'c'});a.store.falhar=true;await expect(publicar(a,p,['a','b'])).rejects.toThrow();expect(a.docs.get(a.path)).toEqual(a.original);expect(a.writes).toEqual([]);});

@@ -1162,3 +1162,6 @@ Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários disti
 
 ## Portal — recuperação publicada visível (11/12/2026)
 `tests/unit/components/diario/RecuperacaoPublicadaResumo.test.jsx`: nota publicada, zero/ausência, total antes/depois, substituição somente no cálculo, sem melhora e semestre incompleto; cálculo compartilhado. Contrato: `PORTAL_RECUPERACAO_VISIVEL_SPEC.md`.
+
+## Recuperação — publicação exclusiva no Portal (11/12/2026)
+Contrato `RECUPERACAO_PUBLICACAO_PORTAL_SPEC.md`. Testes novos: `recuperacao_publicacao_portal.test.js` (serviço transacional), `recuperacao_publicacao_http.test.js` (HTTP autenticado), `PublicarRecuperacaoPortal.test.jsx` (prévia, seleção e confirmação explícita). Preservar bimestres/outro semestre, zero, origem efetiva, idempotência, conflitos e isolamento.
