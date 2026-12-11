@@ -83,17 +83,31 @@ export class RecuperacaoRepository {
         atividadesAtuais.push(atual);
       }
 
+      const escolhidos = new Set(Array.isArray(selecionados)
+        ? selecionados
+        : (previa.alunos || []).filter(aluno => aluno.completo).map(aluno => aluno.alunoId));
+      const alunosConferidos = (previa.alunos || []).filter(aluno => escolhidos.has(aluno.alunoId) && aluno.completo);
       const entregasAtuais = [];
-      for (const aluno of previa.alunos || []) {
+      // Ausência não pode ser consultada pelo cliente: as regras precisam do
+      // documento existente para provar autoria. Revalidar só parcelas conferidas
+      // dos alunos completos escolhidos, sem depender das entregas dos demais.
+      for (const aluno of alunosConferidos) {
         for (const atividade of atividadesAtuais) {
+          const parcela = aluno.parcelas.find(item => item.atividadeId === atividade.id);
+          if (!parcela) throw previaObsoleta();
           const novoId = `${atividade.id}__${chaveVinculoAtividade(conjuntoAtual.turmaId, aluno.alunoId)}`;
-          const novo = await tx.get(doc(db, 'entregas', novoId));
-          if (novo.exists()) { entregasAtuais.push({ ...novo.data(), id: novoId }); continue; }
           const antigoId = `${atividade.id}_${aluno.alunoId}`;
-          const antigo = await tx.get(doc(db, 'entregas', antigoId));
-          if (antigo.exists() && antigo.data().turmaId === conjuntoAtual.turmaId) {
-            entregasAtuais.push({ ...antigo.data(), id: antigoId });
+          const entregaId = parcela.entregaId ?? novoId;
+          if (![novoId, antigoId].includes(entregaId)) throw previaObsoleta('Referência de entrega inválida.');
+          const snap = await tx.get(doc(db, 'entregas', entregaId));
+          if (!snap.exists()) throw previaObsoleta('Uma entrega conferida não existe mais.');
+          const entrega = snap.data();
+          if (entrega.activityId !== atividade.id || entrega.alunoId !== aluno.alunoId
+            || entrega.turmaId !== conjuntoAtual.turmaId
+            || (entrega.professorId != null && entrega.professorId !== this.userId)) {
+            throw previaObsoleta('Entrega fora do contexto conferido.');
           }
+          entregasAtuais.push({ ...entrega, id: entregaId });
         }
       }
 
@@ -119,7 +133,7 @@ export class RecuperacaoRepository {
         throw previaObsoleta('Os alunos conferidos não são os mesmos do conjunto.');
       }
 
-      for (const aluno of previa.alunos || []) {
+      for (const aluno of alunosConferidos) {
         const atual = recalculada.alunos.find(item => item.alunoId === aluno.alunoId);
         if (!atual || atual.chave !== aluno.chave || atual.snapshot !== aluno.snapshot) {
           throw previaObsoleta();
