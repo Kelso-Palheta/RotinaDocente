@@ -1159,3 +1159,6 @@ Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários disti
 
 ## Recuperação — lançamento parcial com regras restritas (11/12/2026)
 `tests/integration/recuperacao_lancamento_parcial_permissao.test.js`: completo selecionado lança apesar de destinatários sem entrega ou com parcela pendente; sem leituras de documentos ausentes; legado; nota/contexto alterados recusados; referência arbitrária recusada; nenhuma nota dos demais é alterada. Contrato: `RECUPERACAO_LANCAMENTO_PARCIAL_SPEC.md`.
+
+## Portal — recuperação publicada visível (11/12/2026)
+`tests/unit/components/diario/RecuperacaoPublicadaResumo.test.jsx`: nota publicada, zero/ausência, total antes/depois, substituição somente no cálculo, sem melhora e semestre incompleto; cálculo compartilhado. Contrato: `PORTAL_RECUPERACAO_VISIVEL_SPEC.md`.

@@ -9,6 +9,7 @@ import { FormularioPortalCard } from '@/components/formularios/FormularioPortalC
 import { classificarFormulariosPortal } from '@/dominio/formularios/portal';
 import { DevolutivasAluno } from '@/components/aluno/DevolutivasAluno';
 import { montarHistoricoFeedback, rotuloPeriodo } from '@/dominio/atividades/correcaoManual';
+import { RecuperacaoPublicadaResumo } from '@/components/aluno/RecuperacaoPublicadaResumo';
 import { BimestreCard } from '@/components/aluno/BimestreCard';
 import { calcDesempenhoAnual, fmt } from '@/utils/diario/calculos';
 import { ROTULOS_APROVACAO } from '@/dominio/diario/aprovacao';
@@ -438,6 +439,7 @@ export default function AlunoNotasPage() {
                 <p className={`text-lg font-extrabold font-mono tabular-nums ${coresSituacao[semestre.status]}`}>{fmt(semestre.total)}</p>
                 <p className={`text-xs font-bold ${coresSituacao[semestre.status]}`}>{ROTULOS_APROVACAO[semestre.status]}</p>
                 <span className="text-[11px] text-[#5b4b86]">Meta mínima: 25,00 pontos</span>
+                <RecuperacaoPublicadaResumo numero={i + 1} notas={bimTotais.slice(i * 2, i * 2 + 2)} recuperacao={notas.recuperacao?.[`rec${i + 1}`]} />
               </div>
             ))}
           </div>
