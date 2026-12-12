@@ -1,4 +1,6 @@
 "use client";
+import { obterHeadersDocente } from '@/components/formularios/authDocenteCliente';
+import { ConsultaEnviosConcluida } from '@/components/envios/IndicadorEnvios';
 import { decodeToken } from '@/utils/diario/tokenUtils';
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -54,7 +56,7 @@ export const AtividadePainel = ({ atividade: atividadeInicial, currentTurmaId, o
     }
   }, [atividade, turmas, currentTurmaId, onSetNota, sincronizacaoAutomatica, recuperacao]);
 
-  const { entregas: recebidas, corrigindo, corrigirManualmente, corrigirEntrega, similaridades = [], gruposSimilaridade = [], erro: erroEntregas } = useEntregas(atividade.id, handleNotaChanged, { turmaId: currentTurmaId, bimestre: atividade.bimestre });
+  const { entregas: recebidas, carregadas, corrigindo, corrigirManualmente, corrigirEntrega, similaridades = [], gruposSimilaridade = [], erro: erroEntregas } = useEntregas(atividade.id, handleNotaChanged, { turmaId: currentTurmaId, bimestre: atividade.bimestre });
   const entregas = useMemo(() => recebidas.filter(entrega => entregaNoEscopo(entrega, { turmaId: currentTurmaId, bimestre: atividade.bimestre })), [recebidas, currentTurmaId, atividade.bimestre]);
   const [alunosInfo, setAlunosInfo] = useState({});
   const [loadingAlunos, setLoadingAlunos] = useState(true);
@@ -249,6 +251,7 @@ export const AtividadePainel = ({ atividade: atividadeInicial, currentTurmaId, o
 
   return (
     <div>
+      <ConsultaEnviosConcluida conta={user?.uid ? `${user.isDjango?'django':'firebase'}:${user.uid}` : null} recurso={{tipo:'atividade',id:atividade.id,...(currentTurmaId?{turmaId:currentTurmaId}:{})}} pronto={carregadas === true && !loadingAlunos && !erroAcao} obterHeaders={() => obterHeadersDocente(user)} />
       {/* Header */}
       <div className="flex items-center gap-2 mb-4">
         <button onClick={onBack} className="text-slate-400 hover:text-[#25104A] transition-colors p-1">

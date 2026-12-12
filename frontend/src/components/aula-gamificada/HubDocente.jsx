@@ -263,6 +263,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
 
             {abaAtiva === 'salas' && (
               <PrepararSala
+                contaEnvios={`firebase:${uid}`}
                 key={`${uid}:${modalidadeSalaInicial}:${questaoIdsGuia.join(',')}:${planoEmUso?.id || ''}:${planoEmUso?.revision || ''}`}
                 planoInicial={planoEmUso}
                 modalidadesServidor={catalogoSeguro.modalidades}
@@ -280,6 +281,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
             {abaAtiva === 'historico' && (
               <div className="space-y-6">
                 <HistoricoAvaliacoes
+                  contaEnvios={`firebase:${uid}`}
                   turmas={catalogoSeguro.turmas}
                   contextoAvaliacao={catalogoSeguro.contextoAvaliacao}
                   obterToken={obterToken}
@@ -287,6 +289,7 @@ function HubDocenteAutenticado({ uid, obterToken }) {
                 />
                 {codigoRelatorioAberto && (
                   <RelatorioAvaliacao
+                    contaEnvios={`firebase:${uid}`}
                     key={codigoRelatorioAberto}
                     codigo={codigoRelatorioAberto}
                     obterToken={obterToken}

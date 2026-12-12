@@ -1,4 +1,5 @@
 'use client';
+import { ConsultaEnviosConcluida } from '@/components/envios/IndicadorEnvios';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { TabelaNotas } from './TabelaNotas';
@@ -6,7 +7,7 @@ import { RendererFormulario } from './RendererFormulario';
 import { ConfiguracaoNota, ResultadoNota } from './CalculoNota';
 import { EnvioNotasDiario } from './EnvioNotasDiario';
 
-export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterToken, obterHeaders }) {
+export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, contaEnvios = null, obterToken, obterHeaders }) {
   const resolverHeaders = useCallback(
     async () => (obterHeaders ? obterHeaders() : { Authorization: `Bearer ${await obterToken()}` }),
     [obterHeaders, obterToken]
@@ -302,6 +303,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, obterTok
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-5xl space-y-6 break-words p-4 sm:p-8">
+      <ConsultaEnviosConcluida conta={contaEnvios} recurso={{tipo:'formulario',id:aplicacaoId}} pronto={Boolean(dados) && !carregando && !erro} obterHeaders={resolverHeaders} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/avaliacoes" className="text-xs font-bold text-[#6315D9] underline">
           ← Voltar à Central

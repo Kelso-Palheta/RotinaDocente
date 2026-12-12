@@ -31,6 +31,7 @@ export default function PaginaAcompanhamentoAplicacao() {
 
   return (
     <AcompanhamentoAplicacao
+      contaEnvios={`${user.isDjango?'django':'firebase'}:${uid}`}
       key={`${uid}::${id}`}
       aplicacaoId={id}
       contaUid={uid}

@@ -2,7 +2,7 @@ import {renderHook,waitFor} from '@testing-library/react';
 import {useEntregas} from '@/hooks/atividades/useEntregas';
 vi.mock('@/lib/firebase',()=>({db:{}}));
 vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()=>({
- collection:()=>({}),query:()=>({}),where:()=>({}),onSnapshot:(_q,callback)=>{
+ collection:()=>({}),query:()=>({}),where:()=>({}),onSnapshot: (_q, opcoes, callback) =>{
   callback({docs:[{id:'e1',data:()=>({activityId:'at',turmaId:'t1',bimestre:'1',status:'entregue'})},{id:'e2',data:()=>({activityId:'at',turmaId:'t2',bimestre:1,status:'entregue'})},{id:'e3',data:()=>({activityId:'at',turmaId:'t1',bimestre:2,status:'entregue'})}]});return()=>{};
  },doc:()=>({}),setDoc:vi.fn(),getDoc:vi.fn(),serverTimestamp:()=>0,
 }));

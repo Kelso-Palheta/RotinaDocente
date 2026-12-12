@@ -1,9 +1,10 @@
 'use client';
+import { IndicadorEnvios, AtualizarEnvios } from '@/components/envios/IndicadorEnvios';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MODELOS_CENTRAL_DISPONIVEIS } from '@/dominio/formularios/modelosJogosEscolares';
 
-export function CentralAvaliacoes({ obterToken, obterHeaders }) {
+export function CentralAvaliacoes({ obterToken, obterHeaders, contaEnvios = null }) {
   const resolverHeaders = useCallback(
     async () => (obterHeaders ? obterHeaders() : { Authorization: `Bearer ${await obterToken()}` }),
     [obterHeaders, obterToken]
@@ -262,6 +263,7 @@ export function CentralAvaliacoes({ obterToken, obterHeaders }) {
 
       <section aria-label="Aplicações publicadas" className="space-y-3 rounded-3xl border border-[#E2D9F7] bg-white p-5">
         <h2 className="text-xl font-black text-[#25104A]">Aplicações publicadas</h2>
+        <AtualizarEnvios />
         {!aplicacoes.length ? (
           <p className="text-sm text-[#5B4B86]">Nenhuma aplicação publicada ainda.</p>
         ) : (
@@ -270,6 +272,7 @@ export function CentralAvaliacoes({ obterToken, obterHeaders }) {
               <article key={a.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E2D9F7] p-4">
                 <div className="min-w-0">
                   <h3 className="truncate font-bold text-[#25104A]">{a.titulo}</h3>
+                  <IndicadorEnvios conta={contaEnvios} recurso={{tipo:'formulario',id:a.id}} obterHeaders={resolverHeaders} />
                   <p className="text-xs text-[#5B4B86]">
                     {a.turmaNome} · {a.estadoEfetivo} · {a.totalDestinatariosOriginal} destinatários
                     {Number.isFinite(Number(a.prazoEmMs)) && Number(a.prazoEmMs) > 0

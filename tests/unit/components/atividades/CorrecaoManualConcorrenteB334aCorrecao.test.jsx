@@ -25,7 +25,7 @@ vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs', (
   doc: (_db, col, id) => ({ path: `${col}/${id}` }),
   serverTimestamp: () => 'SERVER_TS',
   setDoc: (...args) => state.setDoc(...args),
-  onSnapshot: (_q, cb) => {
+  onSnapshot: (_q, opcoes, cb) => {
     state.snapshotCb = cb;
     cb({
       docs: state.docs.map((d) => ({ id: d.id, data: () => ({ ...d }) })),

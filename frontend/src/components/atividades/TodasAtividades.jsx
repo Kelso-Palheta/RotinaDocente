@@ -1,5 +1,7 @@
 "use client";
 
+import { obterHeadersDocente } from '@/components/formularios/authDocenteCliente';
+import { IndicadorEnvios, AtualizarEnvios } from '@/components/envios/IndicadorEnvios';
 import { useState, useEffect } from 'react';
 import { AtividadePainel } from './AtividadePainel';
 import { AtividadeForm } from './AtividadeForm';
@@ -29,7 +31,7 @@ export const TodasAtividades = ({
   onRemoveAtv = () => {},
   onSetNota = () => {}
 }) => {
-  const { todasAtividades, loading, loadAllAtividades, createAtividade, deleteAtividade, entregasCounts, loadEntregasCounts } = useAtividadesHook;
+  const { todasAtividades, loading, loadAllAtividades, createAtividade, deleteAtividade } = useAtividadesHook;
   const [showForm, setShowForm] = useState(false);
   const [resumoSync, setResumoSync] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -40,12 +42,6 @@ export const TodasAtividades = ({
   useEffect(() => {
     loadAllAtividades();
   }, [loadAllAtividades]);
-
-  useEffect(() => {
-    if (todasAtividades.length > 0) {
-      loadEntregasCounts(todasAtividades.filter(a => !ehAtividadeRecuperacao(a)).map(a => a.id));
-    }
-  }, [todasAtividades, loadEntregasCounts]);
 
   const escopo = {
     ...(filtroTurma !== 'todas' ? { turmaId: filtroTurma } : {}),
@@ -101,6 +97,7 @@ export const TodasAtividades = ({
     <div>
       {useAtividadesHook.erro && <p role="alert" className="bg-[#F3EDFF] p-3 text-sm">{useAtividadesHook.erro} <button onClick={() => loadAllAtividades()} className="underline">Tentar carregar novamente</button></p>}
       {resumoSync && <p role="status" className="bg-[#F3EDFF] p-3 text-sm mb-3">{resumoSync}</p>}
+      <AtualizarEnvios />
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
           <h3 className="text-sm font-semibold text-[#25104A] uppercase tracking-wider">Todas as atividades</h3>
@@ -183,7 +180,7 @@ export const TodasAtividades = ({
             return (
               <button
                 key={atv.id}
-                onClick={() => setPainelAtividade(atv)}
+                onClick={() => atv.salaCodigo ? window.location.assign(`/aula-gamificada/sala/${encodeURIComponent(atv.salaCodigo)}`) : setPainelAtividade(atv)}
                 className="w-full text-left bg-white border border-[#E2D9F7] rounded-xl p-4 hover:border-[#B9A6EF] shadow-sm hover:shadow-md transition-all duration-300 group"
               >
                 <div className="flex items-start justify-between gap-3">
@@ -195,14 +192,10 @@ export const TodasAtividades = ({
                         {rotuloPeriodo(atv)}
                       </span>
                     </div>
+                    <IndicadorEnvios conta={user?.uid ? `${user.isDjango?'django':'firebase'}:${user.uid}` : null} recurso={atv.salaCodigo ? {tipo:'jogo',id:atv.salaCodigo} : {tipo:'atividade',id:atv.id,...(filtroTurma !== 'todas' ? {turmaId:filtroTurma} : {})}} obterHeaders={() => obterHeadersDocente(user)} />
                     <p className="text-xs text-[#6E5F94] mt-1">
                       Nota máx: {atv.notaMaxima?.toFixed?.(1)?.replace?.('.', ',') || atv.notaMaxima} &middot; Entrega: {prazo.toLocaleDateString('pt-BR')}
-                      {entregasCounts[atv.id] != null && (
-                        <span className={`ml-2 font-semibold ${entregasCounts[atv.id].pendentes > 0 ? 'text-[#6315D9]' : 'text-[#6315D9]'}`}>
-                          ({entregasCounts[atv.id].total} entrega{entregasCounts[atv.id].total !== 1 ? 's' : ''}
-                          {entregasCounts[atv.id].pendentes > 0 ? `, ${entregasCounts[atv.id].pendentes} pendente${entregasCounts[atv.id].pendentes !== 1 ? 's' : ''}` : ''})
-                        </span>
-                      )}
+
                     </p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {atv.turmaIds?.map((tid) => {

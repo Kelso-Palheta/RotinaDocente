@@ -1,5 +1,6 @@
 'use client';
 
+import { IndicadorEnvios, AtualizarEnvios } from '@/components/envios/IndicadorEnvios';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { EstadoVazio } from '@/components/ui/EstadoVazio';
@@ -30,6 +31,7 @@ export function PrepararSala({
   questaoIdsIniciais = [],
   planoInicial = null,
   obterToken,
+  contaEnvios = null,
   onSalaCriada,
 }) {
   const formId = useId();
@@ -1091,6 +1093,7 @@ export function PrepararSala({
 
       {/* Lista de salas existentes */}
       <div className="space-y-3">
+        <AtualizarEnvios />
         <h3 className="font-head text-lg font-black text-[#25104A]">
           Minhas salas ({salas.filter(s=>!ocultas.includes(s.codigo)).length})
         </h3>
@@ -1120,6 +1123,7 @@ export function PrepararSala({
                     </div>
                     <p className="text-xs font-bold">{sala.modoAplicacao === 'remota' ? 'Atividade remota · acesso pelo portal' : 'Sala ao vivo'}</p>
                     <h4 className="font-head text-lg font-black text-[#25104A]">{sala.titulo}</h4>
+                    <IndicadorEnvios conta={contaEnvios} recurso={{tipo:'jogo',id:sala.codigo}} obterToken={obterToken} />
                     <p className="text-xs font-semibold text-[#5B4B86]">
                       {modInfo.nome} · {(sala.questaoIds || []).length} questões · {sala.tempoSegundos || 60}s/rodada
                     </p>

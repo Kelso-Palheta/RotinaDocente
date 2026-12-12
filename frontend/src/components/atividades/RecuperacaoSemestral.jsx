@@ -1,5 +1,7 @@
 "use client";
 
+import { obterHeadersDocente } from '@/components/formularios/authDocenteCliente';
+import { IndicadorEnvios, AtualizarEnvios } from '@/components/envios/IndicadorEnvios';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   listConjuntosRecuperacao,
@@ -484,10 +486,12 @@ export function RecuperacaoSemestral({ user, turmas = [], ano, useAtividadesHook
           )}
 
           <div className="space-y-2">
+            <AtualizarEnvios />
             {detalheVisivel.atividades.map(atividade => (
               <div key={atividade.id} className="flex flex-wrap items-center justify-between gap-2 border border-[#e2d9f7] rounded-xl p-3">
                 <div>
                   <p className="text-sm font-semibold text-[#25104a]">{atividade.titulo}</p>
+                  <IndicadorEnvios conta={user?.uid ? `${user.isDjango?'django':'firebase'}:${user.uid}` : null} recurso={{tipo:'atividade',id:atividade.id,turmaId:detalheVisivel.conjunto.turmaId}} obterHeaders={() => obterHeadersDocente(user)} />
                   <p className="text-xs text-[#5b4b86]">Vale até {pontos(atividade.notaMaxima)} · entrega em {formatarDataEntrega(atividade.dataEntrega, { vazio: 'data não informada' })} · {atividade.status}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">

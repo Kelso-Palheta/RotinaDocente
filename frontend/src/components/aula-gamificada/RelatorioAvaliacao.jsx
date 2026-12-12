@@ -1,5 +1,6 @@
 'use client';
 
+import { ConsultaEnviosConcluida } from '@/components/envios/IndicadorEnvios';
 import React, { useState } from 'react';
 import { jsPDF } from 'jspdf';
 import { gerarCsvRelatorio } from '@/dominio/aula-gamificada/avaliacao';
@@ -14,6 +15,7 @@ export default function RelatorioAvaliacao({
   codigo,
   relatorioInicial = null,
   obterToken,
+  contaEnvios = null,
 }) {
   const [relatorio, setRelatorio] = useState(relatorioInicial);
   const [carregando, setCarregando] = useState(false);
@@ -255,6 +257,7 @@ export default function RelatorioAvaliacao({
 
   return (
     <section className="rounded-3xl border-2 border-[#6315D9] bg-white p-5 sm:p-6 space-y-5 text-[#25104A]">
+      <ConsultaEnviosConcluida conta={contaEnvios} recurso={{tipo:'jogo',id:codigo}} pronto={Boolean(relatorio) && !carregando && !erro} obterToken={obterToken} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">

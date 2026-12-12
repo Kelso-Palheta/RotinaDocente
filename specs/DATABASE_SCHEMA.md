@@ -213,3 +213,7 @@ Adendo autorizado: `FORMULARIOS_NOTA_CALCULADA_SPEC.md`. Nota configurável apen
 
 ## Publicação incremental no Portal — 04/12/2026
 Sem coleção nova. Boletim individual em `professores/{uid}/notasAluno/v2_{base64url([turmaId,alunoId])}`. Comparação usa conteúdo acadêmico efetivo privado+legado; gravação parcial preserva outros períodos. Registro de acesso existente e boletim são gravados na mesma transação somente se houver alteração acadêmica. `atualizadoEm` não muda no-op. Não copiar Diário completo nem notas de colegas ao boletim. Fonte canônica apenas lida; metadados de publicação do Diário só são salvos pelo cliente quando ao menos um aluno foi publicado.
+
+## Marcadores de consulta dos envios (11/12/2026)
+
+`professores/{uid}/enviosVistos/{sha256(tipo,id,turmaId?)}` contém somente `{corte: epochMs}`. A aplicação grava pelo serviço autenticado; isolamento entre contas preservado pelas regras existentes. Não contém respostas ou notas. Transação evita regressão e gravação repetida. Agregações COUNT usam os timestamps existentes. Dois índices de entregas: activityId/submittedAt e activityId/turmaId/submittedAt. Cache de60s e lotes reduzem consultas; sem novos listeners/polling nos cards.

@@ -1,5 +1,6 @@
 'use client';
 
+import { IndicadorEnvios, AtualizarEnvios } from '@/components/envios/IndicadorEnvios';
 import React, { useState } from 'react';
 import { listarAvaliacoes } from './api';
 
@@ -9,6 +10,7 @@ export default function HistoricoAvaliacoes({
   dadosIniciais = null,
   onAbrirRelatorio,
   obterToken,
+  contaEnvios = null,
 }) {
   const [itens, setItens] = useState(dadosIniciais?.itens || []);
   const [totalFiltrado, setTotalFiltrado] = useState(dadosIniciais?.totalFiltrado ?? 0);
@@ -163,6 +165,7 @@ export default function HistoricoAvaliacoes({
 
       {erro && <p role="alert" className="text-xs font-bold text-red-700">{erro}</p>}
 
+      <AtualizarEnvios />
       {itens.length === 0 ? (
         <p className="text-sm text-[#5B4B86]">Nenhuma sala encontrada para os filtros selecionados.</p>
       ) : (
@@ -181,6 +184,7 @@ export default function HistoricoAvaliacoes({
                   <span className="text-xs font-bold text-[#5B4B86]">{item.modalidade}</span>
                 </div>
                 <strong className="block text-sm font-black">{item.titulo}</strong>
+                <IndicadorEnvios conta={contaEnvios} recurso={{tipo:"jogo",id:item.codigo}} obterToken={obterToken} />
               </div>
               <button
                 type="button"

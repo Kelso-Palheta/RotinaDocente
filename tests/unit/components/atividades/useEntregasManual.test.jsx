@@ -6,7 +6,7 @@ vi.mock('@/lib/firebase',()=>({db:{}}));
 vi.mock('@/lib/auth-context',()=>({useOptionalAuth:()=>({})}));
 vi.mock('@/infraestrutura/ai/sessaoClienteIA',()=>({obterContaAtualIA:()=>'firebase:prof-teste'}));
 vi.mock('@/utils/atividades/correcaoIA',()=>({corrigirAtividade:vi.fn(async()=>({notaFinal:1,notaIA:1,feedback:'Feedback novo IA',criterios:[],modelo:'gemini'})),detectarRespostasSimilares:vi.fn(()=>({clusters:[],penalizados:new Set()}))}));
-vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()=>({collection:()=>({}),query:()=>({}),where:()=>({}),onSnapshot:(_q,callback)=>{callback({docs:mock.docs.map(d=>({id:d.id,data:()=>d}))});return()=>{};},doc:(_db,...parts)=>({path:parts.join('/')}),setDoc:mock.setDoc,serverTimestamp:()=>123}));
+vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs',()=>({collection:()=>({}),query:()=>({}),where:()=>({}),onSnapshot: (_q, opcoes, callback) =>{callback({docs:mock.docs.map(d=>({id:d.id,data:()=>d}))});return()=>{};},doc:(_db,...parts)=>({path:parts.join('/')}),setDoc:mock.setDoc,serverTimestamp:()=>123}));
 beforeEach(()=>{vi.clearAllMocks();mock.docs=[{id:'e',activityId:'at',alunoId:'a',turmaId:'t',bimestre:3,status:'entregue'}];});
 afterEach(cleanup);
 it('salva manual sem chamar IA, persiste feedback e notifica apenas aluno do escopo',async()=>{

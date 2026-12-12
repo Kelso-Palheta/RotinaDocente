@@ -239,21 +239,21 @@ export function useEntregas(activityId, onNotaChanged, { turmaId, bimestre } = {
     if (!activityId) return;
     let ativo = true;
     const q = query(collection(db, 'entregas'), where('activityId', '==', activityId));
-    const unsub = onSnapshot(q, (snap) => {
+    const unsub = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
       if (!ativo) return;
       const lista = snap.docs.map(d => ({ ...d.data(), id: d.id }));
       snapshotBrutoRef.current = { activityId, entregas: lista };
-      setSnapshot({ activityId, entregas: lista, erro: '' });
+      setSnapshot({ activityId, authSignal, confirmadas: snap.metadata?.fromCache === false && snap.metadata?.hasPendingWrites === false, entregas: lista, erro: '' });
     }, error => {
       if (!ativo) return;
       snapshotBrutoRef.current = { activityId, entregas: [] };
-      setSnapshot({ activityId, entregas: [], erro: error.message || 'Erro ao carregar entregas.' });
+      setSnapshot({ activityId, authSignal, entregas: [], erro: error.message || 'Erro ao carregar entregas.' });
     });
     return () => {
       ativo = false;
       unsub();
     };
-  }, [activityId]);
+  }, [activityId, authSignal]);
 
   const invalidarOperacaoIAParaEntrega = useCallback((entregaIdAlvo) => {
     const ativa = operacaoAtivaRef.current;
@@ -486,5 +486,5 @@ export function useEntregas(activityId, onNotaChanged, { turmaId, bimestre } = {
   const similaridades = deteccaoSimilaridade.clusters || [];
   const gruposSimilaridade = deteccaoSimilaridade.grupos || [];
 
-  return { entregas, corrigindo, erro, similaridades, gruposSimilaridade, overrideNota, corrigirEntrega, corrigirManualmente };
+  return { entregas, carregadas: snapshot.activityId === activityId && snapshot.authSignal === authSignal && snapshot.confirmadas === true && !snapshot.erro, corrigindo, erro, similaridades, gruposSimilaridade, overrideNota, corrigirEntrega, corrigirManualmente };
 }

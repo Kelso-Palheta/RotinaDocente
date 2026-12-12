@@ -13,7 +13,7 @@ vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs', (
   collection: () => ({}), query: () => ({}), where: () => ({}),
   doc: (_db, col, id) => ({ path: `${col}/${id}` }), serverTimestamp: () => 1,
   setDoc: (...args) => state.setDoc(...args),
-  onSnapshot: (_q, cb) => { state.snapshot = cb; return () => {}; },
+  onSnapshot: (_q, opcoes, cb) => { state.snapshot = cb; return () => {}; },
 }));
 import { useEntregas } from '@/hooks/atividades/useEntregas';
 

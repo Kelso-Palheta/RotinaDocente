@@ -31,7 +31,7 @@ vi.mock('../../../../frontend/node_modules/firebase/firestore/dist/index.mjs', (
   doc: (_db, col, id) => ({ path: `${col}/${id}` }),
   serverTimestamp: () => 'SERVER_TS',
   setDoc: (...args) => state.setDoc(...args),
-  onSnapshot: (q, onData) => {
+  onSnapshot: (q, opcoes, onData) => {
     state.snapCallback = onData;
     const actId = q?.filter?.value;
     const docs = state.docsByActivity[actId] || [];

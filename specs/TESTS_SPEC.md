@@ -1165,3 +1165,6 @@ Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários disti
 
 ## Recuperação — publicação exclusiva no Portal (11/12/2026)
 Contrato `RECUPERACAO_PUBLICACAO_PORTAL_SPEC.md`. Testes novos: `recuperacao_publicacao_portal.test.js` (serviço transacional), `recuperacao_publicacao_http.test.js` (HTTP autenticado), `PublicarRecuperacaoPortal.test.jsx` (prévia, seleção e confirmação explícita). Preservar bimestres/outro semestre, zero, origem efetiva, idempotência, conflitos e isolamento.
+
+## Cards — novos envios (11/12/2026)
+Contrato `NOVOS_ENVIOS_CARDS_SPEC.md`; novos testes de serviço, transporte agregado/índices e componentes verificam contagem por conta/recurso/recorte, chegada após corte, confirmação após consulta, zero/falha, cache/lotes e isolamento. Nenhuma escrita acadêmica.

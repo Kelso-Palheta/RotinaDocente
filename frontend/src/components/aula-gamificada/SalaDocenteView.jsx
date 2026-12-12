@@ -634,7 +634,7 @@ function SalaDocenteConectada({ codigo, uid, obterToken, projecao }) {
             )}
 
             {!projecao && (fase === 'encerrada' || mostrarRelatorioParcial) && (
-              <RelatorioAvaliacao codigo={codigo} obterToken={obterToken} />
+              <RelatorioAvaliacao contaEnvios={`firebase:${uid}`} codigo={codigo} obterToken={obterToken} />
             )}
 
             {/* FASE: RANKING OU ENCERRADA */}

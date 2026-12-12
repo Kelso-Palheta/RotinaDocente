@@ -27,5 +27,5 @@ export default function PaginaAvaliacoes() {
     );
   }
 
-  return <CentralAvaliacoes key={uid} obterToken={obterToken} obterHeaders={obterHeaders} />;
+  return <CentralAvaliacoes contaEnvios={`${user.isDjango?'django':'firebase'}:${uid}`} key={uid} obterToken={obterToken} obterHeaders={obterHeaders} />;
 }

@@ -317,3 +317,7 @@ Contrato: `ENVIO_DIARIO_INCREMENTAL_SPEC.md`. Relatório privado dos jogos remot
 
 ## Recuperação — publicação exclusiva no Portal (11/12/2026)
 `POST /api/recuperacao/publicacao` exige Bearer Firebase docente verificado/revogação e origem da mutação válida; corpo máximo 32KiB. `{acao:'previa',conjuntoId}` retorna `{turmaId,turmaNome,anoLetivo,semestre,versao,alunos:[{alunoId,nome,nota,publicada,status}],hash}`; status `pendente | sem_alteracao | alterada`. A prévia não grava. `{acao:'publicar',conjuntoId,hash,selecionados:[alunoId]}` confirma apenas as recuperações selecionadas, revalidando fonte/publicado/contexto; retorna `{publicados,semAlteracao,semestre,resultados}`. Sem notas no corpo; origem numérica exclusiva do Diário. 400 seleção/corpo inválido; 401 sessão; 403 origem/alvo; 404 conjunto; 409 contexto/prévia obsoleta; 413 limite; 422 nota ausente/inválida. Não altera bimestres, outro semestre, acessos, Diário ou notas de terceiros. Contrato: `RECUPERACAO_PUBLICACAO_PORTAL_SPEC.md`.
+
+## Resumo de novos envios (11/12/2026)
+
+POST `/api/envios/resumo`: autenticação docente Firebase/Django, origem local, corpo até16KiB, resposta privada sem cache. `listar` recebe até40 recursos `{tipo,id,turmaId?}`; retorna UID e estado/total/novos/corte por recurso. `visto` recebe recurso e corte observado válido; atualiza marcador monotonicamente após verificar propriedade. Falha individual nunca equivale a zero. Ver NOVOS_ENVIOS_CARDS_SPEC.md.
