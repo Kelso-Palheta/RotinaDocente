@@ -18,6 +18,9 @@ function defaultLocalDatetime(dias = 7) {
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
+const aplicacaoAtiva = ap => Boolean(ap?.reaberturaAtiva) || (ap?.estadoEfetivo || ap?.estado || 'aberta') === 'aberta';
+const estadoPublicacao = ap => ap?.reaberturaAtiva ? 'reaberta para pendentes' : ap?.estadoEfetivo || ap?.estado || 'aberta';
+
 export function PublicarFormulario({
   formId,
   revisao,
@@ -72,9 +75,8 @@ export function PublicarFormulario({
     const mapa = new Map();
     for (const ap of aplicacoesExistentes || []) {
       if (!ap?.turmaId) continue;
-      const estado = ap.estadoEfetivo || ap.estado || 'aberta';
       const atual = mapa.get(ap.turmaId);
-      if (!atual || (estado === 'aberta' && (atual.estadoEfetivo || atual.estado) !== 'aberta')) {
+      if (!atual || (aplicacaoAtiva(ap) && !aplicacaoAtiva(atual))) {
         mapa.set(ap.turmaId, ap);
       }
     }
@@ -85,7 +87,7 @@ export function PublicarFormulario({
     if (!turmaEfetiva) return null;
     return (
       (aplicacoesExistentes || []).find(
-        (ap) => ap?.turmaId === turmaEfetiva && (ap.estadoEfetivo || ap.estado || 'aberta') === 'aberta'
+        (ap) => ap?.turmaId === turmaEfetiva && aplicacaoAtiva(ap)
       ) || null
     );
   }, [aplicacoesExistentes, turmaEfetiva]);
@@ -226,7 +228,7 @@ export function PublicarFormulario({
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {aplicacoesExistentes.map((ap) => {
-              const estado = ap.estadoEfetivo || ap.estado || 'aberta';
+              const estado = estadoPublicacao(ap);
               return (
                 <div
                   key={ap.id}
@@ -286,7 +288,7 @@ export function PublicarFormulario({
             <option value="">Selecione a turma</option>
             {turmas.map((t) => {
               const apTurma = resumoPorTurma.get(t.id);
-              const estado = apTurma ? apTurma.estadoEfetivo || apTurma.estado || 'aberta' : '';
+              const estado = apTurma ? estadoPublicacao(apTurma) : '';
               return (
                 <option key={t.id} value={t.id}>
                   {t.nome}

@@ -64,7 +64,23 @@ export function classificarSituacaoAluno(
     return 'enviada';
   }
   if (destinatario?.revogado) return 'revogada';
-  if (aplicacaoEncerrada(aplicacao, agoraMs)) return 'encerrada';
+  if (aplicacaoEncerrada(aplicacaoParaDestinatario(aplicacao, destinatario, agoraMs), agoraMs)) return 'encerrada';
   if (rascunho) return 'rascunho';
   return 'pendente';
+}
+
+/** Resumo docente; não concede acesso geral aos alunos. */
+export function reaberturaAtiva(aplicacao, agoraMs = Date.now()) {
+  return aplicacao?.estado !== 'arquivada' &&
+    Number.isSafeInteger(aplicacao?.reaberturaAteEmMs) && aplicacao.reaberturaAteEmMs > agoraMs;
+}
+
+/** Exceção individual. A aplicação e seu prazo original permanecem imutáveis. */
+export function aplicacaoParaDestinatario(aplicacao, destinatario, agoraMs = Date.now()) {
+  const excecao = destinatario?.reabertura;
+  if (!aplicacao || aplicacao.estado === 'arquivada' || destinatario?.revogado || destinatario?.enviadoEmMs ||
+      !excecao || excecao.geracao !== (aplicacao.geracaoAcesso || 0) ||
+      !Number.isSafeInteger(excecao.prazoEmMs) || excecao.prazoEmMs <= agoraMs) return aplicacao;
+  return { ...aplicacao, estado: 'aberta', prazoOriginalEmMs: aplicacao.prazoEmMs,
+    prazoEmMs: excecao.prazoEmMs, reaberta: true };
 }

@@ -2,6 +2,7 @@
 import { ConsultaEnviosConcluida } from '@/components/envios/IndicadorEnvios';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ReabrirFormularioPendentes } from './ReabrirFormularioPendentes';
 import { TabelaNotas } from './TabelaNotas';
 import { RendererFormulario } from './RendererFormulario';
 import { ConfiguracaoNota, ResultadoNota } from './CalculoNota';
@@ -312,7 +313,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, contaEnv
           <button type="button" onClick={carregar} disabled={carregando} className="min-h-11 rounded-xl border border-[#E2D9F7] bg-white px-4 py-2 text-xs font-bold">
             {carregando ? 'Atualizando lista…' : 'Atualizar lista'}
           </button>
-          {dados?.aplicacao?.estadoEfetivo === 'aberta' && (
+          {(dados?.aplicacao?.estadoEfetivo === 'aberta' || dados?.aplicacao?.reaberturaAtiva) && (
             <button type="button" onClick={encerrar} disabled={ocupado} className="min-h-11 rounded-xl bg-red-700 px-4 py-2 text-xs font-bold text-white">
               Encerrar aplicação
             </button>
@@ -338,7 +339,7 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, contaEnv
           <section className="rounded-3xl border border-[#E2D9F7] bg-white p-5">
             <h1 className="text-2xl font-black text-[#25104A]">{dados.aplicacao.titulo}</h1>
             <p className="mt-1 text-xs text-[#5B4B86]">
-              {dados.aplicacao.turmaNome} · Estado: {dados.aplicacao.estadoEfetivo} · Total histórico: {dados.contagens.totalHistorico} · Ativos: {dados.contagens.ativos}
+              {dados.aplicacao.turmaNome} · Estado: {dados.aplicacao.estadoEfetivo} {dados.aplicacao.reaberturaAtiva ? `· Reaberta para pendentes até ${new Date(dados.aplicacao.reaberturaAteEmMs).toLocaleString('pt-BR')}` : ''} · Total histórico: {dados.contagens.totalHistorico} · Ativos: {dados.contagens.ativos}
             </p>
             <div className="mt-4 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-2xl bg-green-50 p-3">
@@ -356,6 +357,11 @@ export function AcompanhamentoAplicacao({ aplicacaoId, contaUid = null, contaEnv
             </div>
           </section>
 
+          <ReabrirFormularioPendentes key={`reabrir::${chaveAtual}::${dados.aplicacao.revisao}`} dados={dados} obterHeaders={resolverHeaders} ocupado={ocupado || carregando} onReabrir={async () => {
+            const contexto = contextoSeqRef.current;
+            await carregar();
+            if (vivoRef.current && contextoSeqRef.current === contexto) setAviso('Reabertura registrada para os pendentes selecionados. Respostas e notas preservadas.');
+          }} />
           <ConfiguracaoNota key={`${chaveAtual}::${dados.aplicacao.revisao}`} aplicacao={dados.aplicacao} versao={dados.versao} obterHeaders={resolverHeaders} onSalvar={aplicacao => {
             detalheSeqRef.current += 1;
             setDados(atual => ({ ...atual, aplicacao: { ...atual.aplicacao, ...aplicacao } }));

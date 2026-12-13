@@ -176,6 +176,9 @@ export function FormularioAluno({ aplicacaoId }) {
         </section>
       )}
 
+      {dados.aplicacao.reaberta && !enviado && <section role="status" className="rounded-2xl bg-[#F3EDFF] p-4 font-bold text-[#25104A]">
+        Formulário reaberto para você até {new Date(dados.aplicacao.prazoEmMs).toLocaleString('pt-BR')}. Continue suas respostas salvas e envie antes do novo prazo.
+      </section>}
       {encerrado && !enviado && (
         <section role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">
           Esta avaliação foi encerrada e não aceita novos envios.

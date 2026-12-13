@@ -50,7 +50,7 @@ export function TabelaNotas({ dados, obterHeaders, onAbrir, onRevogar, ocupado =
         <thead><tr><th scope="col" className="p-3">Aluno</th><th scope="col" className="p-3">Situação</th><th scope="col" className="p-3">Nota</th><th scope="col" className="p-3">Ações</th></tr></thead>
         <tbody>{dados.destinatarios.map(d => <tr key={d.destId} className="border-t border-[#F0EAFC]">
           <td className="p-3 font-bold text-[#25104A]">{d.alunoNome || d.alunoId}</td>
-          <td className="p-3">{d.enviado ? 'Enviado' : d.revogado ? 'Revogado' : d.elegivelAtual ? 'Pendente' : 'Indisponível'}</td>
+          <td className="p-3">{d.enviado ? 'Enviado' : d.revogado ? 'Revogado' : d.elegivelAtual ? 'Pendente' : 'Indisponível'}{d.prazoReaberturaEmMs && <p className="mt-1 text-xs font-bold">Reaberto até {new Date(d.prazoReaberturaEmMs).toLocaleString('pt-BR')}</p>}</td>
           <td className="whitespace-nowrap p-3 font-bold">{notaTexto(d)}</td>
           <td className="p-3">{d.enviado ? <button type="button" disabled={ocupado} onClick={() => onAbrir(d.destId)} className="rounded-xl bg-[#F3EDFF] px-3 py-2 text-xs font-bold text-[#6315D9]">Ver resposta</button> : !d.revogado && <button type="button" disabled={ocupado} onClick={() => onRevogar(d.destId)} className="rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-red-700">Revogar</button>}</td>
         </tr>)}</tbody>

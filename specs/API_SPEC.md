@@ -321,3 +321,6 @@ Contrato: `ENVIO_DIARIO_INCREMENTAL_SPEC.md`. Relatório privado dos jogos remot
 ## Resumo de novos envios (11/12/2026)
 
 POST `/api/envios/resumo`: autenticação docente Firebase/Django, origem local, corpo até16KiB, resposta privada sem cache. `listar` recebe até40 recursos `{tipo,id,turmaId?}`; retorna UID e estado/total/novos/corte por recurso. `visto` recebe recurso e corte observado válido; atualiza marcador monotonicamente após verificar propriedade. Falha individual nunca equivale a zero. Ver NOVOS_ENVIOS_CARDS_SPEC.md.
+
+## Reabertura de formulários para pendentes — 12/12/2026
+POST `/api/formularios/aplicacoes/[id]/reabrir`: docente proprietário, origem validada, resposta privada sem cache. Corpo: `expectedRevision`, `requestId`, `destIds` (1–400 IDs canônicos únicos), `prazoEmMs` futuro. Confirmação transacional; conflito409, entrada inválida422. Replay idêntico retorna recibo sem escrita, mesmo após prazo. Ver `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`.

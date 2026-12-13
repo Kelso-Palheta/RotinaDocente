@@ -105,6 +105,10 @@ export function criarHandlerFormularios({ autenticar, service }) {
 
 export function criarHandlerAplicacoes({ autenticar, service }) {
   return {
+    reabrir: (req, id) => executarComSeguranca(req, {
+      metodo: 'POST', mutacao: true, autenticar,
+      acao: async (ator, body) => ({ data: await service.reabrir(ator, id, body) }),
+    }),
     notas: (req, id) => executarComSeguranca(req, {
       metodo: 'GET', autenticar,
       acao: async ator => { const u = new URL(req.url); return { data: await service.listarNotas(ator, id, {

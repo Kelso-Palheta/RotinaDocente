@@ -1,7 +1,10 @@
+import { reabrirPendentes } from './ReaberturaFormularioService';
 import { configurarNota, calcularNota } from '@/dominio/formularios/nota';
 import crypto from 'node:crypto';
 import {
   estadoEfetivoAplicacao,
+  aplicacaoParaDestinatario,
+  reaberturaAtiva,
   falhaFormulario,
   idEstavelValido,
   LIMITE_PAGINACAO_MAX,
@@ -51,6 +54,7 @@ export class AplicacoesService {
         revisao: a.revisao || 1,
         totalDestinatariosOriginal: a.totalDestinatariosOriginal || 0,
         publicadoEmMs: a.publicadoEmMs || 0,
+        ...(reaberturaAtiva(a, agora) ? { reaberturaAtiva: true, reaberturaAteEmMs: a.reaberturaAteEmMs } : {}),
       })),
       proximoCursor,
     };
@@ -93,6 +97,7 @@ export class AplicacoesService {
         reciboId: d.reciboId || null,
         revogado: Boolean(d.revogado),
         elegivelAtual,
+        ...(elegivelAtual && aplicacaoParaDestinatario(ap, d, this.agora()).reaberta ? { prazoReaberturaEmMs: d.reabertura.prazoEmMs } : {}),
       };
     });
 
@@ -100,6 +105,7 @@ export class AplicacoesService {
       aplicacao: {
         ...ap,
         estadoEfetivo: estadoEfetivoAplicacao(ap, this.agora()),
+        reaberturaAtiva: reaberturaAtiva(ap, this.agora()),
       },
       versao,
       contagens: {
@@ -198,6 +204,10 @@ export class AplicacoesService {
     return { respostas: itens.map(comNota), proximoCursor };
   }
 
+  async reabrir(ator, aplicacaoId, body) {
+    return reabrirPendentes(this, ator, aplicacaoId, body);
+  }
+
   async encerrar(ator, aplicacaoId, body = {}) {
     const uid = exigirProfessor(ator);
     const id = idEstavelValido(aplicacaoId, 'Identificador da aplicação');
@@ -228,6 +238,8 @@ export class AplicacoesService {
       const atualizada = {
         ...ap,
         estado: 'encerrada',
+        geracaoAcesso: (ap.geracaoAcesso || 0) + 1,
+        reaberturaAteEmMs: null,
         encerradoEmMs: agora,
         revisao: expectedRevision + 1,
       };

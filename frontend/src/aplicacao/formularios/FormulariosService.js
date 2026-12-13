@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   estadoEfetivoAplicacao,
+  reaberturaAtiva,
   falhaFormulario,
   idEstavelValido,
   LIMITE_DESTINATARIOS,
@@ -234,7 +235,7 @@ export class FormulariosService {
 
       if (body?.bloquearDuplicataAberta === true) {
         const anteriores = await this.store.listarAplicacoesFormulario(uid, id, turmaId, tx);
-        if (anteriores.some(ap => estadoEfetivoAplicacao(ap, agora) === 'aberta')) {
+        if (anteriores.some(ap => (estadoEfetivoAplicacao(ap, agora) === 'aberta' || reaberturaAtiva(ap, agora)))) {
           throw falhaFormulario(
             409,
             'Já existe uma aplicação aberta deste formulário para esta turma. Acompanhe ou encerre a aplicação atual antes de publicar outra.'

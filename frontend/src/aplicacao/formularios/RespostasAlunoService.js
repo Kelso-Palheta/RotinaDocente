@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {
   aplicacaoEncerrada,
+  aplicacaoParaDestinatario,
   classificarSituacaoAluno,
   estadoEfetivoAplicacao,
   falhaFormulario,
@@ -39,6 +40,7 @@ function dtoAplicacaoAluno(ap, situacao, agoraMs) {
     evento: ap.evento || '',
     turmaNome: ap.turmaNome || '',
     prazoEmMs: ap.prazoEmMs,
+    ...(ap.reaberta ? { reaberta: true, prazoOriginalEmMs: ap.prazoOriginalEmMs } : {}),
     estadoEfetivo: estadoEfetivoAplicacao(ap, agoraMs),
     situacao,
     origem: 'central_formularios',
@@ -241,7 +243,7 @@ export class RespostasAlunoService {
         { aplicacao: ap, destinatario: dest, resposta: null, rascunho },
         agoraMs
       );
-      cards.push(dtoAplicacaoAluno(ap, situacao, agoraMs));
+      cards.push(dtoAplicacaoAluno(aplicacaoParaDestinatario(ap, dest, agoraMs), situacao, agoraMs));
     }
 
     let proximoCursor = null;
@@ -283,7 +285,7 @@ export class RespostasAlunoService {
     );
 
     return {
-      aplicacao: dtoAplicacaoAluno(ap, situacao, agoraMs),
+      aplicacao: dtoAplicacaoAluno(aplicacaoParaDestinatario(ap, dest, agoraMs), situacao, agoraMs),
       formulario: dtoVersaoPublica(versao),
       rascunho: rascunho
         ? {
@@ -314,10 +316,10 @@ export class RespostasAlunoService {
 
     return this.store.runTransaction(async (tx) => {
       const ap = await this.store.ler(this.store.doc(`aplicacoesFormularios/${id}`), tx);
-      const { destId } = await this._validarElegibilidade(loginKey, ap, tx);
+      const { destId, dest } = await this._validarElegibilidade(loginKey, ap, tx);
       return executarComResponsavelConsumo(ap.ownerUid, async () => {
         if (ap.versaoId !== versaoId) throw falhaFormulario(409, 'Versão divergente da aplicação.');
-        if (aplicacaoEncerrada(ap, this.agora())) {
+        if (aplicacaoEncerrada(aplicacaoParaDestinatario(ap, dest, this.agora()), this.agora())) {
           throw falhaFormulario(409, 'Esta aplicação já foi encerrada.');
         }
 
@@ -398,7 +400,7 @@ export class RespostasAlunoService {
         }
 
         const agoraMs = this.agora();
-        if (aplicacaoEncerrada(ap, agoraMs)) {
+        if (aplicacaoEncerrada(aplicacaoParaDestinatario(ap, dest, agoraMs), agoraMs)) {
           throw falhaFormulario(409, 'O prazo desta aplicação já encerrou.');
         }
 

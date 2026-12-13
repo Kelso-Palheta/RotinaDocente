@@ -723,3 +723,6 @@ Adendo autorizado: `JOGOS_REMOTOS_NOTAS_PARCIAIS_SPEC.md`. Revisão e envio expl
 
 ## Envio incremental ao Diário — 08/12/2026
 Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários distinguem já enviados/sem alteração de mudanças, evitam regravações e confirmam somente submissões elegíveis. Preservar zero, edição manual, snapshots, histórico, contexto e testes existentes; validar write-count com dados sintéticos.
+
+## Reabertura de formulários para pendentes — 12/12/2026
+Exceção individual de prazo autorizada em `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`. Somente destinatários originais pendentes e elegíveis podem continuar; já enviados são imutáveis. Encerrar invalida exceções anteriores. Reabertura não recria formulário, não apaga rascunhos e não altera/lança/publica notas.

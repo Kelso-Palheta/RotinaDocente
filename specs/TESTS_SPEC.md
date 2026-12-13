@@ -1168,3 +1168,6 @@ Contrato `RECUPERACAO_PUBLICACAO_PORTAL_SPEC.md`. Testes novos: `recuperacao_pub
 
 ## Cards — novos envios (11/12/2026)
 Contrato `NOVOS_ENVIOS_CARDS_SPEC.md`; novos testes de serviço, transporte agregado/índices e componentes verificam contagem por conta/recurso/recorte, chegada após corte, confirmação após consulta, zero/falha, cache/lotes e isolamento. Nenhuma escrita acadêmica.
+
+## Formulários — reabertura para pendentes (12/12/2026)
+Contrato `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`: testes novos `formularios_reabertura_pendentes`, `formularios_reabertura_prazo`, `formularios_reabertura_limites`, `ReabrirFormularioPendentes`, `FormularioReaberturaContexto`, `PublicarFormularioReabertura` e emulador real. Cobrir prazo individual no Portal/rascunho/envio, seleção pendente, preservação integral, revogação/geração/encerramento, idempotência, concorrência e isolamento. Não alterar testes existentes nem reabrir dados reais para homologação.

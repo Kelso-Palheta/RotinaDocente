@@ -217,3 +217,6 @@ Sem coleção nova. Boletim individual em `professores/{uid}/notasAluno/v2_{base
 ## Marcadores de consulta dos envios (11/12/2026)
 
 `professores/{uid}/enviosVistos/{sha256(tipo,id,turmaId?)}` contém somente `{corte: epochMs}`. A aplicação grava pelo serviço autenticado; isolamento entre contas preservado pelas regras existentes. Não contém respostas ou notas. Transação evita regressão e gravação repetida. Agregações COUNT usam os timestamps existentes. Dois índices de entregas: activityId/submittedAt e activityId/turmaId/submittedAt. Cache de60s e lotes reduzem consultas; sem novos listeners/polling nos cards.
+
+## Exceções de prazo dos formulários — 12/12/2026
+`aplicacoesFormularios/{id}` mantém estado/prazo originais, acrescentando `geracaoAcesso` (padrão implícito0) e `reaberturaAteEmMs` (resumo máximo). Cada destinatário selecionado recebe `reabertura: {prazoEmMs,geracao,liberadoEmMs}`. Encerrar incrementa geração e limpa resumo; exceções antigas deixam de autorizar. Operação privada em `operacoes/{requestId}` com hash/resultado e evento de auditoria. Não muda snapshot, rascunhos, respostas, recibos de envio, notas ou Diário. Nenhum índice ou migração adicional.

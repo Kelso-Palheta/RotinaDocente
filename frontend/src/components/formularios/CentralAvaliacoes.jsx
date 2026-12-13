@@ -274,7 +274,7 @@ export function CentralAvaliacoes({ obterToken, obterHeaders, contaEnvios = null
                   <h3 className="truncate font-bold text-[#25104A]">{a.titulo}</h3>
                   <IndicadorEnvios conta={contaEnvios} recurso={{tipo:'formulario',id:a.id}} obterHeaders={resolverHeaders} />
                   <p className="text-xs text-[#5B4B86]">
-                    {a.turmaNome} · {a.estadoEfetivo} · {a.totalDestinatariosOriginal} destinatários
+                    {a.turmaNome} · {a.estadoEfetivo}{a.reaberturaAtiva ? ` · Reaberta para pendentes até ${new Date(a.reaberturaAteEmMs).toLocaleString('pt-BR')}` : ''} · {a.totalDestinatariosOriginal} destinatários
                     {Number.isFinite(Number(a.prazoEmMs)) && Number(a.prazoEmMs) > 0
                       ? ` · Prazo: ${new Date(a.prazoEmMs).toLocaleString('pt-BR', {
                           day: '2-digit',
