@@ -1,5 +1,6 @@
+import { criarLinhasCaderneta } from './caderneta-dados';
 import { ROTULOS_APROVACAO } from '@/dominio/diario/aprovacao';
-import { calcDesempenhoAnual, fmt, titleCase } from "@/utils/diario/calculos";
+import { fmt, titleCase } from "@/utils/diario/calculos";
 export { generateRelatorioBimestrePDF, exportBimestreCSV } from './bimestre-export';
 
 /**
@@ -64,15 +65,17 @@ export const generateCadernetaPDF = async (turma, professorNome = "Professor(a)"
   // ── TABELA DE RENDIMENTO ──
   const cols = [
     { label: "Nº / NOME DO ESTUDANTE", w: 75, align: "left" },
-    { label: "1º BIM", w: 18, align: "center" },
-    { label: "2º BIM", w: 18, align: "center" },
-    { label: "1º SEM", w: 20, align: "center" },
-    { label: "3º BIM", w: 18, align: "center" },
-    { label: "4º BIM", w: 18, align: "center" },
-    { label: "2º SEM", w: 20, align: "center" },
-    { label: "REC. FIN.", w: 20, align: "center" },
-    { label: "TOT. ANUAL", w: 24, align: "center" },
-    { label: "SITUAÇÃO", w: 42, align: "center" },
+    { label: "1º BIM", w: 14, align: "center" },
+    { label: "2º BIM", w: 14, align: "center" },
+    { label: "REC. 1º SEM", w: 24, align: "center" },
+    { label: "1º SEM", w: 18, align: "center" },
+    { label: "3º BIM", w: 14, align: "center" },
+    { label: "4º BIM", w: 14, align: "center" },
+    { label: "REC. 2º SEM", w: 24, align: "center" },
+    { label: "2º SEM", w: 18, align: "center" },
+    { label: "REC. FIN.", w: 14, align: "center" },
+    { label: "TOT. ANUAL", w: 19, align: "center" },
+    { label: "SITUAÇÃO", w: 25, align: "center" },
   ];
 
   const renderTableHeader = (y) => {
@@ -99,11 +102,7 @@ export const generateCadernetaPDF = async (turma, professorNome = "Professor(a)"
   renderTableHeader(cursorY);
   cursorY += 7;
 
-  const dadosAlunos = turma.alunos.map((al, idx) => ({
-    ordem: idx + 1,
-    aluno: al,
-    ...calcDesempenhoAnual(turma, al.id)
-  }));
+  const dadosAlunos = criarLinhasCaderneta(turma);
 
   dadosAlunos.forEach((d, idx) => {
     const nomeCompleto = `${String(d.ordem).padStart(2, '0')}. ${titleCase(d.aluno?.nome ? String(d.aluno.nome) : '')}`;
@@ -111,7 +110,7 @@ export const generateCadernetaPDF = async (turma, professorNome = "Professor(a)"
     doc.setFontSize(7.5);
     const linhasNome = doc.splitTextToSize(nomeCompleto, cols[0].w - 4);
     const passoLinha = 3.5;
-    const alturaLinha = Math.max(11, 4.5 + (linhasNome.length - 1) * passoLinha + 4);
+    const alturaLinha = Math.max(12, 4.5 + (linhasNome.length - 1) * passoLinha + 4);
 
     if (cursorY + alturaLinha > pageHeight - 11) {
       doc.addPage();
@@ -139,64 +138,49 @@ export const generateCadernetaPDF = async (turma, professorNome = "Professor(a)"
     });
     curX += cols[0].w;
 
-    // 1º Bim
-    doc.setFont("helvetica", "bold");
-    doc.text(d.bimTotais[0] !== null ? fmt(d.bimTotais[0]) : "—", curX + cols[1].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[1].w;
-
-    // 2º Bim
-    doc.text(d.bimTotais[1] !== null ? fmt(d.bimTotais[1]) : "—", curX + cols[2].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[2].w;
-
-    // 1º Sem
-    const s1Color = d.S1.status === 'good' ? [22, 101, 52] : d.S1.status === 'bad' ? [153, 27, 27] : [79, 107, 99];
-    doc.setTextColor(s1Color[0], s1Color[1], s1Color[2]);
-    doc.text(d.S1.total !== null ? fmt(d.S1.total) : "—", curX + cols[3].w / 2, cursorY + 4.5, { align: "center" });
-    doc.setFontSize(5.5);
-    doc.text(ROTULOS_APROVACAO[d.S1.status], curX + cols[3].w / 2, cursorY + 8.5, { align: "center" });
-    doc.setFontSize(7.5);
-    curX += cols[3].w;
-
-    // 3º Bim
-    doc.setTextColor(18, 60, 58);
-    doc.text(d.bimTotais[2] !== null ? fmt(d.bimTotais[2]) : "—", curX + cols[4].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[4].w;
-
-    // 4º Bim
-    doc.text(d.bimTotais[3] !== null ? fmt(d.bimTotais[3]) : "—", curX + cols[5].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[5].w;
-
-    // 2º Sem
-    const s2Color = d.S2.status === 'good' ? [22, 101, 52] : d.S2.status === 'bad' ? [153, 27, 27] : [79, 107, 99];
-    doc.setTextColor(s2Color[0], s2Color[1], s2Color[2]);
-    doc.text(d.S2.total !== null ? fmt(d.S2.total) : "—", curX + cols[6].w / 2, cursorY + 4.5, { align: "center" });
-    doc.setFontSize(5.5);
-    doc.text(ROTULOS_APROVACAO[d.S2.status], curX + cols[6].w / 2, cursorY + 8.5, { align: "center" });
-    doc.setFontSize(7.5);
-    curX += cols[6].w;
-
-    // Rec. Final
-    doc.setTextColor(79, 107, 99);
-    doc.text(d.recFinal !== null ? fmt(d.recFinal) : "—", curX + cols[7].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[7].w;
-
-    // Total Anual
-    doc.setTextColor(18, 60, 58);
-    doc.text(d.totalAnual !== null ? fmt(d.totalAnual) : "—", curX + cols[8].w / 2, cursorY + 4.5, { align: "center" });
-    curX += cols[8].w;
-
-    // Situação
     const statusMap = {
       good: { label: "APROVADO", color: [22, 101, 52] },
       warn: { label: "EM ANDAMENTO", color: [79, 107, 99] },
       bad: { label: "RECUPERAÇÃO", color: [153, 27, 27] }
     };
     const st = statusMap[d.statusFinal] || statusMap.warn;
-    doc.setTextColor(st.color[0], st.color[1], st.color[2]);
-    doc.text(st.label, curX + cols[9].w / 2, cursorY + 4.5, { align: "center" });
+    const celulas = [
+      { valor: fmt(d.bimTotais[0]) },
+      { valor: fmt(d.bimTotais[1]) },
+      { valor: fmt(d.recuperacoes[0].nota), detalhe: d.recuperacoes[0].substituicao },
+      { valor: fmt(d.S1.total), detalhe: ROTULOS_APROVACAO[d.S1.status], cor: statusMap[d.S1.status]?.color || [79, 107, 99] },
+      { valor: fmt(d.bimTotais[2]) },
+      { valor: fmt(d.bimTotais[3]) },
+      { valor: fmt(d.recuperacoes[1].nota), detalhe: d.recuperacoes[1].substituicao },
+      { valor: fmt(d.S2.total), detalhe: ROTULOS_APROVACAO[d.S2.status], cor: statusMap[d.S2.status]?.color || [79, 107, 99] },
+      { valor: fmt(d.recFinal), cor: [79, 107, 99] },
+      { valor: fmt(d.totalAnual) },
+      { valor: st.label, cor: st.color }
+    ];
+    celulas.forEach((celula, i) => {
+      const col = cols[i + 1];
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...(celula.cor || [37, 16, 74]));
+      doc.text(celula.valor, curX + col.w / 2, cursorY + 4.5, { align: "center" });
+      if (celula.detalhe) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(5.5);
+        const linhas = doc.splitTextToSize(celula.detalhe, col.w - 2);
+        linhas.forEach((linha, n) => doc.text(linha, curX + col.w / 2, cursorY + 8.5 + n * 2.5, { align: "center" }));
+      }
+      curX += col.w;
+    });
 
     cursorY += alturaLinha;
   });
+
+  if (cursorY + 6 > pageHeight - 11) { doc.addPage(); cursorY = 15; }
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(79, 107, 99);
+  doc.text("Recuperações: bimestre e nota original > nota utilizada. Os totais já incluem as substituições aplicáveis.", margin, cursorY + 5);
+  cursorY += 6;
 
   // ── ASSINATURAS NO FINAL ──
   if (cursorY + 12 > pageHeight - 16) {
@@ -220,12 +204,8 @@ export const generateCadernetaPDF = async (turma, professorNome = "Professor(a)"
 /**
  * Gera e dispara o download do arquivo CSV / Excel formatado com as notas da turma.
  */
-export const exportCadernetaCSV = (turma) => {
-  const dadosAlunos = turma.alunos.map((al, idx) => ({
-    ordem: idx + 1,
-    aluno: al,
-    ...calcDesempenhoAnual(turma, al.id)
-  }));
+export const montarCadernetaCSV = (turma) => {
+  const dadosAlunos = criarLinhasCaderneta(turma);
 
   const cabecalho = [
     "Ordem",
@@ -240,7 +220,11 @@ export const exportCadernetaCSV = (turma) => {
     "Total Anual",
     "Situacao Final",
     "Situacao 1º Semestre",
-    "Situacao 2º Semestre"
+    "Situacao 2º Semestre",
+    "Recuperação 1º Semestre",
+    "Nota substituída 1º Semestre",
+    "Recuperação 2º Semestre",
+    "Nota substituída 2º Semestre"
   ];
 
   const linhas = dadosAlunos.map(d => [
@@ -256,10 +240,19 @@ export const exportCadernetaCSV = (turma) => {
     d.totalAnual !== null ? fmt(d.totalAnual) : "",
     ROTULOS_APROVACAO[d.statusFinal].toUpperCase(),
     ROTULOS_APROVACAO[d.S1.status],
-    ROTULOS_APROVACAO[d.S2.status]
+    ROTULOS_APROVACAO[d.S2.status],
+    d.recuperacoes[0].nota !== null ? fmt(d.recuperacoes[0].nota) : "",
+    d.recuperacoes[0].substituicao,
+    d.recuperacoes[1].nota !== null ? fmt(d.recuperacoes[1].nota) : "",
+    d.recuperacoes[1].substituicao
   ]);
 
   const csvContent = "\uFEFF" + [cabecalho.join(";"), ...linhas.map(e => e.join(";"))].join("\n");
+  return csvContent;
+};
+
+export const exportCadernetaCSV = (turma) => {
+  const csvContent = montarCadernetaCSV(turma);
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   

@@ -1171,3 +1171,6 @@ Contrato `NOVOS_ENVIOS_CARDS_SPEC.md`; novos testes de serviço, transporte agre
 
 ## Formulários — reabertura para pendentes (12/12/2026)
 Contrato `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`: testes novos `formularios_reabertura_pendentes`, `formularios_reabertura_prazo`, `formularios_reabertura_limites`, `ReabrirFormularioPendentes`, `FormularioReaberturaContexto`, `PublicarFormularioReabertura` e emulador real. Cobrir prazo individual no Portal/rascunho/envio, seleção pendente, preservação integral, revogação/geração/encerramento, idempotência, concorrência e isolamento. Não alterar testes existentes nem reabrir dados reais para homologação.
+
+## Caderneta anual — recuperações semestrais (18/12/2026)
+Contrato `CADERNETA_RECUPERACOES_SEMESTRAIS_SPEC.md`. Testes novos de projeção e PDF/CSV verificam notas Rec.1/Rec.2, substituição efetiva/original, zero/ausência/sem efeito, limites de células/paginação e preservação dos cálculos/dados. Testes existentes intactos.
