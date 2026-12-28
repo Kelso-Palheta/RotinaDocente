@@ -1,0 +1,3 @@
+const root='/Users/kelsopalheta/Developer/RotinaDocente/frontend';
+const base=require(root+'/vitest.config.js');
+module.exports={...base,root,server:{fs:{allow:[root+'/..','/private/tmp/auditoria-anual-2026-12-28']}},test:{globals:true,environment:'jsdom',include:['/private/tmp/auditoria-anual-2026-12-28/probes.test.jsx'],setupFiles:[root+'/src/setupTests.js'],maxWorkers:1}};

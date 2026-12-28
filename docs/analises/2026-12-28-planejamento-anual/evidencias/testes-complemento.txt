@@ -1,0 +1,12 @@
+
+> simuladoapp-edu@0.1.0 test
+> vitest run --dir ../tests --passWithNoTests --maxWorkers=2 ../tests/unit/dominio/importacao_anual_ia.test.js ../tests/integration/planejamento_abrangencia_duracao.test.js ../tests/integration/planejamento_revisao_abrangencia.test.js ../tests/integration/modulo_planejamento_regular.test.js
+
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+
+ Test Files  4 passed (4)
+      Tests  38 passed (38)
+   Start at  20:36:29
+   Duration  621ms (transform 321ms, setup 0ms, import 464ms, tests 70ms, environment 0ms)

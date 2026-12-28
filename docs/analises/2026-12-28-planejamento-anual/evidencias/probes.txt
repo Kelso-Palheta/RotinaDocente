@@ -1,0 +1,12 @@
+
+> simuladoapp-edu@0.1.0 test
+> vitest run --dir ../tests --passWithNoTests --config /private/tmp/auditoria-anual-2026-12-28/vitest.config.cjs
+
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:41:05
+   Duration  1.80s (transform 304ms, setup 159ms, import 558ms, tests 390ms, environment 546ms)

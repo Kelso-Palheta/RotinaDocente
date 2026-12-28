@@ -1,0 +1,3 @@
+{"nome":"teste.txt","esperado":"Arte & Cultura <comparação> — revisão de cores e formas.","obtido":"Arte & Cultura <comparação> — revisão de cores e formas.","igual":true}
+{"nome":"teste.docx","esperado":"Arte & Cultura <comparação> — revisão de cores e formas.","obtido":"Arte &amp; Cultura &lt;comparação&gt; — revisão de cores e formas.","igual":false}
+{"nome":"quebra.docx","esperado":"Primeiro conteúdo\nSegundo conteúdo","obtido":"Primeiro conteúdoSegundo conteúdo","perdeuSeparacao":true}

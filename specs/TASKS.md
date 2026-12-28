@@ -1,6 +1,8 @@
 # 📋 Backlog e Esteira Operacional (TASKS)
 
 ## Decisão de prioridade — 28/12/2026
+- [x] Auditoria do percurso anual: criar/editar/salvar/reabrir comprovado em anual sintético no site; 170 testes existentes aprovados. Achados e limites em `docs/analises/2026-12-28-planejamento-anual/README.md`.
+- [ ] Antes de avançar: corrigir fidelidade de DOCX, recuperação de falha na abertura e proteção ao reaplicar estrutura; alinhar estado de edição/avisos. Homologação completa da importação com arquivos e IA real ainda pendente; nenhuma correção funcional nesta auditoria.
 - [x] Auditoria inicial do quadro concluída; diagnóstico em `docs/analises/2026-12-28-quadro-pedagogico/architecture.md`.
 - [ ] **PENDENTE / ADIADO — Quadro Branco Infinito Pedagógico:** expansão de bibliotecas, estilos, composição/edição com IA e verificação de fontes. Retomar após consolidar o núcleo de planejamentos e a integração inicial com uma ferramenta. O quadro manual existente permanece disponível; nenhuma implementação dessa expansão foi iniciada.
 - [x] Proposta de organização dos planejamentos preparada em `docs/plans/2026-12-28-planejamento-como-nucleo.md`.
