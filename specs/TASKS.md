@@ -1,5 +1,11 @@
 # 📋 Backlog e Esteira Operacional (TASKS)
 
+## Decisão de prioridade — 28/12/2026
+- [x] Auditoria inicial do quadro concluída; diagnóstico em `docs/analises/2026-12-28-quadro-pedagogico/architecture.md`.
+- [ ] **PENDENTE / ADIADO — Quadro Branco Infinito Pedagógico:** expansão de bibliotecas, estilos, composição/edição com IA e verificação de fontes. Retomar após consolidar o núcleo de planejamentos e a integração inicial com uma ferramenta. O quadro manual existente permanece disponível; nenhuma implementação dessa expansão foi iniciada.
+- [x] Proposta de organização dos planejamentos preparada em `docs/plans/2026-12-28-planejamento-como-nucleo.md`.
+- [ ] **PRIORIDADE ATUAL — Consolidar Planejamento como núcleo:** primeiro verificar e melhorar o ciclo anual → recorte → plano de aula → salvar/reabrir/imprimir; depois implementar integração uniforme por “Criar a partir deste plano”, começando por atividade regular. Escopo funcional e testes de aceite deverão ser aprovados antes de alterar implementação.
+
 ## 🚀 Entregas Concluídas
 - [x] **TASK-01:** Implementação do módulo Diário Pedagógico com publicação de notas.
 - [x] **TASK-02:** Implementação do Corretor de Redações ENEM com IA.

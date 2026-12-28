@@ -1,0 +1,12 @@
+
+> simuladoapp-edu@0.1.0 test
+> vitest run --dir ../tests --passWithNoTests --maxWorkers=2 ../tests/unit/recursos-visuais ../tests/unit/components/recursos-visuais ../tests/integration/recursos_visuais
+
+
+ RUN  v4.1.12 /Users/kelsopalheta/Developer/RotinaDocente/frontend
+
+
+ Test Files  12 passed (12)
+      Tests  53 passed (53)
+   Start at  20:15:34
+   Duration  2.71s (transform 260ms, setup 425ms, import 889ms, tests 580ms, environment 1.39s)
