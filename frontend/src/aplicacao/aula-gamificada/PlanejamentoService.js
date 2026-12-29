@@ -1,3 +1,4 @@
+import {validarSelecaoAcervo,montarPromptAcervo,normalizarAnualAcervo} from '@/dominio/aula-gamificada/acervoCurricular';
 import {validarEntradaImportacaoAnual,montarPromptAnual,normalizarAnualImportado} from '@/dominio/aula-gamificada/importacaoAnual';
 import {validarEntradaCriacaoAnual,montarPromptCriacaoAnual,normalizarAnualCriado,validarEntradaPesquisaCurricular,montarPromptPesquisaCurricular,validarFontesPesquisadas,montarPromptCriacaoPesquisada,normalizarAnualPesquisado} from '@/dominio/aula-gamificada/criacaoAnual';
 import {ehPlanejamentoAnual,normalizarVinculoAnual,validarConteudosAnuais} from '@/dominio/aula-gamificada/planejamentoAnual';
@@ -18,7 +19,14 @@ export class PlanejamentoService {
   async gerarAnual(ator,body,userConfig,{signal}={}) {
     docente(ator);
     if (!userConfig?.apiKey) throw Object.assign(falha(400,'Conecte sua chave de IA para organizar o planejamento anual.'),{code:'AI_KEY_REQUIRED'});
-    if(body?.modo!=null&&!['criacao','criacao_pesquisada','importacao'].includes(body.modo))throw falha(422,'Modo de criação anual inválido.');
+    if(body?.modo!=null&&!['criacao','criacao_pesquisada','criacao_acervo','importacao'].includes(body.modo))throw falha(422,'Modo de criação anual inválido.');
+    if(body?.modo==='criacao_acervo'){
+      const entrada=validarSelecaoAcervo(body);
+      const gerar=this.ia?.gerarAnual||this.ia?.gerar;
+      if(!gerar)throw falha(503,'Geração anual indisponível.');
+      let json;try{json=await gerar.call(this.ia,{...montarPromptAcervo(entrada),userConfig,signal});}catch(e){if(e instanceof SyntaxError)throw falha(422,'A IA retornou uma proposta inválida. Nenhum planejamento foi salvo.');throw e;}
+      return normalizarAnualAcervo(json,entrada);
+    }
     if(body?.modo==='criacao_pesquisada'){
       const entrada=validarEntradaPesquisaCurricular({...body,modo:'pesquisa'});
       const pesquisa=body.pesquisa;if(!pesquisa||typeof pesquisa.sintese!=='string'||pesquisa.sintese.length>18_000)throw falha(422,'A síntese da pesquisa está ausente ou excede o limite. Pesquise novamente.');

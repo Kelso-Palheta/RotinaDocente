@@ -220,3 +220,6 @@ Permitir novo prazo para pendentes selecionados na aplicação existente, com pr
 
 ## Criação de planejamento anual por pesquisa — 28/12/2026
 Na criação anual com Gemini, oferecer pesquisa web opcional de currículos e fontes atuais para professor informar disciplina e série, revisar/selecionar as referências reais, e gerar proposta para quatro bimestres. Cada conteúdo exibe e armazena suas referências bibliográficas. A pesquisa informa possíveis cobranças antes de começar; o resultado permanece editável e não salva até confirmação do professor.
+
+## Acervo gratuito substitui pesquisa paga — 28/12/2026
+Contrato `ACERVO_CURRICULAR_GRATUITO_SPEC.md` prevalece sobre o fluxo de pesquisa anterior. Disponibilizar eixos BNCC locais, verificáveis e selecionáveis sem chave; IA apenas organiza temas selecionados. Referências por conteúdo determinadas pelo catálogo. Sem Google Search em produção.

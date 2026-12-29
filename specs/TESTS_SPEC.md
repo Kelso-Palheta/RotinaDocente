@@ -1179,3 +1179,10 @@ Contrato `CADERNETA_RECUPERACOES_SEMESTRAIS_SPEC.md`. Testes novos de projeção
 Contrato `PLANEJAMENTO_ANUAL_CORRECOES_SPEC.md`. Testes novos de DOCX real/entidades/separadores; abertura com falha e retry; confirmação/restauração de estrutura; pendência por ano/tipo e avisos resolvidos; criação IA livre separada da importação literal, autenticação/cofre/cancelamento/limites sem writes e transporte de uma tentativa; ciclo de criação/revisão/edição/salvamento/reabertura. Testes existentes preservados.
 
 Complemento de homologação: `tests/unit/geracao_anual_gemini_atual.test.js` verifica seleção prévia do endpoint compatível para Gemini 3, prefixo models/, envelope nativo legado, ausência de amostragem personalizada, erro HTTP sem detalhes privados, truncamento sem repetição e nome de modelo inválido.
+
+## Planejamento anual — pesquisa com fontes reais e referência por conteúdo (28/12/2026)
+- `PESQUISA_CURRICULAR_COM_FONTES_SPEC.md`: grounding explícito no Google/Gemini, aviso de cobrança antes da busca, revisão e seleção de citações reais, quatro bimestres em rascunho e associação bibliográfica de cada conteúdo aos IDs de fontes selecionadas.
+- Testes novos verificam annotations reais do Interactions API, apenas Gemini 3/4, sem fallback/retry, privacidade/limites, HTTPS seguro, citações ausentes, IDs inexistentes, cobertura de fontes por conteúdo na geração, persistência/edição da bibliografia, impressão PDF e compatibilidade dos planejamentos antigos. Testes existentes permanecem intactos.
+
+## Acervo curricular gratuito — 28/12/2026
+`ACERVO_CURRICULAR_GRATUITO_SPEC.md`: testes novos de cobertura por etapa/disciplina, consulta sem IA/banco, fontes fixas por tema, seleção inválida/tampering e rejeição de conteúdos fora do acervo. Cenário de UI da pesquisa substituído pelo acervo com autorização específica; impressão e demais cenários preservados.

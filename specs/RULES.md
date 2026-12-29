@@ -729,3 +729,6 @@ Exceção individual de prazo autorizada em `FORMULARIOS_REABERTURA_PENDENTES_SP
 
 ## Planejamento anual pesquisado — 28/12/2026
 `PESQUISA_CURRICULAR_COM_FONTES_SPEC.md`: a pesquisa curricular usa somente Google Search Grounding via Gemini 3/4 depois de aviso de custo e ação explícita. Bibliografia só aceita citações reais retornadas pela API; não presumir autoria/ano nem completar referências pela memória da IA. Todo conteúdo da proposta pesquisada deve citar ao menos uma fonte selecionada existente. Pesquisa, geração e revisão só criam rascunho; salvar o plano continua ação explícita. Citação ausente/inválida resulta em erro, sem fallback ou troca silenciosa de provedor/modelo.
+
+## Acervo curricular local — 28/12/2026
+`ACERVO_CURRICULAR_GRATUITO_SPEC.md` substitui a pesquisa paga na interface e desativa seu gateway em produção. Fontes e conteúdo da proposta derivam do catálogo do servidor, nunca de URLs enviadas pelo cliente ou da memória da IA. Catálogo explicita cobertura, etapa, versão/data e limites; não alegar cobertura científica/local ou revisão automática. Sem chave para consultar, sem gravações ou busca paga.

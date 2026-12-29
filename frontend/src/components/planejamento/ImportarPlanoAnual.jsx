@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAIConfig } from '@/hooks/useAIConfig';
 import { ModalConectarIA } from '@/components/ai/ModalConectarIA';
-import { gerarPlanoAnualIA, pesquisarCurriculoAnualIA } from '@/components/aula-gamificada/api';
+import { gerarPlanoAnualIA } from '@/components/aula-gamificada/api';
 import {
   LIMITE_TEXTO_ANUAL,
   validarEntradaImportacaoAnual,
@@ -10,6 +10,8 @@ import {
 import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
 import { useRevisaoArquivoOCR } from '@/hooks/ai/useRevisaoArquivoOCR';
 import {LIMITE_SOLICITACAO_ANUAL,validarEntradaCriacaoAnual} from '@/dominio/aula-gamificada/criacaoAnual';
+
+import {consultarAcervo,ETAPAS_ACERVO} from '@/dominio/aula-gamificada/acervoCurricular';
 
 const EXTENSOES_PLANO_ANUAL = ['pdf', 'docx', 'txt', 'md'];
 const campo = 'mt-1 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3';
@@ -37,11 +39,10 @@ function ImportacaoAnual({
   const [anoLetivo, setAnoLetivo] = useState(anoInicial);
   const [tipo, setTipo] = useState('normal');
   const [pesquisaAtiva,setPesquisaAtiva]=useState(false);
-  const [localidade,setLocalidade]=useState('');
-  const [aceiteCusto,setAceiteCusto]=useState(false);
+  const [etapaEscolar,setEtapaEscolar]=useState('');
   const [pesquisa,setPesquisa]=useState(null);
   const [fontesSelecionadas,setFontesSelecionadas]=useState([]);
-  const [pesquisando,setPesquisando]=useState(false);
+  const pesquisando=false;
   const [arquivo, setArquivo] = useState(null);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState(false);
@@ -136,18 +137,12 @@ function ImportacaoAnual({
     }
   };
 
-  const pesquisar = async () => {
-    if(trava.current||!aceiteCusto||!disciplina.trim()||!anoEscolar.trim())return;
-    if(!temChave){setModalIA(true);return;}
-    trava.current=true;setPesquisando(true);setErro('');setPesquisa(null);setResultado(null);setRevisado(false);
-    const atual=++versao.current;const c=new AbortController();controller.current=c;
-    try{
-      const r=await pesquisarCurriculoAnualIA({entrada:{disciplina,anoEscolar,anoLetivo:Number(anoLetivo),localidade:localidade.trim()},obterToken,signal:c.signal});
-      if(!vivo.current||atual!==versao.current||c.signal.aborted)return;
-      if(!r.sintese||!r.referencias?.length)throw new Error('A pesquisa não trouxe referências reais verificáveis. Tente novamente.');
-      setPesquisa(r);setFontesSelecionadas(r.referencias.map(f=>f.id));
-    }catch(e){if(vivo.current&&atual===versao.current&&!c.signal.aborted)setErro(e.message||'Não foi possível pesquisar currículos.');}
-    finally{trava.current=false;if(vivo.current&&atual===versao.current){setPesquisando(false);setAceiteCusto(false);}}
+  const pesquisar = () => {
+    setErro('');setPesquisa(null);setResultado(null);setRevisado(false);
+    try {
+      const acervo=consultarAcervo({disciplina,anoEscolar,etapaEscolar});
+      setPesquisa(acervo);setFontesSelecionadas(acervo.conteudos.map(c=>c.id));
+    } catch(e) {setErro(e.message);}
   };
 
   const gerar = async () => {
@@ -156,8 +151,8 @@ function ImportacaoAnual({
     let entrada;
     try{
       if(criacao&&pesquisaAtiva){
-        if(!pesquisa||!fontesSelecionadas.length)throw new Error('Selecione pelo menos uma referência real antes de gerar a proposta.');
-        entrada={modo:'criacao_pesquisada',disciplina,anoEscolar,anoLetivo:Number(anoLetivo),tipo,pesquisa,fontesSelecionadas};
+        if(!pesquisa||fontesSelecionadas.length<4)throw new Error('Selecione pelo menos quatro temas do acervo.');
+        entrada={modo:'criacao_acervo',disciplina,anoEscolar,anoLetivo:Number(anoLetivo),tipo,etapaEscolar,conteudoIds:pesquisa.conteudos.filter(c=>fontesSelecionadas.includes(c.id)).map(c=>c.id)};
       }else{
         if(!conferido)throw new Error('Confira o material e confirme antes de gerar.');
         const contexto={disciplina,anoEscolar,anoLetivo:Number(anoLetivo),tipo};
@@ -183,7 +178,7 @@ function ImportacaoAnual({
     setAnoEscolar('');
     setAnoLetivo(anoInicial);
     setTipo('normal');
-    setPesquisaAtiva(false);setLocalidade('');setAceiteCusto(false);setPesquisa(null);setFontesSelecionadas([]);setPesquisando(false);
+    setPesquisaAtiva(false);setEtapaEscolar('');setPesquisa(null);setFontesSelecionadas([]);
     setArquivo(null);
     setTexto('');
     setResultado(null);
@@ -204,7 +199,7 @@ function ImportacaoAnual({
         </span>
         <h2 className="mt-3 text-3xl font-black">{criacao?'Criar planejamento anual com IA':'Importar currículo anual'}</h2>
         <p className="mt-3">
-          {criacao?'Crie um anual pela sua solicitação ou pesquise currículos e referências atuais. No modo pesquisado, cada conteúdo terá fontes reais associadas para você revisar antes de salvar.':'Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.'}
+          {criacao?'Crie pela sua solicitação ou organize temas do acervo curricular gratuito. No acervo, cada tema tem fonte oficial e seção para consulta; você revisa a proposta antes de salvar.':'Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.'}
         </p>
       </header>
 
@@ -269,8 +264,8 @@ function ImportacaoAnual({
 
         {criacao&&<fieldset className="space-y-3 rounded-2xl border-2 border-[#E2D9F7] bg-[#F7F3FF] p-4">
           <legend className="px-2 font-black">Como quer criar?</legend>
-          <label className="flex items-start gap-3"><input type="radio" checked={!pesquisaAtiva} onChange={()=>{setPesquisaAtiva(false);setPesquisa(null);setFontesSelecionadas([]);setAceiteCusto(false);}}/><span><strong>Criação livre:</strong> usar minha solicitação.</span></label>
-          <label className="flex items-start gap-3"><input type="radio" checked={pesquisaAtiva} onChange={()=>{setPesquisaAtiva(true);setPesquisa(null);setFontesSelecionadas([]);setAceiteCusto(false);}}/><span><strong>Pesquisa curricular:</strong> sugerir conteúdos com referências reais por conteúdo.</span></label>
+          <label className="flex items-start gap-3"><input type="radio" checked={!pesquisaAtiva} onChange={()=>{setPesquisaAtiva(false);setPesquisa(null);setFontesSelecionadas([]);}}/><span><strong>Criação livre:</strong> usar minha solicitação.</span></label>
+          <label className="flex items-start gap-3"><input type="radio" checked={pesquisaAtiva} onChange={()=>{setPesquisaAtiva(true);setPesquisa(null);setFontesSelecionadas([]);}}/><span><strong>Acervo curricular gratuito:</strong> organizar temas com fontes oficiais por conteúdo.</span></label>
         </fieldset>}
 
         {!criacao&&<div className="rounded-2xl border-2 border-dashed border-[#C8B3EF] bg-[#F7F3FF] p-4">
@@ -304,12 +299,12 @@ function ImportacaoAnual({
         </div>}
 
         {criacao&&pesquisaAtiva&&<div className="space-y-4 rounded-2xl border-2 border-[#E2D9F7] bg-white p-4">
-          <label className="block font-bold">Rede / município / estado (opcional)<input className={campo} maxLength={100} value={localidade} onChange={e=>mudarConsulta(setLocalidade,e.target.value)} placeholder="Ex.: rede estadual do Pará"/></label>
-          <p className="text-sm">A busca envia somente disciplina, série, ano letivo e localidade opcional ao Google. Não inclua dados de alunos.</p>
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"><strong>Aviso de custo:</strong> no Gemini 3, Search Grounding não está disponível no plano gratuito da API. Na faixa paga, o Google informa 5.000 pesquisas mensais compartilhadas sem custo e depois US$ 14 por 1.000 consultas; uma chamada pode gerar várias consultas, cada uma cobrada. O app não consegue consultar sua faixa, cota ou saldo. <a className="underline" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Ver preços oficiais</a></div>
-          <label className="flex items-start gap-3 font-bold"><input type="checkbox" checked={aceiteCusto} onChange={e=>setAceiteCusto(e.target.checked)}/><span>Entendi que a pesquisa pode gerar cobrança e quero pesquisar agora.</span></label>
-          <button type="button" className="min-h-11 rounded-xl bg-[#25104A] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||!aceiteCusto||!disciplina.trim()||!anoEscolar.trim()} onClick={pesquisar}>{pesquisando?'Pesquisando fontes...':'Pesquisar currículos e referências'}</button>
-          {pesquisa&&<section className="space-y-3 border-t border-[#E2D9F7] pt-4" aria-label="Fontes pesquisadas"><h3 className="font-black">Fontes reais encontradas</h3><p className="text-sm">Confira e escolha as fontes que a IA poderá usar.</p><div className="space-y-2">{pesquisa.referencias.map(f=><label key={f.id} className="flex items-start gap-3 rounded-xl border border-[#E2D9F7] p-3"><input type="checkbox" checked={fontesSelecionadas.includes(f.id)} onChange={e=>setFontesSelecionadas(atual=>e.target.checked?[...atual,f.id]:atual.filter(id=>id!==f.id))}/><span><strong>{f.titulo}</strong><br/><span className="text-sm">{f.publicador} · consultado em {f.consultadaEm}</span><br/><a className="break-all text-sm underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.url}</a></span></label>)}</div><details><summary className="cursor-pointer font-bold">Ver síntese da pesquisa</summary><p className="mt-2 whitespace-pre-wrap text-sm">{pesquisa.sintese}</p></details><button type="button" className="min-h-11 rounded-xl bg-[#6315D9] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||!fontesSelecionadas.length} onClick={gerar}>Gerar proposta com fontes selecionadas</button></section>}
+          <label className="block font-bold">Etapa escolar<select className={campo} value={etapaEscolar} onChange={e=>mudarConsulta(setEtapaEscolar,e.target.value)}><option value="">Selecione a etapa</option>{Object.entries(ETAPAS_ACERVO).map(([id,nome])=><option key={id} value={id}>{nome}</option>)}</select></label>
+          <p className="text-sm">Consultar o acervo é gratuito, sem chave de IA e sem pesquisa web. A geração usa sua conexão de IA e seus limites habituais.</p>
+          <p className="text-sm">Cobertura inicial: eixos da BNCC por bloco de anos. Arte, Português e Matemática no Fundamental e Médio; Ciências, Geografia, História, Educação Física e Ensino Religioso no Fundamental; Inglês a partir dos anos finais; áreas integradas de Natureza e Humanas no Médio. Não inclui currículos locais ou biblioteca científica.</p>
+          <button type="button" className="min-h-11 rounded-xl bg-[#25104A] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||!etapaEscolar||!disciplina.trim()||!anoEscolar.trim()} onClick={pesquisar}>Consultar acervo gratuito</button>
+          {pesquisa&&<section className="space-y-3 border-t border-[#E2D9F7] pt-4" aria-label="Temas do acervo"><h3 className="font-black">Temas com referências verificadas</h3>{pesquisa.limites.map(l=><p key={l} className="text-sm">{l}</p>)}<p className="font-bold">Selecione ao menos quatro temas para organizar em bimestres ({fontesSelecionadas.length} selecionados).</p><div className="space-y-2">{pesquisa.conteudos.map(c=><label key={c.id} className="flex items-start gap-3 rounded-xl border border-[#E2D9F7] p-3"><input type="checkbox" checked={fontesSelecionadas.includes(c.id)} onChange={e=>setFontesSelecionadas(atual=>e.target.checked?[...atual,c.id]:atual.filter(id=>id!==c.id))}/><span><strong>{c.texto}</strong>{c.referencias.map(id=>{const f=pesquisa.referencias.find(r=>r.id===id);return <span key={id} className="block text-sm"><a className="break-all underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}</a><br/>Ministério da Educação · verificado em {f.consultadaEm}</span>;})}</span></label>)}</div><button type="button" className="min-h-11 rounded-xl bg-[#6315D9] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||fontesSelecionadas.length<4} onClick={gerar}>Organizar temas com IA</button></section>}
+
         </div>}
 
         {(!criacao||!pesquisaAtiva)&&<label className="block font-bold">

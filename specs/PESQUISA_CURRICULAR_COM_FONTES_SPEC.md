@@ -1,5 +1,7 @@
 # Pesquisa curricular com fontes reais — planejamento anual
 
+> Fluxo substituído em 28/12/2026 por `ACERVO_CURRICULAR_GRATUITO_SPEC.md`. Documento histórico; pesquisa paga desativada no runtime de produção. Referências salvas continuam compatíveis.
+
 ## Objetivo
 
 No fluxo **Criar anual com IA**, docente pode informar somente disciplina e série/etapa, optar por pesquisa web atual, revisar fontes reais, gerar proposta de quatro bimestres e rastrear quais referências apoiam cada conteúdo.

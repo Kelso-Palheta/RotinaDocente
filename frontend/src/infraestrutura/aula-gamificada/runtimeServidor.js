@@ -6,7 +6,7 @@ import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { FirestoreStore } from './FirestoreStore';
 import { GeminiVariantesGateway } from './GeminiVariantesGateway';
 import { GeracaoAnualGateway } from './GeracaoAnualGateway';
-import { PesquisaCurricularAnualGateway } from './PesquisaCurricularAnualGateway';
+import {falha} from '@/dominio/aula-gamificada/comum';
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -16,7 +16,7 @@ const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  */
 const ia = {
   gerarAnual: entrada => new GeracaoAnualGateway().gerar(entrada),
-  pesquisarAnual: entrada => new PesquisaCurricularAnualGateway().pesquisar(entrada),
+  pesquisarAnual: () => {throw falha(410,'A pesquisa web foi substituída pelo acervo gratuito. Search Grounding exige API paga no Gemini 3 ou posterior. Atualize a página e escolha Acervo curricular gratuito.');},
   async gerar({ systemPrompt, prompt, userConfig }) {
     const texto = await callAI({
       systemPrompt,
