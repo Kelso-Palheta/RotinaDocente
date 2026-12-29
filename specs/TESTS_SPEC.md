@@ -1177,3 +1177,5 @@ Contrato `CADERNETA_RECUPERACOES_SEMESTRAIS_SPEC.md`. Testes novos de projeção
 
 ## Planejamento anual — correções e dois modos de IA (28/12/2026)
 Contrato `PLANEJAMENTO_ANUAL_CORRECOES_SPEC.md`. Testes novos de DOCX real/entidades/separadores; abertura com falha e retry; confirmação/restauração de estrutura; pendência por ano/tipo e avisos resolvidos; criação IA livre separada da importação literal, autenticação/cofre/cancelamento/limites sem writes e transporte de uma tentativa; ciclo de criação/revisão/edição/salvamento/reabertura. Testes existentes preservados.
+
+Complemento de homologação: `tests/unit/geracao_anual_gemini_atual.test.js` verifica seleção prévia do endpoint compatível para Gemini 3, prefixo models/, envelope nativo legado, ausência de amostragem personalizada, erro HTTP sem detalhes privados, truncamento sem repetição e nome de modelo inválido.

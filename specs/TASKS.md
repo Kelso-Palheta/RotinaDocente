@@ -4,8 +4,9 @@
 - [x] Auditoria do percurso anual: criar/editar/salvar/reabrir comprovado em anual sintético no site; 170 testes existentes aprovados. Achados e limites em `docs/analises/2026-12-28-planejamento-anual/README.md`.
 - [x] Correções anuais AN-01..05 implementadas com testes novos: fidelidade DOCX, repetição após falha ao abrir, confirmação/restauração de estrutura e estado de edição/avisos. Sem migração de dados. Especificação: `PLANEJAMENTO_ANUAL_CORRECOES_SPEC.md`.
 - [x] Dois caminhos de IA anual implementados separadamente: organizar currículo fornecido e propor anual por disciplina/série/objetivos. Ambos produzem rascunho revisável, sem salvar automaticamente ou inventar validação oficial.
-- [x] Validações locais: 3.621 testes aprovados, 31 ignorados e zero falhas na suíte completa; build aprovado; lint sem erros (29 avisos existentes).
-- [ ] Publicação e homologação em navegador com arquivos/IA real; sessão Chrome reconectada pelo usuário. Teste pessoal do professor nos três caminhos segue pendente; guia em `docs/guias/2026-12-28-planejamento-anual-teste-real.md`.
+- [x] Validações locais: 3.628 testes aprovados, 31 ignorados e zero falhas na suíte completa; build aprovado; lint sem erros (29 avisos existentes).
+- [x] Primeira publicação e percurso manual completo com dados sintéticos; leitura real de TXT/PDF/DOCX e proteções de estrutura/edição confirmadas.
+- [ ] Publicar ajuste de compatibilidade Gemini 3 identificado na homologação e concluir os dois modos de IA; conexão com o cofre validada, sem alterar chave/modelo. Teste pessoal do professor nos três caminhos segue pendente; guia em `docs/guias/2026-12-28-planejamento-anual-teste-real.md`.
 - [x] Auditoria inicial do quadro concluída; diagnóstico em `docs/analises/2026-12-28-quadro-pedagogico/architecture.md`.
 - [ ] **PENDENTE / ADIADO — Quadro Branco Infinito Pedagógico:** expansão de bibliotecas, estilos, composição/edição com IA e verificação de fontes. Retomar após consolidar o núcleo de planejamentos e a integração inicial com uma ferramenta. O quadro manual existente permanece disponível; nenhuma implementação dessa expansão foi iniciada.
 - [x] Proposta de organização dos planejamentos preparada em `docs/plans/2026-12-28-planejamento-como-nucleo.md`.

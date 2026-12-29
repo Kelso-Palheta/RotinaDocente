@@ -12,11 +12,19 @@ export class GeracaoAnualGateway {
     if(!apiKey||!Object.hasOwn(PROVIDER_ENDPOINTS,provider||''))throw falha(400,'Conecte sua chave de IA para continuar.');
     if(typeof model!=='string'||!model.trim()||model.length>200||/[\x00-\x1f]/.test(model))throw falha(422,'Selecione um modelo na conexão de IA antes de gerar o anual.');
     const spec=PROVIDER_ENDPOINTS[provider];let url=spec.baseUrl,headers=spec.headers(apiKey),body;
+    const modeloGemini=provider==='gemini'?model.replace(/^models\//,''):null;
+    if(provider==='gemini'&&!/^[\w.-]{1,150}$/.test(modeloGemini))throw falha(422,'Modelo Gemini inválido. Revise a conexão.');
+    // Gemini 3 usa a mesma interface validada pelo teste de conexão do projeto.
+    // A seleção ocorre antes do envio: não é fallback nem segunda tentativa.
+    const geminiCompativel=provider==='gemini'&&modeloGemini.startsWith('gemini-3.');
+    const geminiNativo=provider==='gemini'&&!geminiCompativel;
     if(provider==='gemini'){
-      const id=model.replace(/^models\//,'');if(!/^[\w.-]{1,150}$/.test(id))throw falha(422,'Modelo Gemini inválido. Revise a conexão.');
-      url=`https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent`;
-      headers={'Content-Type':'application/json','x-goog-api-key':apiKey};
-      body={systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:12000,responseMimeType:'application/json'}};
+      if(geminiCompativel)body={model:modeloGemini,max_tokens:12000,response_format:{type:'json_object'},messages:[{role:'system',content:systemPrompt},{role:'user',content:prompt}]};
+      else{
+        url=`https://generativelanguage.googleapis.com/v1beta/models/${modeloGemini}:generateContent`;
+        headers={'Content-Type':'application/json','x-goog-api-key':apiKey};
+        body={systemInstruction:{parts:[{text:systemPrompt}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:12000,responseMimeType:'application/json'}};
+      }
     }else if(provider==='anthropic')body={model,max_tokens:8000,temperature:0.3,system:systemPrompt,messages:[{role:'user',content:prompt}]};
     else body={model,temperature:0.3,max_tokens:8000,response_format:{type:'json_object'},messages:[{role:'system',content:systemPrompt},{role:'user',content:prompt}]};
     const limite=AbortSignal.timeout(90_000),sinal=signal?AbortSignal.any([signal,limite]):limite;
@@ -28,7 +36,7 @@ export class GeracaoAnualGateway {
         if(response.status===429)throw falha(429,'Cota da IA atingida. Não houve nova tentativa nem troca de modelo. Aguarde e tente novamente.');
         if([401,403].includes(response.status))throw falha(403,'A IA recusou a conexão. Confira sua chave e o acesso ao modelo.');
         if(response.status===404)throw falha(503,'O modelo selecionado não está disponível. Escolha outro na conexão de IA e tente novamente.');
-        throw falha(503,'A IA não concluiu a solicitação. Seu material foi preservado; tente novamente mais tarde.');
+        throw falha(503,`A IA não concluiu a solicitação (HTTP ${response.status}). Seu material foi preservado; tente novamente mais tarde.`);
       }
       const reader=response.body?.getReader();if(!reader)throw falha(422,'A IA retornou uma resposta vazia.');
       const partes=[];let tamanho=0;
@@ -39,7 +47,7 @@ export class GeracaoAnualGateway {
       if(e.publica)throw e;throw falha(503,'Não foi possível receber a resposta da IA. Seu material foi preservado.');
     }
     let texto;
-    if(provider==='gemini'){
+    if(geminiNativo){
       const candidato=json.candidates?.[0];if(candidato?.finishReason!=='STOP')throw falha(422,'A IA não concluiu o anual. Reduza o material ou a solicitação e tente novamente.');
       texto=(candidato.content?.parts||[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
     }else if(provider==='anthropic'){
