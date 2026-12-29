@@ -726,3 +726,6 @@ Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários disti
 
 ## Reabertura de formulários para pendentes — 12/12/2026
 Exceção individual de prazo autorizada em `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`. Somente destinatários originais pendentes e elegíveis podem continuar; já enviados são imutáveis. Encerrar invalida exceções anteriores. Reabertura não recria formulário, não apaga rascunhos e não altera/lança/publica notas.
+
+## Planejamento anual pesquisado — 28/12/2026
+`PESQUISA_CURRICULAR_COM_FONTES_SPEC.md`: a pesquisa curricular usa somente Google Search Grounding via Gemini 3/4 depois de aviso de custo e ação explícita. Bibliografia só aceita citações reais retornadas pela API; não presumir autoria/ano nem completar referências pela memória da IA. Todo conteúdo da proposta pesquisada deve citar ao menos uma fonte selecionada existente. Pesquisa, geração e revisão só criam rascunho; salvar o plano continua ação explícita. Citação ausente/inválida resulta em erro, sem fallback ou troca silenciosa de provedor/modelo.

@@ -1,5 +1,5 @@
 import {validarEntradaImportacaoAnual,montarPromptAnual,normalizarAnualImportado} from '@/dominio/aula-gamificada/importacaoAnual';
-import {validarEntradaCriacaoAnual,montarPromptCriacaoAnual,normalizarAnualCriado} from '@/dominio/aula-gamificada/criacaoAnual';
+import {validarEntradaCriacaoAnual,montarPromptCriacaoAnual,normalizarAnualCriado,validarEntradaPesquisaCurricular,montarPromptPesquisaCurricular,validarFontesPesquisadas,montarPromptCriacaoPesquisada,normalizarAnualPesquisado} from '@/dominio/aula-gamificada/criacaoAnual';
 import {ehPlanejamentoAnual,normalizarVinculoAnual,validarConteudosAnuais} from '@/dominio/aula-gamificada/planejamentoAnual';
 import { falha, hashRequisicao, idRequisicao, segmento } from '@/dominio/aula-gamificada/comum';
 import { normalizarPlano, normalizarOrigemPlano, resumoPlano, abrangenciaDoPlano } from '@/dominio/aula-gamificada/planos';
@@ -18,7 +18,19 @@ export class PlanejamentoService {
   async gerarAnual(ator,body,userConfig,{signal}={}) {
     docente(ator);
     if (!userConfig?.apiKey) throw Object.assign(falha(400,'Conecte sua chave de IA para organizar o planejamento anual.'),{code:'AI_KEY_REQUIRED'});
-    if(body?.modo!=null&&!['criacao','importacao'].includes(body.modo))throw falha(422,'Modo de criação anual inválido.');
+    if(body?.modo!=null&&!['criacao','criacao_pesquisada','importacao'].includes(body.modo))throw falha(422,'Modo de criação anual inválido.');
+    if(body?.modo==='criacao_pesquisada'){
+      const entrada=validarEntradaPesquisaCurricular({...body,modo:'pesquisa'});
+      const pesquisa=body.pesquisa;if(!pesquisa||typeof pesquisa.sintese!=='string'||pesquisa.sintese.length>18_000)throw falha(422,'A síntese da pesquisa está ausente ou excede o limite. Pesquise novamente.');
+      const fontes=validarFontesPesquisadas(pesquisa.referencias);
+      const selecionar=body.fontesSelecionadas;if(!Array.isArray(selecionar)||!selecionar.length||new Set(selecionar).size!==selecionar.length||selecionar.some(id=>!fontes.some(f=>f.id===id)))throw falha(422,'Selecione ao menos uma referência válida da pesquisa.');
+      const selecionadas=fontes.filter(f=>selecionar.includes(f.id));
+      if(userConfig.provider!=='gemini')throw falha(400,'A criação com pesquisa exige a conexão Gemini.');
+      const gerar=this.ia?.gerarAnual||this.ia?.gerar;if(!gerar)throw falha(503,'Geração anual indisponível. Tente novamente.');
+      const payload={...entrada,tipo:body.tipo||'normal',fontes:selecionadas,sintese:pesquisa.sintese};
+      let json;try{json=await gerar.call(this.ia,{...montarPromptCriacaoPesquisada(payload),userConfig,signal});}catch(e){if(e instanceof SyntaxError||String(e.message||'').startsWith('IA não retornou JSON válido.'))throw falha(422,'A IA retornou uma proposta inválida. Nenhum planejamento foi salvo.');throw e;}
+      return normalizarAnualPesquisado(json,payload);
+    }
     const criacao=body?.modo==='criacao';
     const entrada=criacao?validarEntradaCriacaoAnual(body):validarEntradaImportacaoAnual(body);
     const gerar=this.ia?.gerarAnual||this.ia?.gerar;
@@ -29,6 +41,12 @@ export class PlanejamentoService {
       throw e;
     }
     return criacao?normalizarAnualCriado(json,entrada):normalizarAnualImportado(json,entrada);
+  }
+  async pesquisarAnual(ator,body,userConfig,{signal}={}){
+    docente(ator);if(!userConfig?.apiKey)throw Object.assign(falha(400,'Conecte sua chave Gemini para pesquisar currículos.'),{code:'AI_KEY_REQUIRED'});
+    const entrada=validarEntradaPesquisaCurricular(body);if(userConfig.provider!=='gemini')throw falha(400,'A pesquisa curricular com fontes reais exige o provedor Gemini.');
+    if(typeof this.ia?.pesquisarAnual!=='function')throw falha(503,'Pesquisa curricular indisponível.');
+    return this.ia.pesquisarAnual({prompt:montarPromptPesquisaCurricular(entrada),userConfig,signal});
   }
   async listarPlanos(ator) {
     const uid = docente(ator);

@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAIConfig } from '@/hooks/useAIConfig';
 import { ModalConectarIA } from '@/components/ai/ModalConectarIA';
-import { gerarPlanoAnualIA } from '@/components/aula-gamificada/api';
+import { gerarPlanoAnualIA, pesquisarCurriculoAnualIA } from '@/components/aula-gamificada/api';
 import {
   LIMITE_TEXTO_ANUAL,
   validarEntradaImportacaoAnual,
@@ -36,6 +36,12 @@ function ImportacaoAnual({
   const [anoInicial] = useState(() => new Date().getFullYear());
   const [anoLetivo, setAnoLetivo] = useState(anoInicial);
   const [tipo, setTipo] = useState('normal');
+  const [pesquisaAtiva,setPesquisaAtiva]=useState(false);
+  const [localidade,setLocalidade]=useState('');
+  const [aceiteCusto,setAceiteCusto]=useState(false);
+  const [pesquisa,setPesquisa]=useState(null);
+  const [fontesSelecionadas,setFontesSelecionadas]=useState([]);
+  const [pesquisando,setPesquisando]=useState(false);
   const [arquivo, setArquivo] = useState(null);
   const [texto, setTexto] = useState('');
   const [conferido, setConferido] = useState(false);
@@ -60,8 +66,9 @@ function ImportacaoAnual({
   });
 
   const ocupado =
-    extraindo || gerando || revisaoOCR.preparando || revisaoOCR.enviandoOCR;
+    extraindo || gerando || pesquisando || revisaoOCR.preparando || revisaoOCR.enviandoOCR;
   const excede = texto.length > limiteTexto;
+  const mudarConsulta=(setter,value)=>{setter(value);setPesquisa(null);setFontesSelecionadas([]);setResultado(null);setRevisado(false);};
 
   useEffect(() => {
     vivo.current = true;
@@ -81,6 +88,7 @@ function ImportacaoAnual({
           texto ||
           arquivo ||
           resultado ||
+          pesquisa ||
           ocupado ||
           revisaoOCR.revisaoArquivo,
       ),
@@ -95,6 +103,7 @@ function ImportacaoAnual({
     texto,
     arquivo,
     resultado,
+    pesquisa,
     ocupado,
     revisaoOCR.revisaoArquivo,
   ]);
@@ -127,55 +136,43 @@ function ImportacaoAnual({
     }
   };
 
+  const pesquisar = async () => {
+    if(trava.current||!aceiteCusto||!disciplina.trim()||!anoEscolar.trim())return;
+    if(!temChave){setModalIA(true);return;}
+    trava.current=true;setPesquisando(true);setErro('');setPesquisa(null);setResultado(null);setRevisado(false);
+    const atual=++versao.current;const c=new AbortController();controller.current=c;
+    try{
+      const r=await pesquisarCurriculoAnualIA({entrada:{disciplina,anoEscolar,anoLetivo:Number(anoLetivo),localidade:localidade.trim()},obterToken,signal:c.signal});
+      if(!vivo.current||atual!==versao.current||c.signal.aborted)return;
+      if(!r.sintese||!r.referencias?.length)throw new Error('A pesquisa não trouxe referências reais verificáveis. Tente novamente.');
+      setPesquisa(r);setFontesSelecionadas(r.referencias.map(f=>f.id));
+    }catch(e){if(vivo.current&&atual===versao.current&&!c.signal.aborted)setErro(e.message||'Não foi possível pesquisar currículos.');}
+    finally{trava.current=false;if(vivo.current&&atual===versao.current){setPesquisando(false);setAceiteCusto(false);}}
+  };
+
   const gerar = async () => {
-    if (trava.current || !conferido || revisaoOCR.revisaoArquivo) return;
-    if (!temChave) {
-      setModalIA(true);
-      return;
-    }
+    if(trava.current||revisaoOCR.revisaoArquivo)return;
+    if(!temChave){setModalIA(true);return;}
     let entrada;
-    try {
-      const contexto={
-        disciplina,
-        anoEscolar,
-        anoLetivo: Number(anoLetivo),
-        tipo,
-      };
-      entrada = criacao?validarEntradaCriacaoAnual({...contexto,modo:'criacao',solicitacao:texto}):validarEntradaImportacaoAnual({...contexto,texto,nomeMaterial:arquivo?.name?.slice(0,160)||''});
-    } catch (e) {
-      setErro(e.message);
-      return;
-    }
-    trava.current = true;
-    setGerando(true);
-    setErro('');
-    setRevisado(false);
-    const atual = ++versao.current;
-    const c = new AbortController();
-    controller.current = c;
-    try {
-      const r = await gerarPlanoAnualIA({
-        entrada,
-        obterToken,
-        signal: c.signal,
-      });
-      if (!vivo.current || atual !== versao.current || c.signal.aborted) return;
-      if (!r.rascunho?.etapas?.length) {
-        throw new Error(
-          'A IA não retornou um planejamento completo. Tente novamente.',
-        );
+    try{
+      if(criacao&&pesquisaAtiva){
+        if(!pesquisa||!fontesSelecionadas.length)throw new Error('Selecione pelo menos uma referência real antes de gerar a proposta.');
+        entrada={modo:'criacao_pesquisada',disciplina,anoEscolar,anoLetivo:Number(anoLetivo),tipo,pesquisa,fontesSelecionadas};
+      }else{
+        if(!conferido)throw new Error('Confira o material e confirme antes de gerar.');
+        const contexto={disciplina,anoEscolar,anoLetivo:Number(anoLetivo),tipo};
+        entrada=criacao?validarEntradaCriacaoAnual({...contexto,modo:'criacao',solicitacao:texto}):validarEntradaImportacaoAnual({...contexto,texto,nomeMaterial:arquivo?.name?.slice(0,160)||''});
       }
+    }catch(e){setErro(e.message);return;}
+    trava.current=true;setGerando(true);setErro('');setRevisado(false);
+    const atual=++versao.current;const c=new AbortController();controller.current=c;
+    try{
+      const r=await gerarPlanoAnualIA({entrada,obterToken,signal:c.signal});
+      if(!vivo.current||atual!==versao.current||c.signal.aborted)return;
+      if(!r.rascunho?.etapas?.length)throw new Error('A IA não retornou um planejamento completo. Tente novamente.');
       setResultado(r);
-    } catch (e) {
-      if (vivo.current && atual === versao.current && !c.signal.aborted) {
-        setErro(
-          e.message || 'Não foi possível organizar o anual. Tente novamente.',
-        );
-      }
-    } finally {
-      trava.current = false;
-      if (vivo.current && atual === versao.current) setGerando(false);
-    }
+    }catch(e){if(vivo.current&&atual===versao.current&&!c.signal.aborted)setErro(e.message||'Não foi possível organizar o anual.');}
+    finally{trava.current=false;if(vivo.current&&atual===versao.current)setGerando(false);}
   };
 
   const limpar = () => {
@@ -186,6 +183,7 @@ function ImportacaoAnual({
     setAnoEscolar('');
     setAnoLetivo(anoInicial);
     setTipo('normal');
+    setPesquisaAtiva(false);setLocalidade('');setAceiteCusto(false);setPesquisa(null);setFontesSelecionadas([]);setPesquisando(false);
     setArquivo(null);
     setTexto('');
     setResultado(null);
@@ -206,7 +204,7 @@ function ImportacaoAnual({
         </span>
         <h2 className="mt-3 text-3xl font-black">{criacao?'Criar planejamento anual com IA':'Importar currículo anual'}</h2>
         <p className="mt-3">
-          {criacao?'Informe disciplina, série e o que pretende desenvolver. A IA propõe conteúdos e objetivos em quatro bimestres; você confere as referências, adapta e salva pelo editor. A proposta não é um currículo oficial validado.':'Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.'}
+          {criacao?'Crie um anual pela sua solicitação ou pesquise currículos e referências atuais. No modo pesquisado, cada conteúdo terá fontes reais associadas para você revisar antes de salvar.':'Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.'}
         </p>
       </header>
 
@@ -233,7 +231,7 @@ function ImportacaoAnual({
               className={campo}
               maxLength={100}
               value={disciplina}
-              onChange={(e) => setDisciplina(e.target.value)}
+              onChange={(e) => mudarConsulta(setDisciplina,e.target.value)}
             />
           </label>
           <label className="min-w-0 font-bold">
@@ -242,7 +240,7 @@ function ImportacaoAnual({
               className={campo}
               maxLength={80}
               value={anoEscolar}
-              onChange={(e) => setAnoEscolar(e.target.value)}
+              onChange={(e) => mudarConsulta(setAnoEscolar,e.target.value)}
             />
           </label>
           <label className="font-bold">
@@ -253,7 +251,7 @@ function ImportacaoAnual({
               max={2100}
               className={campo}
               value={anoLetivo}
-              onChange={(e) => setAnoLetivo(e.target.value)}
+              onChange={(e) => mudarConsulta(setAnoLetivo,e.target.value)}
             />
           </label>
           <label className="font-bold">
@@ -261,13 +259,19 @@ function ImportacaoAnual({
             <select
               className={campo}
               value={tipo}
-              onChange={(e) => setTipo(e.target.value)}
+              onChange={(e) => mudarConsulta(setTipo,e.target.value)}
             >
               <option value="normal">Regular</option>
               <option value="gamificado">Gamificado</option>
             </select>
           </label>
         </div>
+
+        {criacao&&<fieldset className="space-y-3 rounded-2xl border-2 border-[#E2D9F7] bg-[#F7F3FF] p-4">
+          <legend className="px-2 font-black">Como quer criar?</legend>
+          <label className="flex items-start gap-3"><input type="radio" checked={!pesquisaAtiva} onChange={()=>{setPesquisaAtiva(false);setPesquisa(null);setFontesSelecionadas([]);setAceiteCusto(false);}}/><span><strong>Criação livre:</strong> usar minha solicitação.</span></label>
+          <label className="flex items-start gap-3"><input type="radio" checked={pesquisaAtiva} onChange={()=>{setPesquisaAtiva(true);setPesquisa(null);setFontesSelecionadas([]);setAceiteCusto(false);}}/><span><strong>Pesquisa curricular:</strong> sugerir conteúdos com referências reais por conteúdo.</span></label>
+        </fieldset>}
 
         {!criacao&&<div className="rounded-2xl border-2 border-dashed border-[#C8B3EF] bg-[#F7F3FF] p-4">
           <label className="block font-bold">
@@ -299,7 +303,16 @@ function ImportacaoAnual({
           </button>
         </div>}
 
-        <label className="block font-bold">
+        {criacao&&pesquisaAtiva&&<div className="space-y-4 rounded-2xl border-2 border-[#E2D9F7] bg-white p-4">
+          <label className="block font-bold">Rede / município / estado (opcional)<input className={campo} maxLength={100} value={localidade} onChange={e=>mudarConsulta(setLocalidade,e.target.value)} placeholder="Ex.: rede estadual do Pará"/></label>
+          <p className="text-sm">A busca envia somente disciplina, série, ano letivo e localidade opcional ao Google. Não inclua dados de alunos.</p>
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"><strong>Aviso de custo:</strong> no Gemini 3, Search Grounding não está disponível no plano gratuito da API. Na faixa paga, o Google informa 5.000 pesquisas mensais compartilhadas sem custo e depois US$ 14 por 1.000 consultas; uma chamada pode gerar várias consultas, cada uma cobrada. O app não consegue consultar sua faixa, cota ou saldo. <a className="underline" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Ver preços oficiais</a></div>
+          <label className="flex items-start gap-3 font-bold"><input type="checkbox" checked={aceiteCusto} onChange={e=>setAceiteCusto(e.target.checked)}/><span>Entendi que a pesquisa pode gerar cobrança e quero pesquisar agora.</span></label>
+          <button type="button" className="min-h-11 rounded-xl bg-[#25104A] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||!aceiteCusto||!disciplina.trim()||!anoEscolar.trim()} onClick={pesquisar}>{pesquisando?'Pesquisando fontes...':'Pesquisar currículos e referências'}</button>
+          {pesquisa&&<section className="space-y-3 border-t border-[#E2D9F7] pt-4" aria-label="Fontes pesquisadas"><h3 className="font-black">Fontes reais encontradas</h3><p className="text-sm">Confira e escolha as fontes que a IA poderá usar.</p><div className="space-y-2">{pesquisa.referencias.map(f=><label key={f.id} className="flex items-start gap-3 rounded-xl border border-[#E2D9F7] p-3"><input type="checkbox" checked={fontesSelecionadas.includes(f.id)} onChange={e=>setFontesSelecionadas(atual=>e.target.checked?[...atual,f.id]:atual.filter(id=>id!==f.id))}/><span><strong>{f.titulo}</strong><br/><span className="text-sm">{f.publicador} · consultado em {f.consultadaEm}</span><br/><a className="break-all text-sm underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.url}</a></span></label>)}</div><details><summary className="cursor-pointer font-bold">Ver síntese da pesquisa</summary><p className="mt-2 whitespace-pre-wrap text-sm">{pesquisa.sintese}</p></details><button type="button" className="min-h-11 rounded-xl bg-[#6315D9] px-4 py-2 font-bold text-white disabled:opacity-40" disabled={ocupado||!fontesSelecionadas.length} onClick={gerar}>Gerar proposta com fontes selecionadas</button></section>}
+        </div>}
+
+        {(!criacao||!pesquisaAtiva)&&<label className="block font-bold">
           {criacao?'Solicitação para a IA':'Texto do currículo'}
           <textarea
             className={campo}
@@ -312,8 +325,8 @@ function ImportacaoAnual({
             }}
             placeholder={criacao?'Descreva objetivos, temas e estratégias desejadas para o ano. Não inclua nomes ou dados pessoais de alunos.':'Cole o currículo anual aqui ou leia um arquivo acima.'}
           />
-        </label>
-        <p
+        </label>}
+        {(!criacao||!pesquisaAtiva)&&<p
           className={`text-sm ${excede ? 'font-bold text-red-800' : 'text-[#5B4B86]'}`}
         >
           {texto.length.toLocaleString('pt-BR')} /{' '}
@@ -321,21 +334,21 @@ function ImportacaoAnual({
           {excede
             ? ' O texto foi mantido integralmente. Selecione um recorte antes de gerar.'
             : ''}
-        </p>
-        <label className="flex items-start gap-3 font-bold">
+        </p>}
+        {(!criacao||!pesquisaAtiva)&&<label className="flex items-start gap-3 font-bold">
           <input
             type="checkbox"
             checked={conferido}
             onChange={(e) => setConferido(e.target.checked)}
           />
           <span>{criacao?'Conferi a solicitação e confirmo que não contém dados pessoais de alunos':'Conferi o texto do currículo'}</span>
-        </label>
+        </label>}
       </fieldset>
 
       {!criacao && !resultado && revisaoOCR.propsPainel && (
         <PainelRevisaoArquivoIA
           {...revisaoOCR.propsPainel}
-          ocupado={extraindo || gerando || revisaoOCR.preparando}
+          ocupado={extraindo || gerando || pesquisando || revisaoOCR.preparando}
           onConfirmarOCR={() =>
             revisaoOCR.confirmarOCR({
               onConcluido: ({ textoFinal }) => {
@@ -348,7 +361,7 @@ function ImportacaoAnual({
         />
       )}
 
-      {!resultado && (
+      {!resultado && (!criacao||!pesquisaAtiva) && (
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -356,6 +369,7 @@ function ImportacaoAnual({
             disabled={
               ocupado ||
               Boolean(revisaoOCR.revisaoArquivo) ||
+              (criacao&&pesquisaAtiva) ||
               !conferido ||
               excede ||
               texto.trim().length < 30
@@ -385,7 +399,7 @@ function ImportacaoAnual({
             ? 'Preparando o material localmente. O texto aparecerá para sua conferência.'
             : revisaoOCR.enviandoOCR
               ? 'Extraindo páginas revisadas via OCR. O texto aparecerá para conferência sem gerar nem salvar automaticamente.'
-              : 'A IA está organizando os quatro bimestres. O resultado ainda será revisado e não será salvo automaticamente.'}
+              : pesquisando?'Pesquisando currículos e referências no Google. A ação pode consumir cota ou gerar cobrança.':'A IA está organizando os quatro bimestres. O resultado ainda será revisado e não será salvo automaticamente.'}
         </p>
       )}
 
@@ -414,12 +428,14 @@ function ImportacaoAnual({
                       <li key={i}>{t}</li>
                     ))}
                 </ul>
+                {e.curriculo?.fontesPorConteudo?.map(item=><p key={item.conteudo} className="mt-2 text-sm"><strong>{item.conteudo}</strong><br/>Fontes: {item.referencias.map(id=>resultado.rascunho.contexto?.referenciasBibliograficas?.find(f=>f.id===id)?.titulo||id).join('; ')}</p>)}
                 <p className="mt-4 whitespace-pre-wrap text-sm text-[#5B4B86]">
                   {e.curriculo?.objetivos}
                 </p>
               </article>
             ))}
           </div>
+          {resultado.rascunho.contexto?.referenciasBibliograficas?.length>0&&<section className="rounded-2xl border-2 border-[#E2D9F7] bg-white p-4"><h4 className="font-black">Referências bibliográficas reais</h4><ol className="mt-2 list-inside list-decimal space-y-2">{resultado.rascunho.contexto.referenciasBibliograficas.map(f=><li key={f.id}><a className="underline" href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}</a> — {f.publicador}; consultado em {f.consultadaEm}.</li>)}</ol></section>}
           <label className="flex items-start gap-3 font-bold">
             <input
               type="checkbox"

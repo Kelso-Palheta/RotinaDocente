@@ -217,3 +217,6 @@ Adendo autorizado `ENVIO_DIARIO_INCREMENTAL_SPEC.md`: jogos e formulários disti
 
 ## Reabertura individual de formulários — 12/12/2026
 Permitir novo prazo para pendentes selecionados na aplicação existente, com prévia e confirmação, retomada do rascunho e prazo individual no Portal. Preservar respostas enviadas e notas. Contrato: `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`.
+
+## Criação de planejamento anual por pesquisa — 28/12/2026
+Na criação anual com Gemini, oferecer pesquisa web opcional de currículos e fontes atuais para professor informar disciplina e série, revisar/selecionar as referências reais, e gerar proposta para quatro bimestres. Cada conteúdo exibe e armazena suas referências bibliográficas. A pesquisa informa possíveis cobranças antes de começar; o resultado permanece editável e não salva até confirmação do professor.

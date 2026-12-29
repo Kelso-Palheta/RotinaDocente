@@ -20,12 +20,37 @@ export const abrangenciaDoPlano = plano => plano?.abrangencia ?? abrangenciaDaEs
 export const CAMPOS_PERIODO = [['conteudos', 'Conteúdos'], ['objetivos', 'Objetivos'], ['cargaHoraria', 'Carga horária'], ['metodologias', 'Metodologias'], ['recursos', 'Recursos'], ['apoios', 'Inclusão e apoios'], ['avaliacao', 'Avaliação'], ['habilidadesBNCC', 'Habilidades / BNCC informadas']];
 function curriculoDoPeriodo(entrada) {
   if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) throw falha(422, 'Currículo do período inválido.');
-  return Object.fromEntries(CAMPOS_PERIODO.filter(([key]) => entrada[key] != null).map(([key, label]) => [key, textoOpcional(entrada[key], label, { max: key === 'conteudos' ? 3000 : 1500 })]));
+  const resultado=Object.fromEntries(CAMPOS_PERIODO.filter(([key]) => entrada[key] != null).map(([key, label]) => [key, textoOpcional(entrada[key], label, { max: key === 'conteudos' ? 3000 : 1500 })]));
+  if(entrada.fontesPorConteudo!=null){
+    const lista=listaObrigatoria(entrada.fontesPorConteudo,'Referências dos conteúdos',{min:1,max:20});const vistos=new Set();
+    resultado.fontesPorConteudo=lista.map(item=>{
+      const conteudo=textoObrigatorio(item?.conteudo,'conteúdo referenciado',{max:140});
+      if(vistos.has(conteudo))throw falha(422,'Um conteúdo tem associações de fonte duplicadas.');vistos.add(conteudo);
+      const referencias=listaObrigatoria(item?.referencias,'Fontes do conteúdo',{min:1,max:12}).map(id=>segmento(id,{campo:'Identificador da fonte',max:60}));
+      if(new Set(referencias).size!==referencias.length)throw falha(422,'Um conteúdo cita a mesma fonte mais de uma vez.');
+      return {conteudo,referencias};
+    });
+  }
+  return resultado;
 }
 const CAMPOS_CONTEXTO = ['conhecimentosPrevios', 'recursos', 'apoios', 'avaliacao', 'habilidadesBNCC', 'publico', 'cargaHoraria'];
+function referenciasBibliograficas(valor){
+  if(valor==null)return [];
+  return listaObrigatoria(valor,'Referências bibliográficas',{min:1,max:12}).map(f=>{
+    let url;try{url=new URL(textoObrigatorio(f?.url,'URL da referência',{max:2000}));}catch{throw falha(422,'URL de referência inválida.');}
+    const host=url.hostname.toLowerCase().replace(/^\[|\]$/g,'');
+    if(url.protocol!=='https:'||url.username||url.password||/(?:^|[?&])(key|token|auth|api_key)=/i.test(url.search)||/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)||host.includes(':')||/^(localhost|.*\.localhost|.*\.local|.*\.internal|.*\.test)$/i.test(host))throw falha(422,'A referência precisa usar um endereço HTTPS público e sem credenciais.');
+    const ano=f.ano==null?null:textoOpcional(f.ano,'ano da referência',{max:10});
+    if(ano!=null&&!/^(?:s\/d|\d{4})$/i.test(ano))throw falha(422,'Ano bibliográfico inválido.');
+    const consultadaEm=textoObrigatorio(f.consultadaEm,'data de consulta',{max:10}),data=new Date(`${consultadaEm}T00:00:00Z`);if(!/^\d{4}-\d{2}-\d{2}$/.test(consultadaEm)||Number.isNaN(data.valueOf())||data.toISOString().slice(0,10)!==consultadaEm)throw falha(422,'A data bibliográfica de consulta é inválida.');
+    return {id:segmento(f.id,{campo:'Identificador da fonte',max:60}),titulo:textoObrigatorio(f.titulo,'título da referência',{max:180}),publicador:textoObrigatorio(f.publicador,'publicador da referência',{max:180}),url:url.toString(),consultadaEm,...(f.autor?{autor:textoOpcional(f.autor,'autor da referência',{max:160})}:{}),...(ano?{ano}:{})};
+  });
+}
 function contextoPedagogico(entrada) {
   if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) throw falha(422, 'Contexto pedagógico inválido.');
-  return Object.fromEntries(CAMPOS_CONTEXTO.map(campo => [campo, textoOpcional(entrada[campo], campo, { max: 1500 })]));
+  const contexto=Object.fromEntries(CAMPOS_CONTEXTO.map(campo => [campo, textoOpcional(entrada[campo], campo, { max: 1500 })]));
+  if(entrada.referenciasBibliograficas!=null)contexto.referenciasBibliograficas=referenciasBibliograficas(entrada.referenciasBibliograficas);
+  return contexto;
 }
 
 /** Identidade mínima da fonte; metadados de exibição só são preenchidos pelo servidor. */
@@ -85,6 +110,13 @@ export function normalizarPlano(entrada) {
     };
   });
   if (new Set(etapas.map(e => e.id)).size !== etapas.length) throw falha(422, 'Etapas precisam de identificadores distintos.');
+  const refs=entrada.contexto?.referenciasBibliograficas!=null?referenciasBibliograficas(entrada.contexto.referenciasBibliograficas):[];
+  const refsPorId=new Set(refs.map(f=>f.id));if(refsPorId.size!==refs.length)throw falha(422,'A bibliografia contém identificadores repetidos.');
+  for(const etapa of etapas){
+    const mapa=etapa.curriculo?.fontesPorConteudo;if(!mapa)continue;
+    const temas=new Set((etapa.curriculo.conteudos||'').split('\n').map(v=>v.trim()).filter(Boolean));
+    if(mapa.some(item=>!temas.has(item.conteudo)||item.referencias.some(id=>!refsPorId.has(id))))throw falha(422,'A associação bibliográfica aponta para conteúdo ou fonte inexistente.');
+  }
   if (!regular && !etapas.some(e => e.tipo === 'jogo')) throw falha(422, 'Inclua pelo menos uma etapa de jogo.');
   if (aula && etapas.reduce((n, e) => n + e.minutos, 0) !== duracaoMinutos) throw falha(422, 'A soma dos tempos das etapas precisa ser igual à duração da aula.');
   const questaoIds = regular ? [] : ids(entrada.questaoIds, 'Questões', 50);

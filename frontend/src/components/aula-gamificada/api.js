@@ -369,6 +369,9 @@ export function salvarPlano({ plano, expectedRevision, requestId, obterToken, si
 export function gerarPlanoAnualIA({entrada,obterToken,signal,fetcher} = {}) {
   return requisitar('/planos/gerar-anual',{method:'POST',body:entrada,obterToken,incluirBYOK:true,signal,fetcher});
 }
+export function pesquisarCurriculoAnualIA({entrada,obterToken,signal,fetcher} = {}) {
+  return requisitar('/planos/pesquisar-anual',{method:'POST',body:entrada,obterToken,incluirBYOK:true,signal,fetcher});
+}
 
 export function obterAtividadesJogos({signal,fetcher} = {}) {
   return requisitar('/atividades/minhas',{signal,fetcher});
