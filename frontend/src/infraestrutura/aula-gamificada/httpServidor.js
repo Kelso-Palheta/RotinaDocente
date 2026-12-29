@@ -133,7 +133,7 @@ const DEFINICOES = [
   { caminho: ['salas',':codigo','arquivar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.arquivarSala(ator,params.codigo,body) },
   { caminho: ['salas',':codigo','editar'], metodo: 'POST', docente: true, corpo: true, executar: ({service,ator,params,body}) => service.editarSala(ator,params.codigo,body) },
   { caminho: ['planos','gerar-anual'], metodo: 'POST', docente: true, corpo: true, ia: true,
-    executar: ({service,ator,body,configIA}) => service.gerarPlanoAnual(ator,body,configIA) },
+    executar: ({service,ator,body,configIA,request}) => service.gerarPlanoAnual(ator,body,configIA,{signal:request.signal}) },
   { caminho: ['planos'], metodo: 'GET', docente: true,
     executar: ({ service, ator }) => service.listarPlanos(ator) },
   { caminho: ['planos', ':id'], metodo: 'GET', docente: true,

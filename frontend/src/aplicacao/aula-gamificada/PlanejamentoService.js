@@ -1,4 +1,5 @@
 import {validarEntradaImportacaoAnual,montarPromptAnual,normalizarAnualImportado} from '@/dominio/aula-gamificada/importacaoAnual';
+import {validarEntradaCriacaoAnual,montarPromptCriacaoAnual,normalizarAnualCriado} from '@/dominio/aula-gamificada/criacaoAnual';
 import {ehPlanejamentoAnual,normalizarVinculoAnual,validarConteudosAnuais} from '@/dominio/aula-gamificada/planejamentoAnual';
 import { falha, hashRequisicao, idRequisicao, segmento } from '@/dominio/aula-gamificada/comum';
 import { normalizarPlano, normalizarOrigemPlano, resumoPlano, abrangenciaDoPlano } from '@/dominio/aula-gamificada/planos';
@@ -14,17 +15,20 @@ const docente = ator => {
 
 export class PlanejamentoService {
   constructor({ store, agora, gerarId, lerTurmas, ia }) { Object.assign(this, { store, agora, gerarId, lerTurmas, ia }); }
-  async gerarAnual(ator,body,userConfig) {
+  async gerarAnual(ator,body,userConfig,{signal}={}) {
     docente(ator);
     if (!userConfig?.apiKey) throw Object.assign(falha(400,'Conecte sua chave de IA para organizar o planejamento anual.'),{code:'AI_KEY_REQUIRED'});
-    const entrada=validarEntradaImportacaoAnual(body);
-    if (!this.ia?.gerar) throw falha(503,'Organização por IA indisponível. Tente novamente.');
+    if(body?.modo!=null&&!['criacao','importacao'].includes(body.modo))throw falha(422,'Modo de criação anual inválido.');
+    const criacao=body?.modo==='criacao';
+    const entrada=criacao?validarEntradaCriacaoAnual(body):validarEntradaImportacaoAnual(body);
+    const gerar=this.ia?.gerarAnual||this.ia?.gerar;
+    if (!gerar) throw falha(503,'Organização por IA indisponível. Tente novamente.');
     let json;
-    try { json=await this.ia.gerar({...montarPromptAnual(entrada),userConfig}); } catch(e) {
+    try { json=await gerar.call(this.ia,{...(criacao?montarPromptCriacaoAnual(entrada):montarPromptAnual(entrada)),userConfig,signal}); } catch(e) {
       if(e instanceof SyntaxError||String(e.message||'').startsWith('IA não retornou JSON válido.')) throw falha(422,'A IA retornou uma resposta incompleta ou inválida. Revise o material e tente novamente.');
       throw e;
     }
-    return normalizarAnualImportado(json,entrada);
+    return criacao?normalizarAnualCriado(json,entrada):normalizarAnualImportado(json,entrada);
   }
   async listarPlanos(ator) {
     const uid = docente(ator);

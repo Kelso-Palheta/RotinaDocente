@@ -1,0 +1,37 @@
+import React from 'react';
+import {afterEach,expect,it,vi} from 'vitest';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+const m=vi.hoisted(()=>({gerar:vi.fn()}));
+vi.mock('@/hooks/useAIConfig',()=>({useAIConfig:()=>({temChave:true,config:{provider:'gemini'}})}));
+vi.mock('@/components/ai/ModalConectarIA',()=>({ModalConectarIA:()=>null}));
+vi.mock('@/components/aula-gamificada/api',async original=>({...await original(),gerarPlanoAnualIA:(...a)=>m.gerar(...a)}));
+import {ImportarPlanoAnual} from '@/components/planejamento/ImportarPlanoAnual';
+import {criarRascunho} from '@/components/planejamento/modelos';
+afterEach(()=>{cleanup();vi.clearAllMocks();});
+it('criação livre tem solicitação, confirmação e prévia antes do editor, sem arquivo',async()=>{
+  const abrir=vi.fn(),rascunho={...criarRascunho('normal','anual'),titulo:'Proposta de Arte'};
+  m.gerar.mockResolvedValue({rascunho,avisos:['Confira as referências e a adequação do currículo.']});
+  render(<ImportarPlanoAnual uid="p1" modo="criacao" onCriado={abrir}/>);
+  expect(screen.getByRole('heading',{name:'Criar planejamento anual com IA'})).toBeTruthy();
+  expect(screen.queryByLabelText('Arquivo do currículo')).toBeNull();
+  fireEvent.change(screen.getByRole('textbox',{name:'Disciplina'}),{target:{value:'Arte'}});
+  fireEvent.change(screen.getByRole('textbox',{name:'Série / ano escolar'}),{target:{value:'1º ano EM'}});
+  const pedido='Planeje conteúdos e objetivos para leitura, produção e contextualização de manifestações artísticas.';
+  fireEvent.change(screen.getByRole('textbox',{name:'Solicitação para a IA'}),{target:{value:pedido}});
+  expect(screen.getByRole('button',{name:'Criar anual com IA'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('checkbox',{name:'Conferi a solicitação e confirmo que não contém dados pessoais de alunos'}));
+  fireEvent.click(screen.getByRole('button',{name:'Criar anual com IA'}));
+  await screen.findByRole('heading',{name:'Revise a distribuição por bimestre'});expect(abrir).not.toHaveBeenCalled();
+  expect(m.gerar.mock.calls[0][0].entrada).toMatchObject({modo:'criacao',solicitacao:pedido});
+  expect(m.gerar.mock.calls[0][0].entrada).not.toHaveProperty('texto');
+  fireEvent.click(screen.getByRole('checkbox',{name:'Conferi a distribuição e quero revisar no editor'}));
+  fireEvent.click(screen.getByRole('button',{name:'Usar rascunho no editor'}));expect(abrir).toHaveBeenCalledWith(rascunho);
+});
+it('troca entre modos impede aplicar resposta antiga ou reaproveitar material',async()=>{
+  let resolver;m.gerar.mockImplementation(()=>new Promise(r=>{resolver=r;}));const abrir=vi.fn();
+  const v=render(<ImportarPlanoAnual uid="p1" modo="criacao" onCriado={abrir}/>);
+  for(const [name,value] of [['Disciplina','Arte'],['Série / ano escolar','1º ano'],['Solicitação para a IA','Crie o planejamento com leitura e produção artística durante os quatro bimestres.']])fireEvent.change(screen.getByRole('textbox',{name}),{target:{value}});
+  fireEvent.click(screen.getByRole('checkbox',{name:'Conferi a solicitação e confirmo que não contém dados pessoais de alunos'}));fireEvent.click(screen.getByRole('button',{name:'Criar anual com IA'}));await waitFor(()=>expect(m.gerar).toHaveBeenCalled());
+  v.rerender(<ImportarPlanoAnual uid="p1" modo="importacao" onCriado={abrir}/>);resolver({rascunho:criarRascunho('normal','anual'),avisos:[]});
+  expect(screen.getByRole('textbox',{name:'Texto do currículo'}).value).toBe('');expect(abrir).not.toHaveBeenCalled();expect(screen.queryByRole('heading',{name:'Revise a distribuição por bimestre'})).toBeNull();
+});

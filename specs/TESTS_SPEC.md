@@ -1174,3 +1174,6 @@ Contrato `FORMULARIOS_REABERTURA_PENDENTES_SPEC.md`: testes novos `formularios_r
 
 ## Caderneta anual — recuperações semestrais (18/12/2026)
 Contrato `CADERNETA_RECUPERACOES_SEMESTRAIS_SPEC.md`. Testes novos de projeção e PDF/CSV verificam notas Rec.1/Rec.2, substituição efetiva/original, zero/ausência/sem efeito, limites de células/paginação e preservação dos cálculos/dados. Testes existentes intactos.
+
+## Planejamento anual — correções e dois modos de IA (28/12/2026)
+Contrato `PLANEJAMENTO_ANUAL_CORRECOES_SPEC.md`. Testes novos de DOCX real/entidades/separadores; abertura com falha e retry; confirmação/restauração de estrutura; pendência por ano/tipo e avisos resolvidos; criação IA livre separada da importação literal, autenticação/cofre/cancelamento/limites sem writes e transporte de uma tentativa; ciclo de criação/revisão/edição/salvamento/reabertura. Testes existentes preservados.

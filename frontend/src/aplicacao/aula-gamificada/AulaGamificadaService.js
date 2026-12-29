@@ -137,7 +137,7 @@ export class AulaGamificadaService {
     return [];
   }
 
-  gerarPlanoAnual(ator,body,userConfig) { return this.planejamento.gerarAnual(ator,body,userConfig); }
+  gerarPlanoAnual(ator,body,userConfig,opcoes) { return this.planejamento.gerarAnual(ator,body,userConfig,opcoes); }
   listarPlanos(ator) { return this.planejamento.listarPlanos(ator); }
   obterPlano(ator, id) { return this.planejamento.obterPlano(ator, id); }
   salvarPlano(ator, body) { return this.planejamento.salvarPlano(ator, body); }

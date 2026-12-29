@@ -9,14 +9,15 @@ import {
 } from '@/dominio/aula-gamificada/importacaoAnual';
 import PainelRevisaoArquivoIA from '@/components/ai/PainelRevisaoArquivoIA';
 import { useRevisaoArquivoOCR } from '@/hooks/ai/useRevisaoArquivoOCR';
+import {LIMITE_SOLICITACAO_ANUAL,validarEntradaCriacaoAnual} from '@/dominio/aula-gamificada/criacaoAnual';
 
 const EXTENSOES_PLANO_ANUAL = ['pdf', 'docx', 'txt', 'md'];
 const campo = 'mt-1 w-full rounded-xl border-2 border-[#E2D9F7] bg-white p-3';
 const botao =
   'min-h-11 rounded-xl border-2 border-[#E2D9F7] bg-white px-4 py-2 font-bold disabled:opacity-40';
 
-export function ImportarPlanoAnual({ uid, ...props }) {
-  return <ImportacaoAnual key={uid || 'docente'} uid={uid} {...props} />;
+export function ImportarPlanoAnual({ uid, modo='importacao', ...props }) {
+  return <ImportacaoAnual key={`${uid || 'docente'}:${modo}`} uid={uid} modo={modo} {...props} />;
 }
 
 function ImportacaoAnual({
@@ -24,12 +25,16 @@ function ImportacaoAnual({
   obterToken,
   onCriado,
   onEstadoEdicao,
+  modo='importacao',
 }) {
+  const criacao=modo==='criacao';
+  const limiteTexto=criacao?LIMITE_SOLICITACAO_ANUAL:LIMITE_TEXTO_ANUAL;
   const contaEfetiva = uid ?? null;
   const { temChave, config } = useAIConfig();
   const [disciplina, setDisciplina] = useState('');
   const [anoEscolar, setAnoEscolar] = useState('');
-  const [anoLetivo, setAnoLetivo] = useState(new Date().getFullYear());
+  const [anoInicial] = useState(() => new Date().getFullYear());
+  const [anoLetivo, setAnoLetivo] = useState(anoInicial);
   const [tipo, setTipo] = useState('normal');
   const [arquivo, setArquivo] = useState(null);
   const [texto, setTexto] = useState('');
@@ -56,7 +61,7 @@ function ImportacaoAnual({
 
   const ocupado =
     extraindo || gerando || revisaoOCR.preparando || revisaoOCR.enviandoOCR;
-  const excede = texto.length > LIMITE_TEXTO_ANUAL;
+  const excede = texto.length > limiteTexto;
 
   useEffect(() => {
     vivo.current = true;
@@ -71,6 +76,8 @@ function ImportacaoAnual({
       Boolean(
         disciplina ||
           anoEscolar ||
+          Number(anoLetivo) !== anoInicial ||
+          tipo !== 'normal' ||
           texto ||
           arquivo ||
           resultado ||
@@ -82,6 +89,9 @@ function ImportacaoAnual({
     onEstadoEdicao,
     disciplina,
     anoEscolar,
+    anoLetivo,
+    anoInicial,
+    tipo,
     texto,
     arquivo,
     resultado,
@@ -125,14 +135,13 @@ function ImportacaoAnual({
     }
     let entrada;
     try {
-      entrada = validarEntradaImportacaoAnual({
+      const contexto={
         disciplina,
         anoEscolar,
         anoLetivo: Number(anoLetivo),
         tipo,
-        texto,
-        nomeMaterial: arquivo?.name?.slice(0, 160) || '',
-      });
+      };
+      entrada = criacao?validarEntradaCriacaoAnual({...contexto,modo:'criacao',solicitacao:texto}):validarEntradaImportacaoAnual({...contexto,texto,nomeMaterial:arquivo?.name?.slice(0,160)||''});
     } catch (e) {
       setErro(e.message);
       return;
@@ -175,6 +184,8 @@ function ImportacaoAnual({
     revisaoOCR.limpar();
     setDisciplina('');
     setAnoEscolar('');
+    setAnoLetivo(anoInicial);
+    setTipo('normal');
     setArquivo(null);
     setTexto('');
     setResultado(null);
@@ -186,16 +197,16 @@ function ImportacaoAnual({
 
   return (
     <section
-      aria-label="Importar planejamento anual"
+      aria-label={criacao?'Criar planejamento anual com IA':'Importar planejamento anual'}
       className="space-y-5 text-[#25104A]"
     >
       <header className="rounded-3xl bg-[#25104A] p-6 text-white">
         <span className="text-xs font-black uppercase tracking-widest text-[#FFE500]">
-          MATERIAL → BIMESTRES → REVISÃO DOCENTE
+          {criacao?'OBJETIVOS → PROPOSTA → REVISÃO DOCENTE':'MATERIAL → BIMESTRES → REVISÃO DOCENTE'}
         </span>
-        <h2 className="mt-3 text-3xl font-black">Importar currículo anual</h2>
+        <h2 className="mt-3 text-3xl font-black">{criacao?'Criar planejamento anual com IA':'Importar currículo anual'}</h2>
         <p className="mt-3">
-          Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.
+          {criacao?'Informe disciplina, série e o que pretende desenvolver. A IA propõe conteúdos e objetivos em quatro bimestres; você confere as referências, adapta e salva pelo editor. A proposta não é um currículo oficial validado.':'Use o currículo completo da disciplina. A IA organiza os conteúdos existentes em quatro bimestres; você confere, adapta e salva pelo editor.'}
         </p>
       </header>
 
@@ -258,7 +269,7 @@ function ImportacaoAnual({
           </label>
         </div>
 
-        <div className="rounded-2xl border-2 border-dashed border-[#C8B3EF] bg-[#F7F3FF] p-4">
+        {!criacao&&<div className="rounded-2xl border-2 border-dashed border-[#C8B3EF] bg-[#F7F3FF] p-4">
           <label className="block font-bold">
             Arquivo do currículo
             <input
@@ -286,10 +297,10 @@ function ImportacaoAnual({
           >
             {extraindo ? 'Lendo arquivo...' : 'Ler arquivo e revisar texto'}
           </button>
-        </div>
+        </div>}
 
         <label className="block font-bold">
-          Texto do currículo
+          {criacao?'Solicitação para a IA':'Texto do currículo'}
           <textarea
             className={campo}
             rows={10}
@@ -299,14 +310,14 @@ function ImportacaoAnual({
               setConferido(false);
               setErro('');
             }}
-            placeholder="Cole o currículo anual aqui ou leia um arquivo acima."
+            placeholder={criacao?'Descreva objetivos, temas e estratégias desejadas para o ano. Não inclua nomes ou dados pessoais de alunos.':'Cole o currículo anual aqui ou leia um arquivo acima.'}
           />
         </label>
         <p
           className={`text-sm ${excede ? 'font-bold text-red-800' : 'text-[#5B4B86]'}`}
         >
           {texto.length.toLocaleString('pt-BR')} /{' '}
-          {LIMITE_TEXTO_ANUAL.toLocaleString('pt-BR')} caracteres.
+          {limiteTexto.toLocaleString('pt-BR')} caracteres.
           {excede
             ? ' O texto foi mantido integralmente. Selecione um recorte antes de gerar.'
             : ''}
@@ -317,11 +328,11 @@ function ImportacaoAnual({
             checked={conferido}
             onChange={(e) => setConferido(e.target.checked)}
           />
-          <span>Conferi o texto do currículo</span>
+          <span>{criacao?'Conferi a solicitação e confirmo que não contém dados pessoais de alunos':'Conferi o texto do currículo'}</span>
         </label>
       </fieldset>
 
-      {!resultado && revisaoOCR.propsPainel && (
+      {!criacao && !resultado && revisaoOCR.propsPainel && (
         <PainelRevisaoArquivoIA
           {...revisaoOCR.propsPainel}
           ocupado={extraindo || gerando || revisaoOCR.preparando}
@@ -353,7 +364,7 @@ function ImportacaoAnual({
           >
             {gerando
               ? 'Organizando os bimestres...'
-              : 'Organizar anual com IA'}
+              : criacao?'Criar anual com IA':'Organizar anual com IA'}
           </button>
           <button
             type="button"
@@ -450,7 +461,7 @@ function ImportacaoAnual({
         disabled={ocupado}
         onClick={limpar}
       >
-        Descartar importação
+        {criacao?'Descartar solicitação':'Descartar importação'}
       </button>
       <ModalConectarIA isOpen={modalIA} onClose={() => setModalIA(false)} />
     </section>

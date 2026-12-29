@@ -2,7 +2,10 @@
 
 ## Decisão de prioridade — 28/12/2026
 - [x] Auditoria do percurso anual: criar/editar/salvar/reabrir comprovado em anual sintético no site; 170 testes existentes aprovados. Achados e limites em `docs/analises/2026-12-28-planejamento-anual/README.md`.
-- [ ] Antes de avançar: corrigir fidelidade de DOCX, recuperação de falha na abertura e proteção ao reaplicar estrutura; alinhar estado de edição/avisos. Homologação completa da importação com arquivos e IA real ainda pendente; nenhuma correção funcional nesta auditoria.
+- [x] Correções anuais AN-01..05 implementadas com testes novos: fidelidade DOCX, repetição após falha ao abrir, confirmação/restauração de estrutura e estado de edição/avisos. Sem migração de dados. Especificação: `PLANEJAMENTO_ANUAL_CORRECOES_SPEC.md`.
+- [x] Dois caminhos de IA anual implementados separadamente: organizar currículo fornecido e propor anual por disciplina/série/objetivos. Ambos produzem rascunho revisável, sem salvar automaticamente ou inventar validação oficial.
+- [x] Validações locais: 3.621 testes aprovados, 31 ignorados e zero falhas na suíte completa; build aprovado; lint sem erros (29 avisos existentes).
+- [ ] Publicação e homologação em navegador com arquivos/IA real; sessão Chrome reconectada pelo usuário. Teste pessoal do professor nos três caminhos segue pendente; guia em `docs/guias/2026-12-28-planejamento-anual-teste-real.md`.
 - [x] Auditoria inicial do quadro concluída; diagnóstico em `docs/analises/2026-12-28-quadro-pedagogico/architecture.md`.
 - [ ] **PENDENTE / ADIADO — Quadro Branco Infinito Pedagógico:** expansão de bibliotecas, estilos, composição/edição com IA e verificação de fontes. Retomar após consolidar o núcleo de planejamentos e a integração inicial com uma ferramenta. O quadro manual existente permanece disponível; nenhuma implementação dessa expansão foi iniciada.
 - [x] Proposta de organização dos planejamentos preparada em `docs/plans/2026-12-28-planejamento-como-nucleo.md`.

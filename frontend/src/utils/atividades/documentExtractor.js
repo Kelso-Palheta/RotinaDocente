@@ -1,4 +1,5 @@
 import * as xlsx from 'xlsx';
+import { extrairTextoOpenXML } from '@/dominio/documentos/textoOpenXML';
 import { extrairArquivoPDF, extrairImagemDocumento } from '@/infraestrutura/documentos/extracaoVisual';
 
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024; // 15MB
@@ -75,30 +76,7 @@ export async function extractTextFromDocx(fileOrBuffer) {
       xmlStr = String.fromCharCode.apply(null, new Uint8Array(entry.content));
     }
 
-    // Normalizar quebras de linha e tabulações dentro de parágrafos
-    const normalizedXml = xmlStr
-      .replace(/<w:br[^>]*\/>/gi, '\n')
-      .replace(/<w:cr[^>]*\/>/gi, '\n')
-      .replace(/<w:tab[^>]*\/>/gi, '\t');
-
-    // Separar por parágrafos (<w:p>)
-    const paragraphs = normalizedXml.split(/<\/w:p>/gi);
-    const resultParagraphs = [];
-
-    for (const p of paragraphs) {
-      const textPieces = [];
-      const textRegex = /<w:t[^>]*>([^<]*)<\/w:t>/gi;
-      let match;
-      while ((match = textRegex.exec(p)) !== null) {
-        textPieces.push(match[1]);
-      }
-      const paragraphText = textPieces.join('').trim();
-      if (paragraphText) {
-        resultParagraphs.push(paragraphText);
-      }
-    }
-
-    const finalResult = resultParagraphs.join('\n\n').trim();
+    const finalResult = extrairTextoOpenXML(xmlStr);
     if (!finalResult) {
       throw new Error('O arquivo Word está vazio ou sem conteúdo textual reconhecível.');
     }

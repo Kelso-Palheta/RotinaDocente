@@ -5,6 +5,7 @@ import { callAI } from '@/lib/ai-provider-central';
 import { extrairJsonIA } from '@/utils/extrairJsonIA';
 import { FirestoreStore } from './FirestoreStore';
 import { GeminiVariantesGateway } from './GeminiVariantesGateway';
+import { GeracaoAnualGateway } from './GeracaoAnualGateway';
 
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -13,6 +14,7 @@ const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  * requisição e nunca é persistida nem devolvida.
  */
 const ia = {
+  gerarAnual: entrada => new GeracaoAnualGateway().gerar(entrada),
   async gerar({ systemPrompt, prompt, userConfig }) {
     const texto = await callAI({
       systemPrompt,
