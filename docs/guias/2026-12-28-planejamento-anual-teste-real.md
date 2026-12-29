@@ -9,7 +9,7 @@ Objetivo: você mesmo percorrer os três caminhos, entender as diferenças e con
 3. Preencha os conteúdos e objetivos de cada bimestre. Acrescente metodologias, recursos, apoios, avaliação e habilidades que você já conferiu nas suas referências. Esses campos não são inventados automaticamente.
 4. Clique em **Salvar planejamento** e aguarde **Planejamento salvo na nuvem**.
 5. Abra **Meus planejamentos**, localize o título e clique em **Abrir planejamento**. Confira os quatro períodos.
-6. Altere uma orientação ou objetivo, salve novamente e recarregue a página. Reabra pela biblioteca e confira a alteração e os demais períodos.
+6. Altere uma orientação ou objetivo, salve novamente e recarregue a página. Reabra por **Meus planejamentos** e confira a alteração e os demais períodos.
 
 Só avance ao caminho seguinte depois de conferir o anterior. O planejamento salvo não publica material para alunos nem lança notas.
 
@@ -23,7 +23,7 @@ Só avance ao caminho seguinte depois de conferir o anterior. O planejamento sal
 6. Confira a prévia dos quatro bimestres. A presença literal dos temas não garante que foram distribuídos no período correto nem que cobrem todo o documento: essa revisão é sua.
 7. Marque **Conferi a distribuição e quero revisar no editor** e clique em **Usar rascunho no editor**.
 8. Ajuste título, conteúdos, objetivos e estratégias. Use título distinto, por exemplo `Arte — Anual — [ano] — Importação`.
-9. Clique em **Salvar planejamento**, recarregue a página e reabra pela biblioteca. Compare com o rascunho revisado.
+9. Clique em **Salvar planejamento**, recarregue a página e reabra por **Meus planejamentos**. Compare com o rascunho revisado.
 
 Limites: arquivo até 15 MB; texto para organizar até 60 mil caracteres; até dez páginas que precisem de visão/OCR em PDF. Páginas escaneadas exigem revisão visual antes do envio para OCR. O original não é salvo como anexo do plano. Sem conexão ou com erro/cota, conserve o texto e tente novamente após resolver; geração não equivale a salvamento.
 

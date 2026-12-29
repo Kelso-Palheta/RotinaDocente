@@ -1,45 +1,42 @@
-# Correções do percurso anual — 28/12/2026
+# Planejamento anual — correções e homologação (28/12/2026)
 
-Escopo autorizado: AN-01..05 da auditoria, criação manual, organização de currículo fornecido e criação livre com IA. A expansão do quadro e a passagem para outras ferramentas continuam adiadas.
+## Estado da entrega
 
-## Alterações
+Implementação publicada em produção; criação manual e leitura de arquivos confirmadas no site. **Homologação de geração com IA ainda bloqueada:** Gemini 3.6 Flash retornou HTTP 503 em duas tentativas nativas de criação livre e em uma tentativa de organização pela interface compatível. O teste da conexão existente respondeu, mas isso não comprova geração anual completa. Não declarar os dois percursos de IA aprovados nem o teste pessoal do professor concluído.
 
-- DOCX: entidades XML decodificadas uma vez como texto, quebras e tabulações preservadas, sem executar marcação ou resolver entidades externas. TXT/PDF/DOC legado mantidos.
-- Abertura: erro identificável com nova tentativa e retorno à lista; não oferece editor vazio salvável após a falha.
-- Estrutura: prévia e confirmação antes de substituir períodos; cancelamento e restauração da última estrutura em memória. A restauração conserva título/contexto e deixa de estar disponível após salvar.
-- Edição: ano/tipo contam como pendência na importação; descarte restaura valores iniciais. Aviso de saída resolvido desaparece após salvar/descartar.
-- IA: entradas distintas para organizar currículo literal e propor conteúdos por disciplina/série/objetivos. Ambos exigem revisão antes do editor e salvamento explícito. A proposta não afirma validação oficial/científica e inclui orientação explícita para não inventar códigos BNCC ou referências. A revisão docente continua necessária.
-- Transporte anual: usa provedor/modelo configurados e conexão existente, inclusive cofre, com uma chamada por gesto, limites de tamanho/tempo e cancelamento. Sem troca automática de modelo nem tentativa extra após erro/cota; segredo não aparece em URL ou erro público. Demais consumidores do transporte antigo preservados.
+Código: commits `57ac95e` e `84f127f`. Produção atual: `dpl_FxZdjaS71jRk22pDK3EStHSTdome`, status Ready, URL https://rotinadocente-kcb8xld1t-kelso-palhetas-projects.vercel.app e aliases `rotinadocente.com.br`, `www.rotinadocente.com.br` e `rotinadocente.vercel.app` confirmados. Primeiro deploy: `dpl_GPtmDWhXjc29YAY9GA7WQvUunDuK`.
 
-Sem migração, reescrita de planos existentes, alteração de notas, Diário ou vínculos de turmas. Geração não grava no banco. Nenhum arquivo de teste existente foi alterado.
+## Alterações implementadas
 
-## Evidências locais
+- DOCX: entidades XML decodificadas uma vez como texto, quebras/tabulações e separação de parágrafos preservadas. Sem executar marcação ou resolver entidades externas; TXT/PDF/DOC legado mantidos.
+- Abertura: falha identificável, nova tentativa e retorno à lista; não libera editor vazio salvável após a falha.
+- Estrutura: prévia/confirmar antes de substituir períodos; cancelamento e restauração da última estrutura em memória, mantendo título/contexto. Não é histórico permanente: salvar encerra a possibilidade de restaurar.
+- Edição: ano/tipo contam como pendência na importação; descarte restaura base inicial; salvar/descartar elimina aviso de saída já resolvido.
+- IA: entradas distintas para organizar currículo literal e criar proposta por disciplina/série/objetivos. Ambos geram rascunho revisável e exigem salvar explicitamente. Proposta não tem validação oficial/científica; instruções orientam não inventar BNCC/fontes e UI exige revisão docente.
+- Transporte anual: uma chamada por gesto, mesmo provedor/modelo/chave configurados, incluindo cofre, limites de tamanho/tempo e cancelamento. Gemini 3 seleciona a mesma interface OpenAI-compatible usada pela conexão existente antes de enviar, sem fallback; Gemini anteriores preservam transporte nativo. HTTP de erro não mapeado informa somente o código, nunca corpo/credencial. Demais consumidores do gateway antigo intactos.
 
-- Reprodução RED dos defeitos antes das mudanças e testes novos para os dois modos de IA.
-- Primeira entrega: 44 testes novos em 10 arquivos: domínio, HTTP, transporte, DOCX e componentes; execuções focadas aprovadas.
-- Revisão independente: 34 testes novos executados pelo revisor e revisão das proteções de preservação, contas e IA, sem bloqueador identificado. Os 10 testes complementares de separadores/provedores/cancelamento passaram na execução principal.
-- Leitura pelo extrator real, além da suíte: TXT e DOCX preservam `Arte & Cultura <comparação> — revisão de cores e formas.`; DOCX com quebra preserva `Primeiro conteúdo\nSegundo conteúdo`. Script original da auditoria, sem alterações. Aviso de HMR do ambiente não impediu a execução.
-- Build final aprovado. Lint final: zero erros, 29 avisos existentes.
-- Primeira suíte completa: 791 arquivos e 3.610 testes aprovados, 18 arquivos/31 testes ignorados, uma falha por timeout de 5 segundos em teste anterior às mudanças. Execução final sem build/lint concorrentes: **794 arquivos / 3.621 testes aprovados; 18 arquivos / 31 testes ignorados; zero falhas; exit 0**, em 247,26 s (`npm --prefix frontend test -- --maxWorkers=4`). Uma falha inicial em `RevisaoConteudoB2Concorrencia.test.jsx`, executado junto de build/lint, não se reproduziu isoladamente: 2/2 passaram sem alterar o teste. Não tratar essa reprodução isolada como aprovação da suíte completa.
+Sem migração, reescrita de planos existentes, mudança de notas, Diário ou vínculos de turmas. Geração não grava no banco. Nenhum teste existente alterado.
 
-## Homologação e publicação
+## Validação concluída
 
-Suíte completa aprovada. Pendentes até registrar evidência: commit/push, publicação e percurso no navegador com IA real. Na retomada, o Chrome autenticado estava indisponível; foi reconectado pelo usuário e o acesso ao Planejamento foi confirmado. Usuário autorizou temporariamente o acesso da extensão a URLs de arquivo, com restauração após o teste. A configuração ainda não foi alterada; nenhuma credencial foi extraída e nenhuma chamada real de IA foi simulada como concluída.
+- TDD dos defeitos e novos caminhos: 51 testes novos em 11 arquivos de domínio, HTTP, transporte, DOCX e componentes, com reprodução RED antes da implementação.
+- Suíte final: **795 arquivos / 3.628 testes aprovados; 18 arquivos / 31 testes ignorados; zero falhas; exit 0**, em 214,57 s (`npm --prefix frontend test -- --maxWorkers=4`).
+- Build final aprovado. Lint final: zero erros, mesmos 29 avisos existentes. Sem alterações de código após essas verificações.
+- Primeira execução coincidiu com build/lint e registrou timeout de 5 s em `RevisaoConteudoB2Concorrencia.test.jsx`. O teste passou isoladamente (2/2), sem alterações; as duas suítes completas posteriores passaram.
+- Revisões independentes dos dois diffs sem bloqueador concreto. Revisor executou 34 testes iniciais; principal executou os complementares, os 22 de transporte e as suítes completas. Revisão não substitui homologação de IA real.
+- Extrator real: TXT/DOCX preservaram `Arte & Cultura <comparação> — revisão de cores e formas.` e DOCX preservou a quebra entre dois conteúdos. Script histórico da auditoria não alterado; aviso de HMR não impediu a execução.
 
-O anual sintético da auditoria anterior permanece identificado por `AUDITORIA ANUAL — 28-12-2026 — teste de percurso`. Sua criação/edição/reabertura anterior não substitui a homologação destas correções.
+## Testes reais no site
 
-O teste pessoal do professor permanece uma etapa própria: [guia dos três percursos](../../../guias/2026-12-28-planejamento-anual-teste-real.md). Não avançar aos demais motores antes de concluir esse percurso com o professor.
+- Criado `AUDITORIA — ANUAL MANUAL — 28-12-2026`, sem turmas, com quatro conteúdos/objetivos sintéticos. Cancelar a substituição preservou dados; aplicar/restaurar recuperou os quatro períodos. Salvo na nuvem, objetivo do segundo período editado, aviso de saída conferido, salvo novamente e reaberto após recarga: edição e quarto período mantidos, aviso anterior resolvido.
+- Upload e leitura de TXT, PDF digital e DOCX anuais mostraram os quatro conteúdos. DOCX adicional preservou literalmente os caracteres especiais. Upload funcionou no Chrome reconectado sem alterar permissões da extensão. A tentativa de abrir configurações foi bloqueada e não foi contornada; nenhuma permissão precisou ser restaurada por ação nossa.
+- IA 3.6: conexão confirmou chave salva no cofre; chave/modelo não alterados, consultados ou excluídos. Gerações retornaram erro e conservaram o material. A última importação mantém 201 caracteres e os quatro bimestres na aba de teste. Não houve salvamento de rascunho de IA nem chamada em sequência para forçar aprovação.
+- Anual sintético da auditoria anterior preservado: `AUDITORIA ANUAL — 28-12-2026 — teste de percurso`. Nenhum planejamento real do professor foi operado.
 
-## Homologação da primeira versão publicada
+## Próximo passo e limites
 
-Commit `57ac95e`, deploy `dpl_GPtmDWhXjc29YAY9GA7WQvUunDuK`, status Ready e aliases `rotinadocente.com.br`, `www.rotinadocente.com.br` e endereço Vercel confirmados.
+Retomar os dois modos de IA quando o modelo responder, ou mediante escolha explícita do professor por outro modelo. O aplicativo atual exige informar novamente a chave para alterar a conexão salva; não extrair credencial do cofre nem pedir que seja enviada no chat. Confirmar prévia, edição, salvamento e recarga/reabertura dos dois resultados antes de marcar a homologação completa.
 
-- Manual: criado `AUDITORIA — ANUAL MANUAL — 28-12-2026`, sem turmas. Quatro conteúdos/objetivos preenchidos. Cancelar substituição preservou os dados; aplicar e restaurar recuperou os quatro períodos. Salvamento confirmado na nuvem; edição do objetivo do segundo período, aviso ao tentar sair, novo salvamento e recarga/reabertura preservaram a edição e o conteúdo do quarto período. Aviso resolvido desapareceu.
-- Arquivos no navegador: TXT e PDF digital trouxeram os quatro conteúdos; DOCX anual preservou os quatro parágrafos e um DOCX adicional preservou literalmente `Arte & Cultura <comparação> — revisão de cores e formas.`. Upload funcionou no perfil reconectado, sem mudar permissões da extensão. A tentativa anterior de abrir configurações da extensão foi bloqueada; não foi contornada.
-- Criação IA: duas tentativas explícitas com material sintético retornaram erro público 503, conservando a solicitação de 312 caracteres. O diagnóstico pela conexão existente respondeu com Gemini 3.6 Flash e chave salva no cofre. Não trocar, consultar ou excluir a chave. Não confundir conexão OK com geração anual concluída.
-- Ajuste complementar: para modelos Gemini 3, usar o mesmo endpoint OpenAI-compatible da conexão validada, selecionado antes da chamada, sem fallback; modelos anteriores conservam o envelope nativo. Erro não mapeado inclui somente o HTTP do provedor, sem eco de corpo/credencial. Sete testes novos, com RED observado, mais 15 existentes do transporte passaram: 22/22. Revisão independente complementar sem bloqueador concreto; exige homologação real da geração completa.
-- Referências técnicas consultadas: [migração Gemini 3.6](https://aistudio.google.com/docs/whats-new-gemini-3.6) e [diagnóstico de parâmetros/erros](https://aistudio.google.com/docs/troubleshooting). As recomendações do provedor não autorizam instalar skills externas nem modificar outros motores.
+O professor também fará pessoalmente os três percursos: [guia de teste real](../../../guias/2026-12-28-planejamento-anual-teste-real.md). Não avançar a outros motores antes dessa etapa. Expansão do quadro permanece adiada. Importação literal não prova cobertura ou distribuição pedagógica correta; referências e currículo devem ser revisados pelo docente.
 
-Suíte completa complementar, lint/build, publicação do ajuste e conclusão dos dois percursos reais de IA: pendentes de registrar abaixo.
-
-Validação complementar concluída: **795 arquivos / 3.628 testes aprovados, 18 arquivos / 31 testes ignorados, zero falhas**, em 214,57 s. Build aprovado; lint sem erros e com os mesmos 29 avisos. Nenhum teste existente alterado. Homologação real dos dois modos de IA continua necessária após publicar o ajuste.
+Referências técnicas consultadas: [compatibilidade OpenAI do Gemini](https://aistudio.google.com/docs/openai), [migração Gemini 3.6](https://aistudio.google.com/docs/whats-new-gemini-3.6) e [parâmetros/erros](https://aistudio.google.com/docs/troubleshooting). Sem instalar skills externas ou alterar outros módulos por instrução dessas páginas.
