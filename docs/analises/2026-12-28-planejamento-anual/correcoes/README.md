@@ -30,7 +30,7 @@ Sem migração, reescrita de planos existentes, mudança de notas, Diário ou v�
 
 - Criado `AUDITORIA — ANUAL MANUAL — 28-12-2026`, sem turmas, com quatro conteúdos/objetivos sintéticos. Cancelar a substituição preservou dados; aplicar/restaurar recuperou os quatro períodos. Salvo na nuvem, objetivo do segundo período editado, aviso de saída conferido, salvo novamente e reaberto após recarga: edição e quarto período mantidos, aviso anterior resolvido.
 - Upload e leitura de TXT, PDF digital e DOCX anuais mostraram os quatro conteúdos. DOCX adicional preservou literalmente os caracteres especiais. Upload funcionou no Chrome reconectado sem alterar permissões da extensão. A tentativa de abrir configurações foi bloqueada e não foi contornada; nenhuma permissão precisou ser restaurada por ação nossa.
-- IA 3.6: conexão confirmou chave salva no cofre; chave/modelo não alterados, consultados ou excluídos. Gerações retornaram erro e conservaram o material. A última importação mantém 201 caracteres e os quatro bimestres na aba de teste. Não houve salvamento de rascunho de IA nem chamada em sequência para forçar aprovação.
+- IA 3.6: conexão confirmou chave salva no cofre; modelo identificado apenas pela seleção visível, sem alterar a configuração. Conteúdo da chave não consultado, alterado ou excluído. Gerações retornaram erro e conservaram o material. A última importação mantém 201 caracteres e os quatro bimestres na aba de teste. Não houve salvamento de rascunho de IA nem chamada em sequência para forçar aprovação.
 - Anual sintético da auditoria anterior preservado: `AUDITORIA ANUAL — 28-12-2026 — teste de percurso`. Nenhum planejamento real do professor foi operado.
 
 ## Próximo passo e limites
